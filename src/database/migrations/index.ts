@@ -70,6 +70,19 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 2,
+    up: `
+      CREATE TABLE skipped_moments (
+        id          TEXT PRIMARY KEY,
+        date_key    TEXT NOT NULL,
+        context     TEXT NOT NULL,
+        note        TEXT NOT NULL CHECK (length(trim(note)) > 0),
+        created_at  TEXT NOT NULL
+      );
+      CREATE INDEX idx_skipped_moments_date ON skipped_moments(date_key);
+    `,
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */

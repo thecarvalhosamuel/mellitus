@@ -106,7 +106,32 @@ describe('getDayProgress', () => {
   });
 
   it('dia de descanso tem 0/0', () => {
-    expect(getDayProgress([], ['fasting'])).toEqual({ done: 0, total: 0, moments: [] });
+    expect(getDayProgress([], ['fasting'])).toEqual({ done: 0, skipped: 0, total: 0, moments: [] });
+  });
+});
+
+describe('momentos pulados', () => {
+  it('marca como pulado o momento pendente do contexto, sem contar como feito', () => {
+    const progress = getDayProgress(dayA.moments, ['fasting'], ['bedtime']);
+    expect(progress).toMatchObject({ done: 1, skipped: 1, total: 3 });
+    expect(progress.moments.map((m) => [m.done, m.skipped])).toEqual([
+      [true, false],
+      [false, false],
+      [false, true],
+    ]);
+  });
+
+  it('medir depois de pular vale como feito', () => {
+    const progress = getDayProgress(dayA.moments, ['fasting'], ['fasting']);
+    expect(progress).toMatchObject({ done: 1, skipped: 0 });
+  });
+
+  it('pular fora da rotina não marca nada', () => {
+    expect(getDayProgress(dayB.moments, [], ['bedtime']).skipped).toBe(0);
+  });
+
+  it('momento pulado sai da lista de pendentes', () => {
+    expect(getPendingMoments(dayA.moments, [], ['post-meal-2h'])).toEqual([dayA.moments[0], dayA.moments[2]]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { getDatabase } from '../../client';
 
 /** Ordem respeita as chaves estrangeiras (anexos e leituras apontam para padrões). */
-const TABLES = ['attachments', 'readings', 'patterns', 'settings'] as const;
+const TABLES = ['attachments', 'readings', 'skipped_moments', 'patterns', 'settings'] as const;
 
 export const maintenanceRepository = {
   /** Apaga todas as linhas de todas as tabelas (o esquema e a versão das migrations ficam). */

@@ -24,3 +24,14 @@ export type FrequencySchedule = {
   customCount?: 2 | 4 | 6 | 'free';
   customMoments?: MealContext[];
 };
+
+/** Medição prevista que a pessoa decidiu pular, sempre com o motivo anotado. */
+export type SkippedMoment = {
+  id: string;
+  /** Dia local ("YYYY-MM-DD") do momento pulado. */
+  dateKey: string;
+  context: MealContext;
+  note: string;
+  /** ISO 8601 (UTC). */
+  createdAt: string;
+};

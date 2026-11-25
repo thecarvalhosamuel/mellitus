@@ -36,27 +36,44 @@ export function getScheduleCycleDay(schedule: FrequencySchedule, dateKey: string
   return schedule.mode === 'alternating' ? getCycleDay(dateKey, schedule.cycleStart) : undefined;
 }
 
-export type MomentProgress = ScheduledMoment & { done: boolean };
+export type MomentProgress = ScheduledMoment & { done: boolean; skipped: boolean };
 
 export type DayProgress = {
   done: number;
+  /** Momentos pulados com nota (não contam como medidos). */
+  skipped: number;
   total: number;
   moments: MomentProgress[];
 };
 
+/** Tira um contexto da lista (cada item cumpre no máximo um momento). */
+function take(list: MealContext[], context: MealContext): boolean {
+  const index = list.indexOf(context);
+  if (index >= 0) list.splice(index, 1);
+  return index >= 0;
+}
+
 /**
  * Progresso do dia (ex.: 1/3). Cada momento previsto conta como feito se houver
  * uma leitura daquele contexto no dia; cada leitura cumpre no máximo um momento.
+ * Os que sobram podem estar pulados (com nota); medir depois de pular vale como feito.
  */
-export function getDayProgress(moments: ScheduledMoment[], dayContexts: MealContext[]): DayProgress {
+export function getDayProgress(
+  moments: ScheduledMoment[],
+  dayContexts: MealContext[],
+  skippedContexts: MealContext[] = [],
+): DayProgress {
   const remaining = [...dayContexts];
-  const withStatus = moments.map((moment) => {
-    const index = remaining.indexOf(moment.context);
-    if (index >= 0) remaining.splice(index, 1);
-    return { ...moment, done: index >= 0 };
-  });
+  const done = moments.map((moment) => take(remaining, moment.context));
+  const remainingSkips = [...skippedContexts];
+  const withStatus = moments.map((moment, i) => ({
+    ...moment,
+    done: done[i],
+    skipped: !done[i] && take(remainingSkips, moment.context),
+  }));
   return {
     done: withStatus.filter((m) => m.done).length,
+    skipped: withStatus.filter((m) => m.skipped).length,
     total: moments.length,
     moments: withStatus,
   };
@@ -76,11 +93,15 @@ export function getCycleSlot(
   return position >= 0 ? { index: position + 1, total: moments.length } : undefined;
 }
 
-/** Momentos da rotina ainda não cumpridos hoje. */
-export function getPendingMoments(moments: ScheduledMoment[], dayContexts: MealContext[]): ScheduledMoment[] {
-  return getDayProgress(moments, dayContexts)
-    .moments.filter((m) => !m.done)
-    .map(({ done: _done, ...moment }) => moment);
+/** Momentos da rotina ainda não cumpridos (nem pulados) hoje. */
+export function getPendingMoments(
+  moments: ScheduledMoment[],
+  dayContexts: MealContext[],
+  skippedContexts: MealContext[] = [],
+): ScheduledMoment[] {
+  return getDayProgress(moments, dayContexts, skippedContexts)
+    .moments.filter((m) => !m.done && !m.skipped)
+    .map(({ done: _done, skipped: _skipped, ...moment }) => moment);
 }
 
 // Faixas de horário para sugerir o momento quando a rotina não decide.
