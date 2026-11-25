@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 
 import { FREQUENCY_LABELS } from '@/shared/constants/frequency';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import type { MealContext } from '@/shared/types/reading';
 import { useToast } from '@/shared/hooks/useToast';
 import { getDayMoments, getDayProgress, getScheduleCycleDay } from '@/shared/utils/cycle';
 import { addDays, toDateKey } from '@/shared/utils/date';
@@ -12,6 +13,7 @@ import { useDashboardStore } from '@/stores/dashboard';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
+import { useSkipsStore } from '@/stores/skips';
 
 /** Quantos registros o Início lista abaixo da última leitura. */
 const RECENT_ON_HOME = 3;
@@ -20,6 +22,7 @@ export function useHomeData() {
   const toast = useToast();
   const recent = useReadingsStore((s) => s.recent);
   const today = useReadingsStore((s) => s.today);
+  const skips = useSkipsStore((s) => s.today);
   const profileName = useSettingsStore((s) => s.settings.profile?.name);
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const patterns = usePatternsStore((s) => s.patterns);
@@ -47,7 +50,17 @@ export function useHomeData() {
     if (!frequency) return null;
     const todayKey = toDateKey(new Date());
     const tomorrowKey = addDays(todayKey, 1);
-    const progress = getDayProgress(getDayMoments(frequency, todayKey), today.map((r) => r.context));
+    const progress = getDayProgress(
+      getDayMoments(frequency, todayKey),
+      today.map((r) => r.context),
+      skips.map((s) => s.context),
+    );
+    // Cada momento pulado mostra a nota do seu registro (na ordem em que foram pulados).
+    const unusedSkips = [...skips];
+    const skipFor = (context: MealContext) => {
+      const index = unusedSkips.findIndex((s) => s.context === context);
+      return index >= 0 ? unusedSkips.splice(index, 1)[0] : undefined;
+    };
     const day = getScheduleCycleDay(frequency, todayKey);
     const plan = day === 'A' ? frequency.dayA : day === 'B' ? frequency.dayB : undefined;
     const tomorrowDay = getScheduleCycleDay(frequency, tomorrowKey);
@@ -55,7 +68,16 @@ export function useHomeData() {
     return {
       title: FREQUENCY_LABELS[frequency.mode],
       todayTag: day ? `Hoje: ${plan?.label ?? `Dia ${day}`} - ${progress.total}x` : undefined,
-      moments: progress.moments.map((m) => ({ label: READING_CONTEXTS[m.context].label, time: m.time, done: m.done })),
+      moments: progress.moments.map((m) => {
+        const skip = m.skipped ? skipFor(m.context) : undefined;
+        return {
+          context: m.context,
+          label: READING_CONTEXTS[m.context].label,
+          time: m.time,
+          status: m.done ? ('done' as const) : skip ? ('skipped' as const) : ('pending' as const),
+          skip: skip && { id: skip.id, note: skip.note },
+        };
+      }),
       done: progress.done,
       total: progress.total,
       tomorrow:
@@ -63,7 +85,7 @@ export function useHomeData() {
           ? 'Amanhã: dia de descanso'
           : `Amanhã: ${tomorrowDay ? `Dia ${tomorrowDay} · ` : ''}${tomorrowMoments.map((m) => READING_CONTEXTS[m.context].label).join(', ')}`,
     };
-  }, [frequency, today]);
+  }, [frequency, today, skips]);
 
   return {
     profileName,

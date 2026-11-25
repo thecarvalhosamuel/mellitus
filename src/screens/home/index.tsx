@@ -11,13 +11,16 @@ import { GreetingHeader } from './components/greetingHeader';
 import { LastReadingCard } from './components/lastReadingCard';
 import { NewReadingButton } from './components/newReadingButton';
 import { RecentReadingsSection } from './components/recentReadingsSection';
+import { SkipMomentSheet } from './components/skipMomentSheet';
 import { useHomeData } from './useHomeData';
+import { useSkipMoment } from './useSkipMoment';
 
 /** Rolou além disso: o CTA recolhe para o botão redondo. */
 const SCROLL_COLLAPSE_THRESHOLD = 24;
 
 export function HomeScreen() {
   const home = useHomeData();
+  const skip = useSkipMoment();
   const [scrolled, setScrolled] = useState(false);
 
   return (
@@ -35,7 +38,7 @@ export function HomeScreen() {
           description="Registre sua primeira glicemia para acompanhar sua rotina por aqui."
         />
       )}
-      {home.cycle && <CycleScheduleCard {...home.cycle} />}
+      {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
       {home.lastReading && (
         <>
           <GlucoseCurveSection
@@ -53,6 +56,15 @@ export function HomeScreen() {
       {__DEV__ && (
         <Button label="Catálogo de componentes" variant="ghost" icon="widgets" onPress={() => router.push('/dev')} />
       )}
+      <SkipMomentSheet
+        momentLabel={skip.target?.label}
+        note={skip.note}
+        onChangeNote={skip.setNote}
+        error={skip.error}
+        saving={skip.saving}
+        onConfirm={skip.confirm}
+        onClose={skip.close}
+      />
     </ScreenContainer>
   );
 }

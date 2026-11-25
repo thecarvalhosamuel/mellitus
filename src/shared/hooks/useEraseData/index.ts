@@ -11,6 +11,7 @@ import { useImportStore } from '@/stores/import';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
+import { useSkipsStore } from '@/stores/skips';
 
 const bestEffort = async (task: () => unknown) => {
   try {
@@ -33,10 +34,10 @@ export async function eraseAllData(now: Date = new Date()): Promise<void> {
   await bestEffort(clearExportCache);
 
   useImportStore.getState().clear();
-  useHistoryStore.setState({ month: monthKeyOf(now), readings: [], months: [], loaded: false });
+  useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], months: [], loaded: false });
   useDashboardStore.setState({ periodReadings: [], periodStats: computeStats([]), monthStats: computeStats([]), loaded: false });
   await Promise.all([useSettingsStore.getState().load(), usePatternsStore.getState().load()]);
-  await useReadingsStore.getState().load();
+  await Promise.all([useReadingsStore.getState().load(), useSkipsStore.getState().load()]);
 
   // Lembretes de fábrica voltam a valer (se a permissão continuar concedida).
   await bestEffort(syncReminders);

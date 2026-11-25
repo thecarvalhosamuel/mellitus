@@ -5,19 +5,32 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/shared/hooks/useTheme';
-import { cn } from '@/shared/utils/cn';
+
+import { MomentRow } from './components/momentRow';
+import type { ScheduleMoment } from './types';
 
 type CycleScheduleCardProps = {
   title: string;
   todayTag?: string;
-  moments: { label: string; time?: string; done: boolean }[];
+  moments: ScheduleMoment[];
   done: number;
   total: number;
   tomorrow: string;
+  onSkip: (moment: ScheduleMoment) => void;
+  onUndoSkip: (skipId: string) => void;
 };
 
-/** "Frequência Programada": momentos de hoje feitos/pendentes, amanhã e anel 1/3 (DESIGN.md §5.1). */
-export function CycleScheduleCard({ title, todayTag, moments, done, total, tomorrow }: CycleScheduleCardProps) {
+/** "Frequência Programada": momentos de hoje feitos/pendentes/pulados, amanhã e anel 1/3 (DESIGN.md §5.1). */
+export function CycleScheduleCard({
+  title,
+  todayTag,
+  moments,
+  done,
+  total,
+  tomorrow,
+  onSkip,
+  onUndoSkip,
+}: CycleScheduleCardProps) {
   const { colors } = useTheme();
 
   return (
@@ -38,21 +51,12 @@ export function CycleScheduleCard({ title, todayTag, moments, done, total, tomor
           ) : (
             <View className="gap-xs">
               {moments.map((moment, index) => (
-                <View key={`${moment.label}-${index}`} className="flex-row items-center gap-xs">
-                  <Icon
-                    name={moment.done ? 'check-circle' : 'radio-button-unchecked'}
-                    size={16}
-                    color={moment.done ? colors.status.inRange.fg : colors.textMuted}
-                  />
-                  <Text
-                    className={cn(
-                      'font-medium text-body-sm',
-                      moment.done ? 'text-status-in-range-fg' : 'text-text-secondary',
-                    )}>
-                    {moment.label}
-                    {moment.time ? ` · ${moment.time}` : ''} ({moment.done ? 'Feito' : 'Pendente'})
-                  </Text>
-                </View>
+                <MomentRow
+                  key={`${moment.context}-${index}`}
+                  moment={moment}
+                  onSkip={() => onSkip(moment)}
+                  onUndoSkip={onUndoSkip}
+                />
               ))}
             </View>
           )}

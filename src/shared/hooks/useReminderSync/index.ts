@@ -18,6 +18,7 @@ import { buildExportReminderPlan, previousMonth, previousWeekPeriod } from '@/sh
 import { buildReminderPlan } from '@/shared/utils/reminders';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
+import { useSkipsStore } from '@/stores/skips';
 
 /** Momentos que disparam o timer pós-refeição ao serem registrados. */
 const PRE_MEAL: MealContext[] = ['pre-meal', 'pre-dinner'];
@@ -32,7 +33,11 @@ export async function syncReminders(): Promise<void> {
   if (!(await ensurePermission(false))) return;
   await configureNotifications();
   if (frequency && reminders) {
-    const todayContexts = useReadingsStore.getState().today.map((r) => r.context);
+    // Medições puladas (com nota) contam como resolvidas: não lembrar delas.
+    const todayContexts = [
+      ...useReadingsStore.getState().today.map((r) => r.context),
+      ...useSkipsStore.getState().today.map((s) => s.context),
+    ];
     await replaceReminderPlan(buildReminderPlan({ frequency, reminders, now: new Date(), todayContexts }));
   }
   if (exportReminders) await replaceExportReminders(buildExportReminderPlan(exportReminders));
@@ -96,6 +101,10 @@ export function useReminderSync(): void {
       }
     });
 
+    const offSkips = useSkipsStore.subscribe((state, prev) => {
+      if (state.today !== prev.today) run();
+    });
+
     const offSettings = useSettingsStore.subscribe((state, prev) => {
       const s = state.settings;
       const p = prev.settings;
@@ -110,6 +119,7 @@ export function useReminderSync(): void {
 
     return () => {
       offReadings();
+      offSkips();
       offSettings();
       offResponses();
     };

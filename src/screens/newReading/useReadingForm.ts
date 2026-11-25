@@ -16,6 +16,7 @@ import { classifyReading, isValidManualValue } from '@/shared/utils/glucose';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
+import { useSkipsStore } from '@/stores/skips';
 
 const DEFAULT_VALUE = 110;
 
@@ -30,6 +31,7 @@ export function useReadingForm(existing?: GlucoseReading) {
   const active = usePatternsStore((s) => s.active);
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const today = useReadingsStore((s) => s.today);
+  const skips = useSkipsStore((s) => s.today);
   const lastValue = useReadingsStore((s) => s.recent[0]?.value);
 
   // Na edição, a leitura segue o padrão em que foi registrada (se ainda existir).
@@ -43,10 +45,11 @@ export function useReadingForm(existing?: GlucoseReading) {
     return {
       moments,
       doneContexts,
-      pending: getPendingMoments(moments, doneContexts),
+      // Momento pulado não é sugerido, mas ainda pode ser escolhido à mão.
+      pending: getPendingMoments(moments, doneContexts, skips.map((s) => s.context)),
       cycleDay: frequency ? getScheduleCycleDay(frequency, todayKey) : undefined,
     };
-  }, [frequency, today]);
+  }, [frequency, today, skips]);
 
   const [value, setValue] = useState<number | undefined>(existing?.value ?? lastValue ?? DEFAULT_VALUE);
   const [context, setContext] = useState<MealContext>(
