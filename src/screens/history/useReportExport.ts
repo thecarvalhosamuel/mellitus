@@ -10,8 +10,8 @@ export function useReportExport() {
 
   const exportPdf = () => {
     setMenuOpen(false);
-    const { month, readings } = useHistoryStore.getState();
-    return flow.run(() => shareMonthlyReport(month, readings), {
+    const { month, readings, skips } = useHistoryStore.getState();
+    return flow.run(() => shareMonthlyReport(month, { readings, skips }), {
       empty: 'Não há medições neste mês para o laudo.',
       failed: 'Não foi possível gerar o laudo. Tente de novo.',
     });
@@ -19,8 +19,8 @@ export function useReportExport() {
 
   const exportXlsx = () => {
     setMenuOpen(false);
-    const { month, readings } = useHistoryStore.getState();
-    return flow.run(() => shareSpreadsheet(monthSpreadsheetPeriod(month), readings), {
+    const { month, readings, skips } = useHistoryStore.getState();
+    return flow.run(() => shareSpreadsheet(monthSpreadsheetPeriod(month), { readings, skips }), {
       empty: 'Não há medições neste mês para a planilha.',
       failed: 'Não foi possível gerar a planilha. Tente de novo.',
     });

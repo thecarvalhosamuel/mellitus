@@ -25,6 +25,32 @@ const html = buildReportHtml({
   colors: lightColors,
 });
 
+describe('medições puladas no laudo', () => {
+  const withSkips = buildReportHtml({
+    periodLabel: 'Outubro 2024',
+    range: { from: new Date(2024, 9, 1), to: new Date(2024, 10, 1) },
+    generatedAt: new Date(2024, 9, 24, 12, 0),
+    pattern,
+    readings,
+    skips: [
+      { id: 's1', dateKey: '2024-10-23', context: 'bedtime', note: 'Sem fitas <em casa>', createdAt: new Date(2024, 9, 23, 21, 40).toISOString() },
+    ],
+    colors: lightColors,
+  });
+
+  it('lista a pulada com dia, horário, momento e a nota escapada', () => {
+    expect(withSkips).toContain('<h2>Medições puladas</h2>');
+    expect(withSkips).toContain('23 de Outubro');
+    expect(withSkips).toContain('21:40');
+    expect(withSkips).toContain('Sem fitas &lt;em casa&gt;');
+    expect(withSkips).toMatch(/Medições puladas<\/span><strong>1</);
+  });
+
+  it('sem puladas, não mostra a seção', () => {
+    expect(html).not.toContain('<h2>Medições puladas</h2>');
+  });
+});
+
 describe('escapeHtml', () => {
   it('neutraliza HTML vindo do usuário', () => {
     expect(escapeHtml(`<script>"x" & 'y'</script>`)).toBe('&lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;');

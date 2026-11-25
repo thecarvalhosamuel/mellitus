@@ -4,7 +4,7 @@ import {
   TEMPLATE_FILE_NAMES,
   type TemplateFormat,
 } from '@/shared/utils/importTemplate';
-import { READING_COLUMNS, type SpreadsheetCell } from '@/shared/utils/spreadsheet';
+import { READING_COLUMNS, SKIPPED_COLUMNS, type SpreadsheetCell } from '@/shared/utils/spreadsheet';
 
 import { assertSharingAvailable, cacheFile, shareAndCleanUp } from '../share';
 import { buildSheetsWorkbookBytes, buildWorkbookBytes } from './workbook';
@@ -30,14 +30,25 @@ async function shareText(text: string, fileName: string, dialogTitle: string): P
   await shareAndCleanUp(file, { ...CSV_SHARE, dialogTitle });
 }
 
-/** Grava a planilha de leituras no cache, compartilha e apaga o arquivo. */
-export async function shareReadingsSpreadsheet(rows: SpreadsheetCell[][], sheetName: string, fileName: string): Promise<void> {
+/**
+ * Grava a planilha de leituras no cache, compartilha e apaga o arquivo. Com
+ * medições puladas, elas vão numa segunda aba (a primeira segue reimportável).
+ */
+export async function shareReadingsSpreadsheet(
+  rows: SpreadsheetCell[][],
+  sheetName: string,
+  fileName: string,
+  skippedRows?: SpreadsheetCell[][],
+): Promise<void> {
   await assertSharingAvailable();
-  const bytes = buildWorkbookBytes(
-    rows,
-    sheetName,
-    READING_COLUMNS.map((c) => c.width),
-  );
+  const widths = READING_COLUMNS.map((c) => c.width);
+  const bytes =
+    skippedRows && skippedRows.length > 1
+      ? buildSheetsWorkbookBytes([
+          { name: sheetName, rows, widths, filter: true },
+          { name: 'Medições puladas', rows: skippedRows, widths: SKIPPED_COLUMNS.map((c) => c.width), filter: true },
+        ])
+      : buildWorkbookBytes(rows, sheetName, widths);
   await shareBytes(bytes, fileName, 'Compartilhar planilha');
 }
 

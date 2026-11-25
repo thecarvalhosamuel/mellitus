@@ -5,12 +5,14 @@ import { shareReadingsSpreadsheet } from '@/services/export/xlsx';
 import { toast } from '@/shared/hooks/useToast';
 import { lightColors } from '@/shared/theme/colors';
 import type { GlucoseReading } from '@/shared/types/reading';
+import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatMonthYear } from '@/shared/utils/format';
 import { buildReportHtml } from '@/shared/utils/report';
-import { buildReadingRows } from '@/shared/utils/spreadsheet';
+import { buildReadingRows, buildSkippedRows } from '@/shared/utils/spreadsheet';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
+import { useSkipsStore } from '@/stores/skips';
 
 // Geração e compartilhamento de laudo/planilha de qualquer período: usada pelo
 // menu Exportar do Histórico e pelos lembretes de exportação.
@@ -21,12 +23,24 @@ export type SpreadsheetPeriod = { from: Date; to: Date; label: string; fileKey: 
 const pad = (n: number) => String(n).padStart(2, '0');
 const monthBounds = ({ year, month }: MonthRef) => ({ from: new Date(year, month - 1, 1), to: new Date(year, month, 1) });
 
-/** Laudo PDF do mês. `readings` evita reconsultar quando a tela já tem o mês carregado. */
-export async function shareMonthlyReport(ref: MonthRef, readings?: GlucoseReading[]): Promise<'shared' | 'empty'> {
+/** Dados já carregados pela tela, para não reconsultar o banco. */
+export type LoadedPeriod = { readings: GlucoseReading[]; skips: SkippedMoment[] };
+
+async function loadPeriod(range: { from: Date; to: Date }, loaded?: LoadedPeriod): Promise<LoadedPeriod> {
+  if (loaded) return loaded;
+  const [readings, skips] = await Promise.all([
+    useReadingsStore.getState().listRange(range.from.toISOString(), range.to.toISOString()),
+    useSkipsStore.getState().listRange(range.from, range.to),
+  ]);
+  return { readings, skips };
+}
+
+/** Laudo PDF do mês, com as leituras e as medições puladas (com nota). */
+export async function shareMonthlyReport(ref: MonthRef, loaded?: LoadedPeriod): Promise<'shared' | 'empty'> {
   const range = monthBounds(ref);
-  const list = readings ?? (await useReadingsStore.getState().listRange(range.from.toISOString(), range.to.toISOString()));
+  const { readings: list, skips } = await loadPeriod(range, loaded);
   const pattern = usePatternsStore.getState().active;
-  if (list.length === 0 || !pattern) return 'empty';
+  if ((list.length === 0 && skips.length === 0) || !pattern) return 'empty';
   const html = buildReportHtml({
     patientName: useSettingsStore.getState().settings.profile?.name,
     periodLabel: formatMonthYear(ref.year, ref.month),
@@ -34,6 +48,7 @@ export async function shareMonthlyReport(ref: MonthRef, readings?: GlucoseReadin
     generatedAt: new Date(),
     pattern,
     readings: list,
+    skips,
     // Papel é sempre claro, mesmo com o app no tema escuro.
     colors: lightColors,
   });
@@ -41,12 +56,16 @@ export async function shareMonthlyReport(ref: MonthRef, readings?: GlucoseReadin
   return 'shared';
 }
 
-/** Planilha XLSX das leituras de um período. */
-export async function shareSpreadsheet(period: SpreadsheetPeriod, readings?: GlucoseReading[]): Promise<'shared' | 'empty'> {
-  const list =
-    readings ?? (await useReadingsStore.getState().listRange(period.from.toISOString(), period.to.toISOString()));
-  if (list.length === 0) return 'empty';
-  await shareReadingsSpreadsheet(buildReadingRows(list), `Leituras ${period.label}`, `mellitus-leituras-${period.fileKey}.xlsx`);
+/** Planilha XLSX das leituras de um período; medições puladas vão numa segunda aba. */
+export async function shareSpreadsheet(period: SpreadsheetPeriod, loaded?: LoadedPeriod): Promise<'shared' | 'empty'> {
+  const { readings: list, skips } = await loadPeriod(period, loaded);
+  if (list.length === 0 && skips.length === 0) return 'empty';
+  await shareReadingsSpreadsheet(
+    buildReadingRows(list),
+    `Leituras ${period.label}`,
+    `mellitus-leituras-${period.fileKey}.xlsx`,
+    buildSkippedRows(skips),
+  );
   return 'shared';
 }
 

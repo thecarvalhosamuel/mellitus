@@ -3,6 +3,7 @@ import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { ThemeColors } from '@/shared/theme/colors';
 import type { ClinicalPattern } from '@/shared/types/pattern';
 import type { GlucoseReading } from '@/shared/types/reading';
+import type { SkippedMoment } from '@/shared/types/schedule';
 import {
   formatDayMonth,
   formatGlucose,
@@ -27,6 +28,8 @@ export type ReportInput = {
   generatedAt: Date;
   pattern: ClinicalPattern;
   readings: GlucoseReading[];
+  /** Medições previstas que o paciente pulou, com a nota do motivo. */
+  skips?: SkippedMoment[];
   /** Cores do tema claro (papel branco). */
   colors: ThemeColors;
 };
@@ -50,6 +53,7 @@ const dash = (value: string) => (value === '' ? '—' : value);
 export function buildReportHtml(input: ReportInput): string {
   const { colors, pattern } = input;
   const stats = computeStats(input.readings);
+  const skips = input.skips ?? [];
   const days = groupByDay(input.readings, 'asc');
   const statusColor = (r: GlucoseReading) => {
     const family = getStatusFamily(r.status);
@@ -62,6 +66,7 @@ export function buildReportHtml(input: ReportInput): string {
     ['Variabilidade', stats.sd !== null ? `${formatVariability(stats.sd)} mg/dL` : '—'],
     ['Mínima', stats.min ? `${stats.min.value} mg/dL · ${formatShortDate(stats.min.timestamp)}` : '—'],
     ['Máxima', stats.max ? `${stats.max.value} mg/dL · ${formatShortDate(stats.max.timestamp)}` : '—'],
+    ['Medições puladas', String(skips.length)],
     ['No alvo (TIR)', stats.count ? `${formatPercent(stats.tir.inRange)} (meta &gt; ${formatPercent(TIR_GOAL)})` : '—'],
   ]
     .map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`)
@@ -98,6 +103,27 @@ export function buildReportHtml(input: ReportInput): string {
         .join(''),
     )
     .join('');
+
+  const skippedRows = groupByDay([], 'asc', skips)
+    .map((day) =>
+      day.skips
+        .map(
+          (s, i) => `<tr>
+            <td>${i === 0 ? formatDayMonth(s.createdAt) : ''}</td>
+            <td>${formatTime(s.createdAt)}</td>
+            <td>${READING_CONTEXTS[s.context].label}</td>
+            <td>${escapeHtml(s.note)}</td>
+          </tr>`,
+        )
+        .join(''),
+    )
+    .join('');
+
+  const skippedSection = skips.length
+    ? `<h2>Medições puladas</h2>
+  <p class="muted">Medições previstas na rotina que não foram feitas, com o motivo anotado pelo paciente.</p>
+  <table><thead><tr><th>Dia</th><th>Pulada às</th><th>Momento</th><th>Nota</th></tr></thead><tbody>${skippedRows}</tbody></table>`
+    : '';
 
   const chart = stats.count
     ? buildChartSvg(input.readings, getTargetForContext(pattern, 'fasting'), input.range, colors)
@@ -146,6 +172,7 @@ export function buildReportHtml(input: ReportInput): string {
       ? `<table><thead><tr><th>Dia</th><th>Hora</th><th>Momento</th><th>mg/dL</th><th>Meta</th><th>Status</th><th>Insulina</th><th>Nota</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">Sem medições no período.</p>'
   }
+  ${skippedSection}
 
   <footer>
     Gerado no aparelho pelo Mellitus em ${formatLongDate(input.generatedAt)}, às ${formatTime(input.generatedAt)}.

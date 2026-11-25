@@ -1,7 +1,7 @@
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 import { buildReading } from '@/shared/utils/reading';
 
-import { READING_COLUMNS, buildReadingRows, formatSheetDate } from '.';
+import { READING_COLUMNS, SKIPPED_COLUMNS, buildReadingRows, buildSkippedRows, formatSheetDate } from '.';
 
 const pattern = DEFAULT_PATTERNS[0];
 const at = (day: number, h: number) => new Date(2024, 9, day, h, 30).toISOString();
@@ -34,5 +34,28 @@ describe('buildReadingRows', () => {
 
   it('período vazio gera só o cabeçalho', () => {
     expect(buildReadingRows([])).toHaveLength(1);
+  });
+});
+
+describe('buildSkippedRows', () => {
+  const skip = (id: string, day: number, h: number, note: string) => ({
+    id,
+    dateKey: `2024-10-${day}`,
+    context: 'bedtime' as const,
+    note,
+    createdAt: new Date(2024, 9, day, h, 15).toISOString(),
+  });
+
+  it('cabeçalho próprio e linhas em ordem cronológica, com a nota', () => {
+    const rows = buildSkippedRows([skip('b', 24, 21, 'em viagem'), skip('a', 22, 9, 'sem fitas')]);
+    expect(rows[0]).toEqual(SKIPPED_COLUMNS.map((c) => c.header));
+    expect(rows.slice(1)).toEqual([
+      ['22/10/2024', '09:15', 'Ao deitar', 'sem fitas'],
+      ['24/10/2024', '21:15', 'Ao deitar', 'em viagem'],
+    ]);
+  });
+
+  it('sem medições puladas, só o cabeçalho', () => {
+    expect(buildSkippedRows([])).toHaveLength(1);
   });
 });

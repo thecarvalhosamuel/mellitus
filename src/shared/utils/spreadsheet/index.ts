@@ -1,6 +1,7 @@
 import { GLUCOSE_STATUS } from '@/shared/constants/glucose';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { GlucoseReading } from '@/shared/types/reading';
+import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatTime } from '@/shared/utils/format';
 
 export type SpreadsheetCell = string | number | null;
@@ -50,4 +51,29 @@ export function buildReadingRows(readings: GlucoseReading[]): SpreadsheetCell[][
     r.source === 'import' ? 'Importada' : 'Manual',
   ]);
   return [READING_COLUMNS.map((c) => c.header), ...rows];
+}
+
+/** Colunas da aba de medições puladas (separada para a aba de leituras continuar reimportável). */
+export const SKIPPED_COLUMNS = [
+  { header: 'Data', width: 12 },
+  { header: 'Pulada às', width: 10 },
+  { header: 'Momento', width: 18 },
+  { header: 'Nota', width: 50 },
+] as const;
+
+/** "YYYY-MM-DD" → "24/10/2024". */
+const dateKeyToSheet = (dateKey: string) => dateKey.split('-').reverse().join('/');
+
+/** Medições puladas em linhas (cabeçalho incluso), em ordem cronológica. */
+export function buildSkippedRows(skips: SkippedMoment[]): SpreadsheetCell[][] {
+  const sorted = [...skips].sort(
+    (a, b) => a.dateKey.localeCompare(b.dateKey) || Date.parse(a.createdAt) - Date.parse(b.createdAt),
+  );
+  const rows = sorted.map((s): SpreadsheetCell[] => [
+    dateKeyToSheet(s.dateKey),
+    formatTime(s.createdAt),
+    READING_CONTEXTS[s.context].label,
+    s.note,
+  ]);
+  return [SKIPPED_COLUMNS.map((c) => c.header), ...rows];
 }
