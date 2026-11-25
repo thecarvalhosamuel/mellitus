@@ -1,4 +1,5 @@
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
+import type { SkippedMoment } from '@/shared/types/schedule';
 
 import { buildMonthOptions, countByFilter, groupByDay, matchesFilter, parseMonthKey } from '.';
 
@@ -29,6 +30,41 @@ describe('filtros por momento', () => {
       'post-meal': 1,
       night: 1,
     });
+  });
+});
+
+describe('groupByDay com medições puladas', () => {
+  const skip = (id: string, day: number, hour: number): SkippedMoment => ({
+    id,
+    dateKey: `2024-10-${day}`,
+    context: 'bedtime',
+    note: 'sem fitas',
+    createdAt: new Date(2024, 9, day, hour).toISOString(),
+  });
+
+  it('mistura leituras e puladas do dia pelo horário', () => {
+    const groups = groupByDay([reading('a', 23, 7), reading('b', 23, 22)], 'desc', [skip('s', 23, 12)]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].entries.map((e) => [e.kind, e.id])).toEqual([
+      ['reading', 'b'],
+      ['skip', 's'],
+      ['reading', 'a'],
+    ]);
+    expect(groups[0].readings.map((r) => r.id)).toEqual(['b', 'a']);
+    expect(groups[0].skips.map((s) => s.id)).toEqual(['s']);
+  });
+
+  it('dia só com medição pulada também aparece', () => {
+    const groups = groupByDay([reading('a', 22, 7)], 'asc', [skip('s', 24, 9)]);
+    expect(groups.map((g) => [g.dateKey, g.readings.length, g.skips.length])).toEqual([
+      ['2024-10-22', 1, 0],
+      ['2024-10-24', 0, 1],
+    ]);
+  });
+
+  it('o filtro por momento vale para as puladas', () => {
+    expect(matchesFilter(skip('s', 24, 9), 'night')).toBe(true);
+    expect(matchesFilter(skip('s', 24, 9), 'fasting')).toBe(false);
   });
 });
 

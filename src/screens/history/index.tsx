@@ -59,7 +59,9 @@ export function HistoryScreen() {
             <ReadingDayGroup
               key={group.dateKey}
               dateKey={group.dateKey}
-              readings={group.readings}
+              entries={group.entries}
+              readingCount={group.readings.length}
+              skippedCount={group.skips.length}
               onPressReading={history.editReading}
             />
           ))}

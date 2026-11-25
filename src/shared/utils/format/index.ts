@@ -101,6 +101,9 @@ export function formatReadingMoment(date: Date | string, now: Date = new Date())
 }
 
 /** "1 registro" / "3 registros". */
-export function formatReadingCount(count: number): string {
-  return `${count} ${count === 1 ? 'registro' : 'registros'}`;
+export function formatReadingCount(count: number, skipped = 0): string {
+  const readings = `${count} ${count === 1 ? 'registro' : 'registros'}`;
+  if (skipped === 0) return readings;
+  const skips = `${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}`;
+  return count === 0 ? skips : `${readings} · ${skips}`;
 }

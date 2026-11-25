@@ -17,7 +17,7 @@ import { useHistoryStore } from '@/stores/history';
 /** Mês, filtro e ordenação do histórico (DESIGN.md §5.2). */
 export function useHistory() {
   const toast = useToast();
-  const { month, readings, months, loaded } = useHistoryStore();
+  const { month, readings, skips, months, loaded } = useHistoryStore();
   const [filter, setFilter] = useState<ContextFilter>('all');
   const [order, setOrder] = useState<SortOrder>('desc');
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -35,7 +35,8 @@ export function useHistory() {
 
   const counts = useMemo(() => countByFilter(readings), [readings]);
   const filtered = useMemo(() => readings.filter((r) => matchesFilter(r, filter)), [readings, filter]);
-  const groups = useMemo(() => groupByDay(filtered, order), [filtered, order]);
+  const filteredSkips = useMemo(() => skips.filter((s) => matchesFilter(s, filter)), [skips, filter]);
+  const groups = useMemo(() => groupByDay(filtered, order, filteredSkips), [filtered, order, filteredSkips]);
 
   const filterOptions = CONTEXT_FILTERS.map((f) => ({
     value: f.value,

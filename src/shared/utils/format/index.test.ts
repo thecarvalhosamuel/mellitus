@@ -68,5 +68,7 @@ describe('datas', () => {
   it('contagem de registros no singular e plural', () => {
     expect(formatReadingCount(1)).toBe('1 registro');
     expect(formatReadingCount(3)).toBe('3 registros');
+    expect(formatReadingCount(2, 1)).toBe('2 registros · 1 pulada');
+    expect(formatReadingCount(0, 2)).toBe('2 puladas');
   });
 });
