@@ -20,13 +20,13 @@ const CSV_SHARE = { mimeType: 'text/csv', UTI: 'public.comma-separated-values-te
 
 async function shareBytes(bytes: Uint8Array, fileName: string, dialogTitle: string): Promise<void> {
   const file = cacheFile(fileName);
-  file.write(bytes);
+  await file.write(bytes);
   await shareAndCleanUp(file, { ...XLSX_SHARE, dialogTitle });
 }
 
 async function shareText(text: string, fileName: string, dialogTitle: string): Promise<void> {
   const file = cacheFile(fileName);
-  file.write(text);
+  await file.write(text);
   await shareAndCleanUp(file, { ...CSV_SHARE, dialogTitle });
 }
 
@@ -49,6 +49,14 @@ export async function shareReadingsSpreadsheet(
           { name: 'Medições puladas', rows: skippedRows, widths: SKIPPED_COLUMNS.map((c) => c.width), filter: true },
         ])
       : buildWorkbookBytes(rows, sheetName, widths);
+  await shareBytes(bytes, fileName, 'Compartilhar planilha');
+}
+
+/** Versão resumida da planilha: uma aba, um dia por linha e um momento por coluna. */
+export async function shareSummarySpreadsheet(rows: SpreadsheetCell[][], sheetName: string, fileName: string): Promise<void> {
+  await assertSharingAvailable();
+  const columns = Math.max(...rows.map((r) => r.length));
+  const bytes = buildSheetsWorkbookBytes([{ name: sheetName, rows, widths: Array(columns).fill(16) }]);
   await shareBytes(bytes, fileName, 'Compartilhar planilha');
 }
 

@@ -1,35 +1,65 @@
 import { Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/bottomSheet';
+import { type SegmentOption, SegmentedControl } from '@/components/ui/segmentedControl';
+import type { ExportVersion } from '@/shared/hooks/useExportFlow';
 
 import { SheetOption } from '../sheetOption';
 
 type ExportMenuSheetProps = {
   visible: boolean;
   monthLabel: string;
+  version: ExportVersion;
+  onChangeVersion: (version: ExportVersion) => void;
   onClose: () => void;
   onExportPdf: () => void;
   onExportXlsx: () => void;
 };
 
-/** "Formatos oficiais": laudo PDF e planilha XLSX (DESIGN.md §5.2). */
-export function ExportMenuSheet({ visible, monthLabel, onClose, onExportPdf, onExportXlsx }: ExportMenuSheetProps) {
+const VERSION_OPTIONS: SegmentOption<ExportVersion>[] = [
+  { value: 'complete', label: 'Completa' },
+  { value: 'summary', label: 'Resumida' },
+];
+
+const DESCRIPTIONS: Record<ExportVersion, { pdf: string; xlsx: string }> = {
+  complete: { pdf: 'Com curva, médias e TIR', xlsx: 'Tabela compatível com prontuários' },
+  summary: { pdf: 'Um dia por linha, um momento por coluna', xlsx: 'Um dia por linha, um momento por coluna' },
+};
+
+/** "Formatos oficiais": laudo PDF e planilha XLSX, nas versões completa ou resumida (DESIGN.md §5.2). */
+export function ExportMenuSheet({
+  visible,
+  monthLabel,
+  version,
+  onChangeVersion,
+  onClose,
+  onExportPdf,
+  onExportXlsx,
+}: ExportMenuSheetProps) {
+  const descriptions = DESCRIPTIONS[version];
+
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Exportar">
       <Text className="font-regular text-body-sm text-text-secondary">
         Registros de {monthLabel}. O arquivo é gerado no aparelho e você escolhe com quem compartilhar.
       </Text>
+      <SegmentedControl
+        accessibilityLabel="Versão do relatório"
+        options={VERSION_OPTIONS}
+        value={version}
+        onChange={onChangeVersion}
+      />
       <View className="gap-sm">
         <SheetOption
           icon="picture-as-pdf"
-          title="PDF Médico (Laudo de Consulta)"
-          description="Com curva, médias e TIR"
+          title={version === 'complete' ? 'PDF Médico (Laudo de Consulta)' : 'PDF Resumido'}
+          description={descriptions.pdf}
           onPress={onExportPdf}
         />
         <SheetOption
           icon="table-view"
-          title="Planilha XLSX (Excel)"
-          description="Tabela compatível com prontuários"
+          title={version === 'complete' ? 'Planilha XLSX (Excel)' : 'Planilha XLSX Resumida'}
+          description={descriptions.xlsx}
           onPress={onExportXlsx}
         />
       </View>

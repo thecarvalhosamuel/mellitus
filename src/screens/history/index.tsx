@@ -77,6 +77,8 @@ export function HistoryScreen() {
         visible={report.menuOpen}
         monthLabel={history.monthLabel}
         onClose={report.closeMenu}
+        version={report.version}
+        onChangeVersion={report.setVersion}
         onExportPdf={report.exportPdf}
         onExportXlsx={report.exportXlsx}
       />

@@ -3,6 +3,7 @@ import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatTime } from '@/shared/utils/format';
+import { buildSummaryGrid } from '@/shared/utils/summaryGrid';
 
 export type SpreadsheetCell = string | number | null;
 
@@ -76,4 +77,31 @@ export function buildSkippedRows(skips: SkippedMoment[]): SpreadsheetCell[][] {
     s.note,
   ]);
   return [SKIPPED_COLUMNS.map((c) => c.header), ...rows];
+}
+
+/**
+ * Versão resumida da planilha: título, nome do paciente e um dia por linha
+ * ("dom 01/11") com um momento por coluna. Vários valores no mesmo momento ficam "120 / 135".
+ */
+export function buildSummaryRows(
+  readings: GlucoseReading[],
+  skips: SkippedMoment[],
+  patientName?: string,
+): SpreadsheetCell[][] {
+  const grid = buildSummaryGrid(readings, skips);
+  const rows = grid.rows.map(({ day, cells }): SpreadsheetCell[] => [
+    day,
+    ...cells.map(({ readings: list, skipped }): SpreadsheetCell => {
+      if (list.length === 1) return list[0].value;
+      if (list.length > 1) return list.map((r) => r.value).join(' / ');
+      return skipped ? 'Pulada' : null;
+    }),
+  ]);
+  return [
+    ['Mellitus · Relatório de Glicemia'],
+    ...(patientName ? [[patientName]] : []),
+    [],
+    ['Dia', ...grid.columns.map((c) => READING_CONTEXTS[c].label)],
+    ...rows,
+  ];
 }
