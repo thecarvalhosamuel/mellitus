@@ -27,6 +27,10 @@ export const skippedMomentsRepository = {
     );
   },
 
+  async updateNote(id: string, note: string): Promise<void> {
+    await getDatabase().runAsync('UPDATE skipped_moments SET note = ? WHERE id = ?', [note, id]);
+  },
+
   async remove(id: string): Promise<void> {
     await getDatabase().runAsync('DELETE FROM skipped_moments WHERE id = ?', [id]);
   },

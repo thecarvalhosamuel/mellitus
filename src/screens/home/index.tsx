@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { SkipMomentSheet } from '@/components/glucose/skipMomentSheet';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -11,7 +12,6 @@ import { GreetingHeader } from './components/greetingHeader';
 import { LastReadingCard } from './components/lastReadingCard';
 import { NewReadingButton } from './components/newReadingButton';
 import { RecentReadingsSection } from './components/recentReadingsSection';
-import { SkipMomentSheet } from './components/skipMomentSheet';
 import { useHomeData } from './useHomeData';
 import { useSkipMoment } from './useSkipMoment';
 

@@ -1,5 +1,6 @@
 import { ActivityIndicator } from 'react-native';
 
+import { SkipMomentSheet } from '@/components/glucose/skipMomentSheet';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { FilterChips } from '@/components/ui/filterChips';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -12,6 +13,7 @@ import { HistoryToolbar } from './components/historyToolbar';
 import { ImportMenuSheet } from './components/importMenuSheet';
 import { MonthPickerSheet } from './components/monthPickerSheet';
 import { ReadingDayGroup } from './components/readingDayGroup';
+import { useEditSkip } from './useEditSkip';
 import { useHistory } from './useHistory';
 import { useImportPicker } from './useImportPicker';
 import { useReportExport } from './useReportExport';
@@ -20,6 +22,7 @@ export function HistoryScreen() {
   const history = useHistory();
   const report = useReportExport();
   const importer = useImportPicker();
+  const editSkip = useEditSkip();
   const { colors } = useTheme();
 
   return (
@@ -63,6 +66,7 @@ export function HistoryScreen() {
               readingCount={group.readings.length}
               skippedCount={group.skips.length}
               onPressReading={history.editReading}
+              onPressSkip={editSkip.open}
             />
           ))}
           <ClinicalReportFooter total={history.totalInMonth} monthLabel={history.monthLabel} />
@@ -88,6 +92,17 @@ export function HistoryScreen() {
         selectedKey={history.monthKey}
         onSelect={history.selectMonth}
         onClose={history.closeMonthPicker}
+      />
+      <SkipMomentSheet
+        mode="edit"
+        momentLabel={editSkip.momentLabel}
+        note={editSkip.note}
+        onChangeNote={editSkip.setNote}
+        error={editSkip.error}
+        saving={editSkip.saving}
+        onConfirm={editSkip.save}
+        onClose={editSkip.close}
+        onDelete={editSkip.confirmDelete}
       />
     </ScreenContainer>
   );

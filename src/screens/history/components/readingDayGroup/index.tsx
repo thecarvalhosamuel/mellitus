@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { cn } from '@/shared/utils/cn';
 import { toDateKey } from '@/shared/utils/date';
+import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatDayHeader, formatReadingCount } from '@/shared/utils/format';
 import type { HistoryEntry } from '@/shared/utils/history';
 
@@ -15,10 +16,18 @@ type ReadingDayGroupProps = {
   readingCount: number;
   skippedCount: number;
   onPressReading: (id: string) => void;
+  onPressSkip: (skip: SkippedMoment) => void;
 };
 
 /** Cabeçalho do dia (dot primary para hoje) + linhas de registro e medições puladas (DESIGN.md §5.2). */
-export function ReadingDayGroup({ dateKey, entries, readingCount, skippedCount, onPressReading }: ReadingDayGroupProps) {
+export function ReadingDayGroup({
+  dateKey,
+  entries,
+  readingCount,
+  skippedCount,
+  onPressReading,
+  onPressSkip,
+}: ReadingDayGroupProps) {
   const isToday = dateKey === toDateKey(new Date());
   const [y, m, d] = dateKey.split('-').map(Number);
 
@@ -33,7 +42,7 @@ export function ReadingDayGroup({ dateKey, entries, readingCount, skippedCount, 
         entry.kind === 'reading' ? (
           <ReadingRow key={entry.id} reading={entry.reading} onPress={() => onPressReading(entry.id)} />
         ) : (
-          <SkippedRow key={entry.id} skip={entry.skip} />
+          <SkippedRow key={entry.id} skip={entry.skip} onPress={() => onPressSkip(entry.skip)} />
         ),
       )}
     </View>

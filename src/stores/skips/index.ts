@@ -20,7 +20,9 @@ type SkipsState = {
   load(): Promise<void>;
   /** Pula a medição do momento hoje. A nota é obrigatória; sem ela, nada é gravado. */
   skip(context: MealContext, note: string): Promise<SkippedMoment>;
-  /** Desfaz o "pular": o momento volta a ficar pendente. */
+  /** Troca a nota de uma medição pulada (de qualquer dia). A nota continua obrigatória. */
+  updateNote(id: string, note: string): Promise<void>;
+  /** Desfaz o "pular" (ou exclui do histórico): o momento volta a ficar pendente. */
   undo(id: string): Promise<void>;
   /** Medições puladas dos dias de [from, to), sob demanda (laudo e planilha). */
   listRange(from: Date, to: Date): Promise<SkippedMoment[]>;
@@ -50,6 +52,21 @@ export const useSkipsStore = create<SkipsState>()((set, get) => ({
       await skippedMomentsRepository.create(skip);
       refreshHistory();
       return skip;
+    } catch (failure) {
+      set({ today: previous });
+      throw failure;
+    }
+  },
+
+  async updateNote(id, note) {
+    const error = validateSkipNote(note);
+    if (error) throw new Error(error);
+    const text = normalizeSkipNote(note);
+    const previous = get().today;
+    set({ today: previous.map((s) => (s.id === id ? { ...s, note: text } : s)) });
+    try {
+      await skippedMomentsRepository.updateNote(id, text);
+      refreshHistory();
     } catch (failure) {
       set({ today: previous });
       throw failure;

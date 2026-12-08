@@ -53,6 +53,27 @@ describe('pular medição', () => {
     expect(await skippedMomentsRepository.listForDay(skip.dateKey)).toEqual([]);
   });
 
+  it('edita a nota de uma medição pulada, inclusive de outro dia', async () => {
+    const skip = await useSkipsStore.getState().skip('fasting', 'sem fitas');
+    await useSkipsStore.getState().updateNote(skip.id, '  acabaram as fitas  ');
+    expect(useSkipsStore.getState().today).toEqual([expect.objectContaining({ id: skip.id, note: 'acabaram as fitas' })]);
+    expect(await skippedMomentsRepository.listForDay(skip.dateKey)).toEqual([
+      expect.objectContaining({ note: 'acabaram as fitas' }),
+    ]);
+
+    await skippedMomentsRepository.create({ id: 'old', dateKey: '2024-10-01', context: 'bedtime', note: 'viagem', createdAt: '' });
+    await useSkipsStore.getState().updateNote('old', 'estava em viagem');
+    expect(await skippedMomentsRepository.listForDay('2024-10-01')).toEqual([
+      expect.objectContaining({ note: 'estava em viagem' }),
+    ]);
+  });
+
+  it('não troca a nota por uma vazia', async () => {
+    const skip = await useSkipsStore.getState().skip('fasting', 'sem fitas');
+    await expect(useSkipsStore.getState().updateNote(skip.id, '  ')).rejects.toThrow();
+    expect(await skippedMomentsRepository.listForDay(skip.dateKey)).toEqual([expect.objectContaining({ note: 'sem fitas' })]);
+  });
+
   it('o histórico do mês mostra a medição pulada', async () => {
     const now = new Date();
     await useHistoryStore.getState().selectMonth({ year: now.getFullYear(), month: now.getMonth() + 1 });
