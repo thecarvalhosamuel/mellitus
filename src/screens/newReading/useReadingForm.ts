@@ -18,11 +18,14 @@ import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
 
+import { useEditMoment } from './useEditMoment';
+
 const DEFAULT_VALUE = 110;
 
 /**
  * Estado e regras do modal de glicemia (DESIGN.md §5.1). Sem `existing`, registra
- * uma nova leitura; com `existing`, edita ou exclui mantendo data e dia do ciclo.
+ * uma nova leitura no instante do salvar; com `existing`, edita (inclusive data e
+ * hora) ou exclui. O dia do ciclo só é recalculado se a leitura mudar de dia.
  */
 export function useReadingForm(existing?: GlucoseReading) {
   const toast = useToast();
@@ -37,19 +40,22 @@ export function useReadingForm(existing?: GlucoseReading) {
   // Na edição, a leitura segue o padrão em que foi registrada (se ainda existir).
   const pattern = (existing && patterns.find((p) => p.id === existing.patternId)) || active;
 
-  // Rotina de hoje: quais momentos faltam e em que dia do ciclo estamos.
+  // Data e hora: só editáveis na edição.
+  const moment = useEditMoment(existing);
+
+  // Rotina do dia da leitura (hoje no registro novo; o novo dia, se a edição mudou o dia).
   const routine = useMemo(() => {
-    const todayKey = toDateKey(new Date());
-    const moments = frequency ? getDayMoments(frequency, todayKey) : [];
-    const doneContexts = today.map((r) => r.context);
+    const dayKey = isEdit ? moment.dateKey : toDateKey(new Date());
+    const moments = frequency ? getDayMoments(frequency, dayKey) : [];
+    const doneContexts = isEdit ? moment.dayContexts : today.map((r) => r.context);
     return {
       moments,
       doneContexts,
       // Momento pulado não é sugerido, mas ainda pode ser escolhido à mão.
-      pending: getPendingMoments(moments, doneContexts, skips.map((s) => s.context)),
-      cycleDay: frequency ? getScheduleCycleDay(frequency, todayKey) : undefined,
+      pending: getPendingMoments(moments, doneContexts, isEdit ? [] : skips.map((s) => s.context)),
+      cycleDay: frequency ? getScheduleCycleDay(frequency, dayKey) : undefined,
     };
-  }, [frequency, today, skips]);
+  }, [frequency, isEdit, moment.dateKey, moment.dayContexts, today, skips]);
 
   const [value, setValue] = useState<number | undefined>(existing?.value ?? lastValue ?? DEFAULT_VALUE);
   const [context, setContext] = useState<MealContext>(
@@ -60,20 +66,26 @@ export function useReadingForm(existing?: GlucoseReading) {
   const [isCorrection, setIsCorrection] = useState(existing?.isCorrection ?? false);
   const [saving, setSaving] = useState(false);
 
+  const momentError = moment.error;
+
   const valid = value !== undefined && isValidManualValue(value);
   const preview = valid && pattern ? classifyReading(value, context, pattern) : undefined;
 
   const save = async () => {
-    if (!valid || saving) return;
+    if (!valid || momentError || saving) return;
     setSaving(true);
     const fields = { value, context, note, insulinUnits, isCorrection: isCorrection && insulinUnits !== undefined };
     try {
       if (existing) {
         await useReadingsStore.getState().update(existing.id, {
           ...fields,
-          timestamp: existing.timestamp,
-          cycleDay: existing.cycleDay,
-          cycleSlot: existing.cycleSlot,
+          timestamp: moment.timestamp ?? existing.timestamp,
+          ...(moment.dateChanged
+            ? {
+                cycleDay: routine.cycleDay,
+                cycleSlot: routine.cycleDay ? getCycleSlot(routine.moments, routine.doneContexts, context) : undefined,
+              }
+            : { cycleDay: existing.cycleDay, cycleSlot: existing.cycleSlot }),
         });
         toast.success('Registro atualizado.');
       } else {
@@ -120,6 +132,7 @@ export function useReadingForm(existing?: GlucoseReading) {
     preview,
     context,
     setContext,
+    moment: moment.field,
     note,
     setNote,
     insulinUnits,
@@ -127,7 +140,7 @@ export function useReadingForm(existing?: GlucoseReading) {
     isCorrection,
     setIsCorrection,
     saving,
-    canSave: valid && !!pattern && !saving,
+    canSave: valid && !momentError && !!pattern && !saving,
     save,
     confirmDelete,
   };

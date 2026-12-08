@@ -4,10 +4,10 @@ import { ReadingContextPicker } from '@/components/glucose/readingContextPicker'
 import { Button } from '@/components/ui/button';
 import { GradientButton } from '@/components/ui/gradientButton';
 import type { GlucoseReading } from '@/shared/types/reading';
-import { formatReadingMoment } from '@/shared/utils/format';
 
 import { useReadingForm } from '../../useReadingForm';
 import { GlucoseValueInput } from '../glucoseValueInput';
+import { ReadingDateTimeField } from '../readingDateTimeField';
 import { ReadingDetails } from '../readingDetails';
 
 type ReadingFormProps = { existing?: GlucoseReading };
@@ -24,11 +24,8 @@ export function ReadingForm({ existing }: ReadingFormProps) {
         style={{ maxHeight: height * 0.6, flexShrink: 1 }}
         contentContainerClassName="gap-lg pb-sm"
         keyboardShouldPersistTaps="handled">
-        {existing && (
-          <Text className="font-medium text-body-sm text-text-muted">
-            Medido {formatReadingMoment(existing.timestamp).replace(/^(Hoje|Ontem)/, (d) => d.toLowerCase())}
-          </Text>
-        )}
+        {/* Data e hora só mudam na edição; o registro novo usa o instante do salvar. */}
+        {form.isEdit && <ReadingDateTimeField {...form.moment} />}
         <GlucoseValueInput value={form.value} onChange={form.setValue} preview={form.preview} error={form.valueError} />
         <View className="gap-sm">
           <Text className="font-bold text-label-sm uppercase text-text-muted">Momento da leitura</Text>
