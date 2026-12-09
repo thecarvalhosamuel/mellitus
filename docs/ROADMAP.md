@@ -201,6 +201,39 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 | Log de erros local | Registro de falhas no aparelho, sem servidor, que o usuário possa exportar para diagnóstico |
 | Backup e restauração | Especificação guardada em `DESIGN.md` §13.6 |
 
+### 7.1 Sugestões de novas funções
+
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda.
+
+**Prioridade alta**
+
+| Função | O que fazer | Observações |
+|---|---|---|
+| Backup e restauração local | Exportar e importar um arquivo `.json` com todos os dados pela folha de compartilhamento (Drive, e-mail…), com lembrete mensal opcional de backup | Maior risco atual do produto (ver tabela acima e `DESIGN.md` §13.6). Reaproveita o fluxo dos lembretes de exportação |
+| Estoque de fitas e lancetas | Informar a quantidade em estoque; cada leitura desconta uma fita; aviso calmo quando estiver acabando ("restam ~5 dias de fitas na sua rotina") e lembrete de validade | Reforça a proposta de economizar fitas com o ciclo alternado |
+| Bloqueio por biometria ou PIN | Pedir biometria/PIN ao abrir o app (`expo-local-authentication`), configurável em Ajustes | Está na Fase 2, mas não depende de backend |
+
+**Prioridade média**
+
+| Função | O que fazer | Observações |
+|---|---|---|
+| Marcadores de contexto | Tags opcionais na leitura: exercício, doença, estresse, álcool, ciclo menstrual, refeição fora do comum | Explicam leituras fora da meta e enriquecem o laudo |
+| Padrões descritivos | Mapa de calor momento × dia da semana e frases como "pós-almoço ficou acima da meta em 6 de 10 leituras neste mês" | Só descreve o que aconteceu, nunca sugere conduta |
+| Comparação entre períodos | Média, TIR e número de hipos do mês atual contra o anterior, no Início e no laudo | — |
+| Preparar a consulta | Data da próxima consulta, lembrete para gerar o laudo alguns dias antes e lista de dúvidas para o médico (opcional no PDF) | — |
+| HbA1c de laboratório | Registro manual dos exames, com linha do tempo no laudo | Uma "HbA1c estimada" pela média **exige validação profissional** e aviso claro |
+
+**Prioridade baixa / exige cuidado**
+
+| Função | O que fazer | Observações |
+|---|---|---|
+| Nova medição após hipo | Lembrete para medir de novo (ex.: em 15 min) depois de uma leitura de hipo | Orientação clínica: só com validação profissional e texto neutro |
+| Perfil gestacional | Semana de gestação no perfil e no laudo | Complementa o padrão Diabetes Gestacional |
+| Atalhos rápidos e widget | "Registrar glicemia" pelo ícone do app e widget na tela inicial | Ajuda na meta de registrar em menos de 10 s. Exige development build |
+| Log de erros local exportável | Ver a lacuna "Log de erros local" acima | Ajuda no suporte depois da publicação |
+
+> Ficaram de fora desta lista, de propósito, carboidratos/bolus, nuvem, Bluetooth e Health: já estão fora do MVP na seção 3.2.
+
 ---
 
 ## 8. Próximas fases (visão)
