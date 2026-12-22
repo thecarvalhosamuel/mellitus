@@ -106,7 +106,7 @@ Decisões tomadas ao longo da definição do produto:
 - Apagar todos os dados (com confirmação dupla).
 
 **Geral**
-- Onboarding: nome, escolha do padrão inicial e permissão de notificações.
+- Onboarding: nome, tipo de diabetes (define o padrão inicial), momentos, horários e permissão de notificações.
 - Tema claro/escuro/automático.
 - Acessibilidade: alvos de toque ≥ 44 px, contraste AA, leitores de tela e escala de fonte.
 - Funcionamento 100% offline.

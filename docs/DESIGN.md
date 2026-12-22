@@ -410,6 +410,8 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
 | **Ciclos Alternados** | FLEXÍVEL | Alternância 3x vs 1x (ícone `autorenew`) | "Economia de fitas & sem sobrecarga mental"; Dia A (07:00, 14:00, 22:00) 3x; Dia B Jejum 07:30 1x; Início da sequência "Hoje com Dia A" |
 | **Personalizado** | FLEXÍVEL | Momentos, quantidades e intervalos livres (ícone `tune`) | Meta de medições/dia: 2x · 4x · 6x · Livre; Momentos (multi-seleção): Jejum · Pré-Almoço · Pós-Almoço (2h) · Pré-Jantar · Pós-Jantar (2h) · Madrugada (03h) |
 
+**Minha Rotina** aparece como primeira opção para quem passou pelo cadastro inicial (5.6), com momentos e horários editáveis (mínimo de 1 momento). O **Personalizado** também permite editar o horário de cada momento; mudar um não altera o outro.
+
 **Passo 2 de 3 — Lembretes & Notificações**
 - Alarmes nos horários (switch) — toque discreto + vibração, adiar 10 min.
 - Timer Pós-Refeição (`timer`) — inicia ao registrar refeição; segmented 1 Hora (Protocolo Gestacional) / 2 Horas (Padrão SBD / ADA).
@@ -428,6 +430,23 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
 - ~~INTEGRAÇÕES DE SAÚDE~~ (Apple Health / Health Connect): **fora do MVP** — exibir card desabilitado "Em breve" ou ocultar.
 
 Card "Salvo neste aparelho" (`verified`, texto: "Suas configurações entram em vigor imediatamente.") no lugar de "Sincronização em Tempo Real" + CTA "Salvar Preferências de Frequência" com estados loading → sucesso → toast "Preferências salvas com sucesso!".
+
+### 5.6 Cadastro inicial (`/onboarding`)
+
+Só no primeiro uso (ou depois de apagar tudo). Cinco passos, com "Voltar" a partir do segundo:
+
+1. **Nome** (opcional).
+2. **Tipo de diabetes** (obrigatório): define o padrão de metas e os momentos sugeridos.
+3. **Momentos** em multisseleção, com os sugeridos marcados (mínimo de 1).
+4. **Horários** dos momentos escolhidos, com o padrão de cada um preenchido.
+5. **Lembretes**: permissão de notificações.
+
+| Tipo | Padrão ativado | Momentos sugeridos |
+|---|---|---|
+| Tipo 1 · Tipo 2 · LADA · Outro ou ainda não sei | Diabetes Comum | Jejum · 2h pós-refeição · Ao deitar |
+| Gestacional | Diabetes Gestacional | Jejum · 1h pós-refeição · Pós-jantar |
+
+Ao concluir, a escolha vira a frequência ativa **Minha Rotina** e também preenche o **Personalizado**. Trocar o tipo refaz as sugestões de momentos. As sugestões são exemplos e **precisam de validação profissional**.
 
 ---
 
@@ -492,7 +511,8 @@ type FrequencyMode =
   | 'alternating'      // Ciclo alternado (Dia A 3x / Dia B 1x)
   | 'every-other-day'  // Dia sim, dia não
   | 'every-72h'        // Espaçado a cada 72h
-  | 'custom';          // Personalizado (quantidade e momentos)
+  | 'custom'           // Personalizado (quantidade e momentos)
+  | 'my-routine';      // Minha Rotina (escolhida no cadastro inicial)
 
 interface FrequencySchedule {
   mode: FrequencyMode;
@@ -501,6 +521,8 @@ interface FrequencySchedule {
   cycleStart: string;            // data em que começa com Dia A
   customCount?: 2 | 4 | 6 | 'free';
   customMoments?: MealContext[];
+  customTimes?: Partial<Record<MealContext, string>>; // horários do personalizado
+  myRoutine?: { label: string; moments: { context: MealContext; time: string }[] };
 }
 
 interface ReminderSettings {
@@ -1370,7 +1392,7 @@ CREATE TABLE settings (
 
 | Chave | Conteúdo |
 |---|---|
-| `profile` | `{ name: "Carlos" }`: só o nome para a saudação, sem conta |
+| `profile` | `{ name: "Carlos", diabetesType: "type-2" }`: nome para a saudação e tipo informado no cadastro, sem conta |
 | `appearance` | `'system' \| 'light' \| 'dark'` |
 | `frequency` | `FrequencySchedule` (modo, Dia A/B, horários, início do ciclo) |
 | `reminders` | `ReminderSettings` |
