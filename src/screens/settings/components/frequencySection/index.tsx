@@ -16,7 +16,14 @@ type FrequencySectionProps = {
   onCyclePositionChange: (position: number) => void;
 };
 
-const OPTIONS: { mode: FrequencyMode; description: string; badge?: { label: string; tone: BadgeTone } }[] = [
+type FrequencyOption = { mode: FrequencyMode; description: string; badge?: { label: string; tone: BadgeTone } };
+
+const MY_ROUTINE_OPTION: FrequencyOption = {
+  mode: 'my-routine',
+  description: 'Os momentos e horários que você escolheu no cadastro',
+};
+
+const OPTIONS: FrequencyOption[] = [
   { mode: '3x', description: 'Controle intensivo padrão', badge: { label: 'Recomendado', tone: 'primary' } },
   { mode: '1x', description: 'Acompanhamento basal em jejum', badge: { label: 'Manutenção', tone: 'neutral' } },
   { mode: 'alternating', description: 'Dia A 3x e Dia B 1x: economia de fitas sem sobrecarga', badge: { label: 'Flexível', tone: 'inRange' } },
@@ -27,11 +34,13 @@ const OPTIONS: { mode: FrequencyMode; description: string; badge?: { label: stri
 
 /** Passo 1 — Frequência de controle (DESIGN.md §5.5). */
 export function FrequencySection({ frequency, onModeChange, onChange, onCyclePositionChange }: FrequencySectionProps) {
+  const options = frequency.myRoutine ? [MY_ROUTINE_OPTION, ...OPTIONS] : OPTIONS;
+
   return (
     <Card>
       <StepHeader step={1} title="Frequência de Controle" />
       <View accessibilityRole="radiogroup" accessibilityLabel="Frequência de controle" className="gap-sm">
-        {OPTIONS.map((option) => {
+        {options.map((option) => {
           const selected = option.mode === frequency.mode;
           return (
             <View key={option.mode} className="gap-sm">

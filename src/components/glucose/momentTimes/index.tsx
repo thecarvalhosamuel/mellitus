@@ -24,7 +24,7 @@ export function MomentTimes({ title, plan, onTimeChange }: MomentTimesProps) {
         return (
           <View key={`${moment.context}-${index}`} className="flex-row items-center justify-between gap-sm">
             <Text className="flex-1 font-medium text-body-md text-text-secondary">{label}</Text>
-            <TimeField compact label={`${title}, ${label}`} value={moment.time ?? '07:00'} onChange={(t) => onTimeChange(index, t)} />
+            <TimeField compact label={`${title}, ${label}`} value={moment.time ?? '07:00'} onChange={(t) => onTimeChange(index, t)} commitWhileTyping />
           </View>
         );
       })}

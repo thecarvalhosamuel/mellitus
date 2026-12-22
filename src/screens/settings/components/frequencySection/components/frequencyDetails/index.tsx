@@ -1,10 +1,11 @@
 import { Text, View } from 'react-native';
 
+import { MomentPicker } from '@/components/glucose/momentPicker';
 import { MomentTimes } from '@/components/glucose/momentTimes';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
 import type { FrequencySchedule } from '@/shared/types/schedule';
 import { toDateKey } from '@/shared/utils/date';
-import { cyclePosition, setMomentTime } from '@/shared/utils/frequency';
+import { cyclePosition, setMomentTime, setMyRoutineMoments, withMomentTimes } from '@/shared/utils/frequency';
 
 import { CustomFrequencyBuilder } from '../customFrequencyBuilder';
 
@@ -44,11 +45,25 @@ const START_OPTIONS: Partial<Record<FrequencySchedule['mode'], { title: string; 
 /** Detalhe da opção selecionada: horários, início do ciclo ou momentos personalizados. */
 export function FrequencyDetails({ frequency, onChange, onCyclePositionChange }: FrequencyDetailsProps) {
   const start = START_OPTIONS[frequency.mode];
-  const setTime = (day: 'dayA' | 'dayB') => (index: number, time: string) =>
+  const setTime = (day: 'dayA' | 'dayB' | 'myRoutine') => (index: number, time: string) =>
     onChange(setMomentTime(frequency, day, index, time));
+
+  const customMoments = withMomentTimes(frequency.customMoments ?? [], frequency.customTimes);
+  const setCustomTime = (index: number, time: string) =>
+    onChange({ ...frequency, customTimes: { ...frequency.customTimes, [customMoments[index].context]: time } });
 
   return (
     <View className="gap-md">
+      {frequency.mode === 'my-routine' && (
+        <>
+          <MomentPicker
+            moments={(frequency.myRoutine?.moments ?? []).map((m) => m.context)}
+            onChange={(moments) => onChange(setMyRoutineMoments(frequency, moments))}
+            minSelected={1}
+          />
+          <MomentTimes title="Minha Rotina" plan={frequency.myRoutine} onTimeChange={setTime('myRoutine')} />
+        </>
+      )}
       {(frequency.mode === '3x' || frequency.mode === 'alternating' || frequency.mode === 'every-other-day') && (
         <MomentTimes
           title={frequency.mode === 'alternating' ? 'Dia A (Intensivo)' : 'Dia de medir'}
@@ -74,7 +89,14 @@ export function FrequencyDetails({ frequency, onChange, onCyclePositionChange }:
               customMoments: frequency.customMoments?.slice(0, customCount === 'free' ? undefined : customCount),
             })
           }
-          onMomentsChange={(customMoments) => onChange({ ...frequency, customMoments })}
+          onMomentsChange={(moments) => onChange({ ...frequency, customMoments: moments })}
+        />
+      )}
+      {frequency.mode === 'custom' && customMoments.length > 0 && (
+        <MomentTimes
+          title="Personalizado"
+          plan={{ label: 'Personalizado', moments: customMoments }}
+          onTimeChange={setCustomTime}
         />
       )}
       {start && (

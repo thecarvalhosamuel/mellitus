@@ -37,7 +37,6 @@ export function CustomFrequencyBuilder({ count, moments, onCountChange, onMoment
         {limit !== Infinity ? ` de ${limit}` : ''})
       </Text>
       <MomentPicker moments={moments} onChange={onMomentsChange} limit={limit} />
-      <Text className="font-regular text-body-sm text-text-muted">Os lembretes usam horários padrão para cada momento.</Text>
     </View>
   );
 }
