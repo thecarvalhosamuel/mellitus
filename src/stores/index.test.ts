@@ -10,6 +10,7 @@ import { cancelAllNotifications } from '@/services/notifications';
 import { eraseAllData } from '@/shared/hooks/useEraseData';
 import { DEFAULT_PATTERNS, GESTATIONAL_PATTERN_ID } from '@/shared/constants/defaultPatterns';
 
+import { useComparisonStore } from './comparison';
 import { useDashboardStore } from './dashboard';
 import { useHistoryStore } from './history';
 import { usePatternsStore } from './patterns';
@@ -153,6 +154,25 @@ describe('stores', () => {
     expect(periodStats.mean).toBe(130);
     expect(periodStats.tir.inRange).toBe(0.5);
     expect(monthStats.count).toBe(2);
+  });
+
+  it('comparação separa o período atual do anterior e sinaliza falha na consulta', async () => {
+    const now = new Date();
+    const daysAgo = (days: number, value: number) => ({
+      value,
+      context: 'fasting' as const,
+      timestamp: new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 0, 1).toISOString(),
+    });
+    await useReadingsStore.getState().add(daysAgo(6, 100));
+    await useReadingsStore.getState().add(daysAgo(7, 160));
+    await useComparisonStore.getState().setPeriod('last-7');
+    const { data } = useComparisonStore.getState();
+    expect(data?.current.readings.map((r) => r.value)).toEqual([100]);
+    expect(data?.previous.readings.map((r) => r.value)).toEqual([160]);
+
+    jest.spyOn(readingsRepository, 'listRange').mockRejectedValueOnce(new Error('falhou'));
+    await expect(useComparisonStore.getState().reload()).rejects.toThrow('falhou');
+    expect(useComparisonStore.getState()).toMatchObject({ data: null, failed: true });
   });
 
   it('reverte a leitura otimista se o banco falhar', async () => {
