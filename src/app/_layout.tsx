@@ -29,6 +29,9 @@ import { useSettingsStore } from '@/stores/settings';
 SplashScreen.preventAutoHideAsync();
 installErrorLogging();
 
+// Link direto (widget): mantém as abas por baixo, para "Fechar" e "Salvar" terem para onde voltar.
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const init = useAppInit();
