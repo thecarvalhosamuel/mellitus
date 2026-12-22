@@ -402,7 +402,7 @@ Formulário em cards numerados:
 
 ### 5.5 Ajustes — Configurações e Frequência
 
-Os cards ficam em **grupos por assunto** (`settingsGroup`: título, descrição curta e cards), sem passos numerados, porque a ordem não é uma sequência:
+Os cards ficam em **grupos por assunto** (`sectionGroup`: título, descrição curta e cards), sem passos numerados, porque a ordem não é uma sequência:
 
 | Grupo | Cards |
 |---|---|
@@ -1115,7 +1115,6 @@ src/
 │       ├── index.tsx
 │       ├── useSettings.ts
 │       └── components/
-│           ├── settingsGroup/index.tsx            # título + descrição + cards do grupo
 │           ├── frequencySection/
 │           │   ├── index.tsx                      # Monitoramento → Frequência
 │           │   └── components/
@@ -1146,6 +1145,7 @@ src/
 │   │   ├── appHeader/index.tsx                # logo + título + subtítulo + avatar
 │   │   ├── tabBar/index.tsx
 │   │   ├── screenContainer/index.tsx          # safe area + paddings do header/tab bar
+│   │   ├── sectionGroup/index.tsx             # título + descrição + cards do mesmo assunto
 │   │   └── sectionHeader/index.tsx            # ícone + título + ação opcional
 │   ├── ui/
 │   │   ├── button/index.tsx                   # variants: primary | secondary | outlined | ghost | danger

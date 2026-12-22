@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-type SettingsGroupProps = { title: string; description?: string; children: ReactNode };
+type SectionGroupProps = { title: string; description?: string; children: ReactNode };
 
-/** Grupo de Ajustes por assunto: título, descrição curta e os cards relacionados (DESIGN.md §5.5). */
-export function SettingsGroup({ title, description, children }: SettingsGroupProps) {
+/** Grupo de cards por assunto: título, descrição curta e os cards relacionados (DESIGN.md §5.1 e §5.5). */
+export function SectionGroup({ title, description, children }: SectionGroupProps) {
   return (
     <View className="gap-md pb-md">
       <View className="gap-xs">

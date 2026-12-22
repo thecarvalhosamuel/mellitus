@@ -1,6 +1,7 @@
 import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
 import { StripsCard } from '@/components/glucose/stripsCard';
 import { ScreenContainer } from '@/components/layout/screenContainer';
+import { SectionGroup } from '@/components/layout/sectionGroup';
 import { GradientButton } from '@/components/ui/gradientButton';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
@@ -18,7 +19,6 @@ import { HealthIntegrationTile } from './components/healthIntegrationTile';
 import { NotificationPermissionBanner } from './components/notificationPermissionBanner';
 import { ProfileSection } from './components/profileSection';
 import { RemindersSection } from './components/remindersSection';
-import { SettingsGroup } from './components/settingsGroup';
 import { StripEntryList } from './components/stripEntryList';
 import { useAppLockSetting } from './useAppLockSetting';
 import { useBackup } from './useBackup';
@@ -62,11 +62,11 @@ function SettingsContent() {
           onRequest={() => void permission.request()}
         />
       )}
-      <SettingsGroup title="Perfil e aparência">
+      <SectionGroup title="Perfil e aparência">
         <ProfileSection name={settings.name} onNameChange={settings.setName} />
         <AppearanceSection value={settings.appearance} onChange={settings.setAppearance} />
-      </SettingsGroup>
-      <SettingsGroup title="Monitoramento" description="Quando você mede e quantas fitas ainda tem.">
+      </SectionGroup>
+      <SectionGroup title="Monitoramento" description="Quando você mede e quantas fitas ainda tem.">
         <FrequencySection
           frequency={settings.frequency}
           onModeChange={settings.setMode}
@@ -76,21 +76,21 @@ function SettingsContent() {
         <StripsCard balance={stripBalance} {...stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
           <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
         </StripsCard>
-      </SettingsGroup>
-      <SettingsGroup title="Lembretes" description="Avisos gentis para medir e para compartilhar seus relatórios.">
+      </SectionGroup>
+      <SectionGroup title="Lembretes" description="Avisos gentis para medir e para compartilhar seus relatórios.">
         <RemindersSection
           reminders={settings.reminders}
           onChange={settings.setReminders}
           showRestDay={settings.frequency.mode === 'alternating'}
         />
         <ExportSection value={settings.exportReminders} onChange={settings.setExportReminders} />
-      </SettingsGroup>
-      <SettingsGroup title="Dados e privacidade" description="Tudo o que você registra fica só neste aparelho.">
+      </SectionGroup>
+      <SectionGroup title="Dados e privacidade" description="Tudo o que você registra fica só neste aparelho.">
         <AppLockSection {...appLock} />
         <BackupSection {...backup} />
         <HealthIntegrationTile />
         <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
-      </SettingsGroup>
+      </SectionGroup>
       <StripEntrySheet {...strips.sheet} />
     </ScreenContainer>
   );
