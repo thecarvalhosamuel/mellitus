@@ -27,7 +27,12 @@ export function getDayMoments(schedule: FrequencySchedule, dateKey: string): Sch
     case 'every-72h':
       return mod(offset, 3) === 0 ? dayB : [];
     case 'custom':
-      return (schedule.customMoments ?? []).map((context) => ({ context }));
+      return (schedule.customMoments ?? []).map((context) => {
+        const time = schedule.customTimes?.[context];
+        return time ? { context, time } : { context };
+      });
+    case 'my-routine':
+      return schedule.myRoutine?.moments ?? [];
   }
 }
 

@@ -2,6 +2,8 @@ import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import type { FrequencySchedule } from '@/shared/types/schedule';
 import type { ReminderSettings } from '@/shared/types/settings';
 
+import { applyOnboardingRoutine } from '@/shared/utils/frequency';
+
 import { buildReminderPlan } from '.';
 
 const reminders: ReminderSettings = DEFAULT_SETTINGS.reminders;
@@ -79,6 +81,16 @@ describe('buildReminderPlan', () => {
       days: 1,
     });
     expect(summary(plan)).toEqual(['moment 21 07:00', 'moment 21 18:30']);
+  });
+
+  it('rotina do cadastro lembra nos horários escolhidos, como Minha Rotina e como Personalizado', () => {
+    const frequency = applyOnboardingRoutine(base, ['fasting', 'bedtime'], { fasting: '06:30' });
+    const input = { reminders, now, todayContexts: [], days: 1 };
+    expect(summary(buildReminderPlan({ ...input, frequency }))).toEqual(['moment 21 06:30', 'moment 21 22:00']);
+    expect(summary(buildReminderPlan({ ...input, frequency: { ...frequency, mode: 'custom' } }))).toEqual([
+      'moment 21 06:30',
+      'moment 21 22:00',
+    ]);
   });
 
   it('espaçado: só nos dias de medição', () => {

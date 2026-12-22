@@ -1,12 +1,15 @@
 import type { MealContext } from '../reading';
 
-export type FrequencyMode = '3x' | '1x' | 'alternating' | 'every-other-day' | 'every-72h' | 'custom';
+export type FrequencyMode = '3x' | '1x' | 'alternating' | 'every-other-day' | 'every-72h' | 'custom' | 'my-routine';
 
 export type ScheduledMoment = {
   context: MealContext;
   /** "HH:mm". Opcional no modo personalizado, que define só os momentos. */
   time?: string;
 };
+
+/** Horário ("HH:mm") por momento. */
+export type MomentTimeMap = Partial<Record<MealContext, string>>;
 
 export type DayPlan = {
   label: string;
@@ -23,6 +26,10 @@ export type FrequencySchedule = {
   cycleStart: string;
   customCount?: 2 | 4 | 6 | 'free';
   customMoments?: MealContext[];
+  /** Horários do modo personalizado. Sem horário, vale o padrão do momento. */
+  customTimes?: MomentTimeMap;
+  /** Rotina escolhida no cadastro inicial. Só existe para quem passou por ele. */
+  myRoutine?: DayPlan;
 };
 
 /** Medição prevista que a pessoa decidiu pular, sempre com o motivo anotado. */

@@ -1,4 +1,6 @@
-import type { DayPlan, FrequencySchedule } from '@/shared/types/schedule';
+import { DEFAULT_MOMENT_TIMES, FREQUENCY_LABELS } from '@/shared/constants/frequency';
+import type { MealContext } from '@/shared/types/reading';
+import type { DayPlan, FrequencySchedule, MomentTimeMap, ScheduledMoment } from '@/shared/types/schedule';
 import { addDays, daysBetween } from '@/shared/utils/date';
 
 /** Em ciclos (alternado, dia sim/dia não, 72h), quantos dias tem cada volta. */
@@ -22,10 +24,10 @@ export function cycleStartFor(position: number, todayKey: string): string {
   return addDays(todayKey, -position);
 }
 
-/** Troca o horário de um momento do Dia A ou B. */
+/** Troca o horário de um momento do Dia A, do Dia B ou da Minha Rotina. */
 export function setMomentTime(
   frequency: FrequencySchedule,
-  day: 'dayA' | 'dayB',
+  day: 'dayA' | 'dayB' | 'myRoutine',
   index: number,
   time: string,
 ): FrequencySchedule {
@@ -34,5 +36,42 @@ export function setMomentTime(
   return {
     ...frequency,
     [day]: { ...plan, moments: plan.moments.map((m, i) => (i === index ? { ...m, time } : m)) },
+  };
+}
+
+/** Momentos com o horário escolhido ou, na falta dele, o padrão. */
+export function withMomentTimes(contexts: MealContext[], times: MomentTimeMap = {}): ScheduledMoment[] {
+  return contexts.map((context) => ({ context, time: times[context] ?? DEFAULT_MOMENT_TIMES[context] }));
+}
+
+const toTimeMap = (moments: ScheduledMoment[]): MomentTimeMap =>
+  Object.fromEntries(moments.map((m) => [m.context, m.time]));
+
+/** Troca os momentos da Minha Rotina, mantendo os horários dos que continuam. */
+export function setMyRoutineMoments(frequency: FrequencySchedule, contexts: MealContext[]): FrequencySchedule {
+  const times = toTimeMap(frequency.myRoutine?.moments ?? []);
+  return {
+    ...frequency,
+    myRoutine: { label: FREQUENCY_LABELS['my-routine'], moments: withMomentTimes(contexts, times) },
+  };
+}
+
+/**
+ * Rotina escolhida no cadastro inicial: fica ativa como "Minha Rotina" e também
+ * preenche o "Personalizado", que pode ser alterado sem perder a original.
+ */
+export function applyOnboardingRoutine(
+  frequency: FrequencySchedule,
+  contexts: MealContext[],
+  times: MomentTimeMap,
+): FrequencySchedule {
+  const moments = withMomentTimes(contexts, times);
+  return {
+    ...frequency,
+    mode: 'my-routine',
+    myRoutine: { label: FREQUENCY_LABELS['my-routine'], moments },
+    customCount: 'free',
+    customMoments: contexts,
+    customTimes: toTimeMap(moments),
   };
 }

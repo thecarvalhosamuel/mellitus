@@ -82,6 +82,18 @@ describe('getDayMoments', () => {
     ]);
   });
 
+  it('personalizado leva o horário escolhido para o momento', () => {
+    const s = schedule('custom', { customMoments: ['fasting', 'bedtime'], customTimes: { bedtime: '23:15' } });
+    expect(getDayMoments(s, '2024-10-22')).toEqual([{ context: 'fasting' }, { context: 'bedtime', time: '23:15' }]);
+  });
+
+  it('minha rotina vale todos os dias', () => {
+    const myRoutine = { label: 'Minha Rotina', moments: [{ context: 'pre-dinner' as const, time: '19:00' }] };
+    const s = schedule('my-routine', { myRoutine });
+    expect(getDayMoments(s, '2024-10-22')).toEqual(myRoutine.moments);
+    expect(getDayMoments(s, '2024-10-23')).toEqual(myRoutine.moments);
+  });
+
   it('personalizado usa os momentos escolhidos, sem horário', () => {
     const s = schedule('custom', { customMoments: ['fasting', 'pre-dinner'] });
     expect(getDayMoments(s, '2024-10-22')).toEqual([{ context: 'fasting' }, { context: 'pre-dinner' }]);

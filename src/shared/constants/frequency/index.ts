@@ -22,4 +22,5 @@ export const FREQUENCY_LABELS: Record<FrequencyMode, string> = {
   'every-other-day': 'Dia sim, dia não',
   'every-72h': 'Espaçado (72h)',
   custom: 'Personalizado',
+  'my-routine': 'Minha Rotina',
 };
