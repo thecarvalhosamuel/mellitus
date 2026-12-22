@@ -28,6 +28,12 @@ export type ExportReminders = {
   monthlyPdf: { enabled: boolean };
 };
 
+export type BackupSettings = {
+  /** Quando o último arquivo foi gerado (ISO 8601). */
+  lastBackupAt?: string;
+  monthlyReminder: boolean;
+};
+
 /** Conteúdo da tabela `settings` (DESIGN.md §13.3), por chave. */
 export type SettingsMap = {
   profile: Profile;
@@ -35,6 +41,8 @@ export type SettingsMap = {
   frequency: FrequencySchedule;
   reminders: ReminderSettings;
   exportReminders: ExportReminders;
+  /** Ausente em quem instalou antes do backup existir. */
+  backup: BackupSettings;
   onboarding: { completedAt?: string };
   /** Aviso de atualização pulado: dia ("YYYY-MM-DD") e versão. O aviso volta em outro dia. */
   updates: { skippedOn?: string; skippedVersion?: string };

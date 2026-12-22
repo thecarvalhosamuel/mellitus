@@ -36,6 +36,7 @@ export const DEFAULT_SETTINGS: Omit<SettingsMap, 'frequency' | 'profile'> & {
     weeklyXlsx: { enabled: false, weekday: 1, time: '08:00' },
     monthlyPdf: { enabled: false },
   },
+  backup: { monthlyReminder: false },
   onboarding: {},
   updates: {},
 };
