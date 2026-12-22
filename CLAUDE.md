@@ -57,12 +57,13 @@ A classificação usa a meta do **padrão ativo** para o contexto da leitura (je
 | `in-range` | dentro da faixa | No Alvo | verde |
 | `above-target` | > máximo e ≤ alerta hiper | Acima da Meta | âmbar |
 | `severe-hyper` | > alerta hiper (padrão 250) | Hiper Severa | crimson + halo |
+| `no-target` | momento sem meta no padrão (gestacional ao deitar/madrugada), fora do perigo | Sem Meta | neutro |
 
 - **Identificadores (enums, chaves, valores no banco) sempre em inglês**; o rótulo pt-BR fica só na UI/constantes. Momentos (`MealContext`): `fasting`, `pre-meal`, `post-meal-1h`, `post-meal-2h`, `pre-dinner`, `post-dinner`, `bedtime`, `overnight`, `other`. Frequências (`FrequencyMode`): `3x`, `1x`, `alternating`, `every-other-day`, `every-72h`, `custom`.
 
 - **Nenhuma meta fixa na UI:** badges, "Meta: 80–130", faixa do gráfico e barras vêm do padrão ativo (ou da meta gravada na leitura).
 - **Ciclo alternado:** `diasDesde(cycleStart) % 2 === 0 ? 'A' : 'B'`. Dia A = 3 medições; Dia B = 1 (jejum).
-- **TIR (% no alvo)** = leituras `in-range` / total do período. Meta > 70%.
+- **TIR (% no alvo)** = leituras `in-range` / total do período, sem contar as `no-target`. Meta > 70%.
 - Entrada manual limitada a 40–450 mg/dL. O banco aceita 20–600 (importação).
 - Valores clínicos padrão são exemplos e **precisam de validação profissional**.
 

@@ -79,6 +79,7 @@ Os status usam **3 famílias de cor, com o mesmo significado no tema claro e no 
 | `hypo` | < alerta de hipo (padrão 70) e ≥ 54 | Hipo Leve | Crimson | `#E11D48` | `#FFF1F2` | `#BE123C` | ↓ |
 | `severe-hypo` | < 54 | Hipo Severa | Crimson + halo | `#E11D48` | `#FFF1F2` | `#BE123C` | ⇊ |
 | `severe-hyper` | > alerta de hiper (padrão 250) | Hiper Severa | Crimson + halo | `#E11D48` | `#FFF1F2` | `#BE123C` | ⇈ |
+| `no-target` | Momento sem meta no padrão, entre os alertas de hipo e hiper | Sem Meta | Neutro | `#64748B` | `#F1F5F9` | `#475569` | Dot 6 px |
 | Contexto (Jejum, Pós-prandial…) | — | — | Neutro | slate | `#F1F5F9` | `#475569` | — (uppercase) |
 
 **Valor numérico** colorido pelo status sobre fundo branco: normal `on-surface`; âmbar `#B45309` (5,0:1); crimson `#BE123C` (6,3:1).
@@ -354,7 +355,7 @@ Dados de exemplo:
    | Padrão | Subtítulo | Alvos |
    |---|---|---|
    | **Diabetes Comum** | Tipo 1, Tipo 2 e LADA — diretrizes SBD para adultos | Jejum/Pré-prandial 80–130 · 2h Pós-prandial < 180 · Antes de Dormir 90–150 + barra "Faixa Segura Visual — 70% no alvo recomendado" (<70 Hipo · 80–130 Alvo · >180 Hiper) |
-   | **Diabetes Gestacional** | Pré-natal & Obstetrícia | Jejum 66–94 (acima de 65, abaixo de 95) · 1h Pós < 140 · 2h Pós < 120 + nota "Contagem pós-refeição a partir da primeira garfada." |
+   | **Diabetes Gestacional** | Pré-natal & Obstetrícia | Jejum 66–94 (acima de 65, abaixo de 95) · 1h Pós < 140 · 2h Pós < 120 · Ao deitar e madrugada sem meta + nota "Contagem pós-refeição a partir da primeira garfada." |
    | **Padrão Personalizado** | Configurado por você ou endocrinologista — pré-diabetes, atletas, recomendações individuais | Botão "⊕ Criar / Editar Padrão Personalizado" → abre formulário (acordeão) ou navega para 5.4 |
 
    Formulário inline do personalizado: Nome do Padrão; Meta de Jejum (Mín/Máx); Meta Pós-prandial (Até: X mg/dL + segmented 1h/2h, **padrão 2h**); Limiares de Alerta Crítico — "Notificação Imediata" (Hipoglicemia < 70, Hiperglicemia > 250); selo "Padrão validado com regras de segurança glicêmica."
@@ -525,6 +526,7 @@ interface ExportSettings {
   - `< 54` → `severe-hypo` (Hipo Severa).
   - `< alerts.hypo` → `hypo` (Hipo Leve).
   - Abaixo do mínimo e ≥ `alerts.hypo` → `below-target` (Abaixo da Meta).
+  - Sem meta para o momento (gestacional ao deitar e de madrugada), fora dos alertas → `no-target` (Sem Meta). No personalizado, ao deitar vazio continua usando a faixa de jejum.
   - Dentro da faixa → `in-range` (No Alvo).
   - Acima do máximo e ≤ `alerts.hyper` → `above-target` (Acima da Meta).
   - `> alerts.hyper` → `severe-hyper` (Hiper Severa).
@@ -533,7 +535,7 @@ interface ExportSettings {
 - **Fonte única das metas:** toda meta exibida (badge do hero tile, "Meta: 80–130" no histórico, faixa do gráfico, barras) vem do **padrão ativo**, ou da meta gravada na própria leitura no caso de leituras antigas. Nenhum valor de meta fica fixo na interface.
 - **Ciclo alternado**: `dia = diferençaEmDias(hoje, cycleStart) % 2 === 0 ? 'A' : 'B'`. Dia A: 3 medições; Dia B: 1 (jejum).
 - **Progresso do dia**: medições feitas / previstas para o dia do ciclo (ex.: 1/3).
-- **% no Alvo (TIR)**: leituras "No Alvo" / total do período. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
+- **% no Alvo (TIR)**: leituras "No Alvo" / total do período, sem contar as `no-target`. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
 - **Estatísticas do período**: mínima, máxima (com dia), média, desvio-padrão (variabilidade "±18 — Desvio Baixo").
 - **Notificações** (`expo-notifications`): agendar lembretes por momento do ciclo; timer pós-refeição a partir do registro de refeição; alerta passivo às 10h se nenhuma leitura no dia; alarme de hipo com prioridade máxima (iOS: *critical alerts* exige entitlement da Apple; Android: canal de alta importância com bypass DND).
 
