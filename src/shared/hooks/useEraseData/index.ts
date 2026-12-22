@@ -2,17 +2,8 @@ import { wipeDatabase } from '@/database/wipe';
 import { deleteAllAttachmentFiles } from '@/services/attachments';
 import { clearExportCache } from '@/services/export/share';
 import { cancelAllNotifications } from '@/services/notifications';
+import { reloadAppData } from '@/shared/hooks/reloadAppData';
 import { syncReminders } from '@/shared/hooks/useReminderSync';
-import { monthKeyOf } from '@/shared/utils/history';
-import { computeStats } from '@/shared/utils/stats';
-import { useDashboardStore } from '@/stores/dashboard';
-import { useHistoryStore } from '@/stores/history';
-import { useImportStore } from '@/stores/import';
-import { usePatternsStore } from '@/stores/patterns';
-import { useReadingsStore } from '@/stores/readings';
-import { useSettingsStore } from '@/stores/settings';
-import { useSkipsStore } from '@/stores/skips';
-import { useStripsStore } from '@/stores/strips';
 
 const bestEffort = async (task: () => unknown) => {
   try {
@@ -34,15 +25,7 @@ export async function eraseAllData(now: Date = new Date()): Promise<void> {
   await bestEffort(deleteAllAttachmentFiles);
   await bestEffort(clearExportCache);
 
-  useImportStore.getState().clear();
-  useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], months: [], loaded: false });
-  useDashboardStore.setState({ periodReadings: [], periodStats: computeStats([]), monthStats: computeStats([]), loaded: false });
-  await Promise.all([useSettingsStore.getState().load(), usePatternsStore.getState().load()]);
-  await Promise.all([
-    useReadingsStore.getState().load(),
-    useSkipsStore.getState().load(),
-    useStripsStore.getState().load(),
-  ]);
+  await reloadAppData(now);
 
   // Lembretes de fábrica voltam a valer (se a permissão continuar concedida).
   await bestEffort(syncReminders);
