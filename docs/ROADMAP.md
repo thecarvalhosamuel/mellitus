@@ -209,7 +209,7 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, comparação entre períodos (no app). Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade média**
 
@@ -217,7 +217,7 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 |---|---|---|
 | Marcadores de contexto | Tags opcionais na leitura: exercício, doença, estresse, álcool, ciclo menstrual, refeição fora do comum | Explicam leituras fora da meta e enriquecem o laudo |
 | Padrões descritivos | Mapa de calor momento × dia da semana e frases como "pós-almoço ficou acima da meta em 6 de 10 leituras neste mês" | Só descreve o que aconteceu, nunca sugere conduta |
-| Comparação entre períodos | Média, TIR e número de hipos do mês atual contra o anterior, no Início e no laudo | — |
+| Comparação entre períodos no laudo | Levar para o PDF a comparação que já existe no app (tela Comparar períodos) | — |
 | Preparar a consulta | Data da próxima consulta, lembrete para gerar o laudo alguns dias antes e lista de dúvidas para o médico (opcional no PDF) | — |
 | HbA1c de laboratório | Registro manual dos exames, com linha do tempo no laudo | Uma "HbA1c estimada" pela média **exige validação profissional** e aviso claro |
 

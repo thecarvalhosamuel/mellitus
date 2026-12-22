@@ -190,6 +190,7 @@ Para a organização completa do código (pastas em inglês, `nomeComponente/ind
 | Padrões de Acompanhamento | `/goals` | `src/app/(tabs)/goals/index.tsx` |
 | Novo Padrão Personalizado | `/goals/new` | `src/app/(tabs)/goals/new/index.tsx` |
 | Configurações e Frequência | `/settings` | `src/app/(tabs)/settings/index.tsx` |
+| Comparar períodos | `/comparePeriods` | `src/app/comparePeriods/index.tsx` |
 | Registrar Glicemia (modal) | `/newReading` | `src/app/(modals)/newReading/index.tsx` |
 
 Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam em pt-BR.
@@ -455,6 +456,18 @@ Ao concluir, a escolha vira a frequência ativa **Minha Rotina** e também preen
 
 ---
 
+### 5.7 Comparar períodos (`/comparePeriods`, stack sobre as abas)
+
+Abre pelo botão "Comparar períodos" no card Curva Glicêmica do Início. Sem header nem tab bar.
+
+1. **Voltar para Início**, título e seletor: 7 dias · 30 dias (inicial) · Este mês.
+2. **Atual × Anterior**, com as datas de cada lado: No alvo (diferença em p.p.), Média, Variabilidade, Hipos e Medições. Só a diferença de "No alvo" tem cor (verde se subiu, âmbar se caiu); nas demais, subir ou descer não é bom nem ruim por si.
+3. **Momentos que mais saem da meta**: posição, momento, % fora, "14 de 24 medições · 11 acima · 3 abaixo" e a % do período anterior.
+
+O texto só descreve o que aconteceu, nunca sugere conduta. Regras em 6.1.
+
+---
+
 ## 6. Modelo de Dados
 
 ```ts
@@ -564,6 +577,7 @@ interface ExportSettings {
 - **Progresso do dia**: medições feitas / previstas para o dia do ciclo (ex.: 1/3).
 - **% no Alvo (TIR)**: leituras "No Alvo" / total do período, sem contar as `no-target`. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
 - **Estatísticas do período**: mínima, máxima (com dia), média, desvio-padrão (variabilidade "±18 — Desvio Baixo").
+- **Comparação entre períodos** (`shared/utils/comparison`): últimos 7 ou 30 dias contra os 7 ou 30 dias imediatamente antes; o mês, até hoje, contra os mesmos dias do mês passado. Os momentos são ordenados pela % de leituras fora da meta (status gravado na leitura, sem contar as `no-target`); com menos de 3 leituras com meta, vão para o fim com o aviso "Poucas medições". Momentos sempre no alvo não aparecem.
 - **Saldo de fitas** (`shared/utils/strips`): calculado, nunca gravado. A partir do dia da primeira caixa, soma as caixas e desconta perdas, erros e medições `manual` (importadas e puladas não descontam). O cálculo anda dia a dia sem ficar negativo: medições além do cadastrado não são cobradas da próxima caixa. Aviso com 10 fitas ou menos (`LOW_STRIPS_THRESHOLD`).
 - **Validade das fitas** (`shared/utils/strips` e `stripExpiry`): o cálculo supõe que a caixa que vence antes é usada antes; caixas sem validade ficam por último. O último dia ainda vale; no dia seguinte, o que sobrou **sai do saldo**. A previsão estima quantas devem vencer antes do uso. Lembrete 15 dias antes, às 09:00, um por validade em estoque, seguindo o interruptor geral de lembretes; o toque abre o Início. Prazo após abrir o frasco não é controlado.
 - **Previsão das fitas** (`shared/utils/stripForecast`): média de medições manuais por momento nos últimos 14 dias completos (dias sem medição contam; hoje não). Anda pelos próximos dias, momento a momento, até gastar o saldo: o dia e o momento em que isso ocorre são a previsão. Hoje, ignora momentos já medidos, pulados ou atrasados mais de 2h. Com menos de 3 dias de registro, usa a rotina programada. Perdas futuras não são estimadas; acima de 365 dias, não mostra.
