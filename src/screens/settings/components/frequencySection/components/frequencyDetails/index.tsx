@@ -67,7 +67,13 @@ export function FrequencyDetails({ frequency, onChange, onCyclePositionChange }:
         <CustomFrequencyBuilder
           count={frequency.customCount}
           moments={frequency.customMoments ?? []}
-          onCountChange={(customCount) => onChange({ ...frequency, customCount })}
+          onCountChange={(customCount) =>
+            onChange({
+              ...frequency,
+              customCount,
+              customMoments: frequency.customMoments?.slice(0, customCount === 'free' ? undefined : customCount),
+            })
+          }
           onMomentsChange={(customMoments) => onChange({ ...frequency, customMoments })}
         />
       )}

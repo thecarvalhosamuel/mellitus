@@ -30,11 +30,7 @@ export function CustomFrequencyBuilder({ count, moments, onCountChange, onMoment
         accessibilityLabel="Medições por dia"
         options={COUNTS}
         value={String(count ?? 'free')}
-        onChange={(v) => {
-          const next = v === 'free' ? 'free' : (Number(v) as 2 | 4 | 6);
-          onCountChange(next);
-          if (next !== 'free' && moments.length > next) onMomentsChange(moments.slice(0, next));
-        }}
+        onChange={(v) => onCountChange(v === 'free' ? 'free' : (Number(v) as 2 | 4 | 6))}
       />
       <Text className="font-semibold text-label-md text-text-secondary">
         Momentos ({moments.length}
