@@ -11,6 +11,7 @@ type PatternRow = {
   fasting_min: number | null;
   fasting_max: number | null;
   postmeal_max: number | null;
+  postmeal_max_2h: number | null;
   postmeal_window_hours: 1 | 2;
   bedtime_min: number | null;
   bedtime_max: number | null;
@@ -42,7 +43,11 @@ function fromRow(row: PatternRow): StoredPattern {
     kind: row.kind,
     condition: opt(row.condition),
     fasting: range(row.fasting_min, row.fasting_max),
-    postprandial: { ...range(null, row.postmeal_max), windowHours: row.postmeal_window_hours },
+    postprandial: {
+      ...range(null, row.postmeal_max),
+      ...(row.postmeal_max_2h !== null && { max2h: row.postmeal_max_2h }),
+      windowHours: row.postmeal_window_hours,
+    },
     bedtime: range(row.bedtime_min, row.bedtime_max),
     alerts: { hypo: row.alert_hypo, hyper: row.alert_hyper, hypoBypassDND: row.hypo_bypass_dnd === 1 },
     medicalTeam: hasDoctor
@@ -60,7 +65,7 @@ function fromRow(row: PatternRow): StoredPattern {
 }
 
 const COLUMNS = [
-  'id', 'name', 'kind', 'condition', 'fasting_min', 'fasting_max', 'postmeal_max',
+  'id', 'name', 'kind', 'condition', 'fasting_min', 'fasting_max', 'postmeal_max', 'postmeal_max_2h',
   'postmeal_window_hours', 'bedtime_min', 'bedtime_max', 'alert_hypo', 'alert_hyper',
   'hypo_bypass_dnd', 'doctor_name', 'doctor_crm', 'doctor_specialty', 'medical_notes',
   'reviewed_at', 'status', 'is_builtin', 'created_at', 'updated_at',
@@ -75,6 +80,7 @@ function toParams(pattern: ClinicalPattern, isBuiltin: boolean, now: string): Sq
     pattern.fasting.min ?? null,
     pattern.fasting.max ?? null,
     pattern.postprandial.max ?? null,
+    pattern.postprandial.max2h ?? null,
     pattern.postprandial.windowHours,
     pattern.bedtime.min ?? null,
     pattern.bedtime.max ?? null,

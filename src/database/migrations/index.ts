@@ -83,6 +83,21 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_skipped_moments_date ON skipped_moments(date_key);
     `,
   },
+  {
+    // Novas metas dos padrões prontos. Leituras já feitas e padrões personalizados não mudam.
+    version: 3,
+    up: `
+      ALTER TABLE patterns ADD COLUMN postmeal_max_2h INTEGER;
+      UPDATE patterns
+         SET bedtime_min = 90, bedtime_max = 150, alert_hyper = 250,
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+       WHERE id = 'builtin-standard' AND is_builtin = 1;
+      UPDATE patterns
+         SET fasting_min = 66, fasting_max = 94, postmeal_max = 139, postmeal_max_2h = 119, alert_hyper = 250,
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+       WHERE id = 'builtin-gestational' AND is_builtin = 1;
+    `,
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */

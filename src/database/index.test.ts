@@ -41,6 +41,38 @@ describe('migrations', () => {
     expect(row?.user_version).toBe(MIGRATIONS.length);
   });
 
+  it('v3 leva as novas metas a quem já tinha o app, sem mexer em padrões próprios', async () => {
+    const old = createMemoryDatabase();
+    setDatabase(old);
+    await runMigrations(old, MIGRATIONS.filter((m) => m.version < 3));
+    const insert = (id: string, kind: string, status: string, builtin: number) =>
+      old.runAsync(
+        `INSERT INTO patterns (id, name, kind, fasting_min, fasting_max, postmeal_max, bedtime_min, bedtime_max, status, is_builtin, created_at, updated_at)
+         VALUES (?, ?, ?, 70, 95, 140, 100, 140, ?, ?, '2024', '2024')`,
+        [id, id, kind, status, builtin],
+      );
+    await insert(STANDARD_PATTERN_ID, 'standard', 'inactive', 1);
+    await insert(GESTATIONAL_PATTERN_ID, 'gestational', 'active', 1);
+    await insert('custom-1', 'custom', 'draft', 0);
+
+    await runMigrations(old);
+
+    expect(await patternsRepository.getById(STANDARD_PATTERN_ID)).toMatchObject({
+      bedtime: DEFAULT_PATTERNS[0].bedtime,
+      alerts: DEFAULT_PATTERNS[0].alerts,
+    });
+    expect(await patternsRepository.getActive()).toMatchObject({
+      id: GESTATIONAL_PATTERN_ID,
+      fasting: DEFAULT_PATTERNS[1].fasting,
+      postprandial: { max: 139, max2h: 119 },
+      alerts: DEFAULT_PATTERNS[1].alerts,
+    });
+    const custom = await patternsRepository.getById('custom-1');
+    expect(custom).toMatchObject({ fasting: { min: 70, max: 95 }, bedtime: { min: 100, max: 140 }, alerts: { hyper: 200 } });
+    expect(custom?.postprandial).toEqual({ max: 140, windowHours: 2 });
+    old.close();
+  });
+
   it('desfaz a migration inteira se ela falhar', async () => {
     const fresh = createMemoryDatabase();
     await expect(
@@ -61,7 +93,8 @@ describe('seed', () => {
     const active = await patternsRepository.getActive();
     expect(active?.fasting).toEqual({ min: 80, max: 130 });
     expect(active?.postprandial).toEqual({ max: 180, windowHours: 2 });
-    expect(active?.alerts).toEqual({ hypo: 70, hyper: 200, hypoBypassDND: true });
+    expect((await patternsRepository.getById(GESTATIONAL_PATTERN_ID))?.postprandial).toEqual(DEFAULT_PATTERNS[1].postprandial);
+    expect(active?.alerts).toEqual({ hypo: 70, hyper: 250, hypoBypassDND: true });
   });
 
   it('grava as configurações iniciais com o ciclo começando no dia da instalação', async () => {

@@ -57,13 +57,19 @@ describe('getTargetForContext', () => {
     expect(getTargetForContext(standard, 'pre-dinner')).toEqual({ min: 80, max: 130 });
     expect(getTargetForContext(standard, 'post-meal-2h')).toEqual({ max: 180 });
     expect(getTargetForContext(standard, 'post-dinner')).toEqual({ max: 180 });
-    expect(getTargetForContext(standard, 'bedtime')).toEqual({ min: 100, max: 140 });
-    expect(getTargetForContext(standard, 'overnight')).toEqual({ min: 100, max: 140 });
+    expect(getTargetForContext(standard, 'bedtime')).toEqual({ min: 90, max: 150 });
+    expect(getTargetForContext(standard, 'overnight')).toEqual({ min: 90, max: 150 });
     expect(getTargetForContext(standard, 'other')).toEqual({ min: 80, max: 130 });
   });
 
   it('usa a faixa de jejum quando o padrão não tem meta para o contexto', () => {
-    expect(getTargetForContext(gestational, 'bedtime')).toEqual({ min: 70, max: 95 });
+    expect(getTargetForContext(gestational, 'bedtime')).toEqual({ min: 66, max: 94 });
+  });
+
+  it('separa as metas de 1h e 2h pós-refeição quando o padrão define as duas', () => {
+    expect(getTargetForContext(gestational, 'post-meal-1h')).toEqual({ max: 139 });
+    expect(getTargetForContext(gestational, 'post-meal-2h')).toEqual({ max: 119 });
+    expect(getTargetForContext(gestational, 'post-dinner')).toEqual({ max: 119 });
   });
 });
 
@@ -75,8 +81,22 @@ describe('classifyReading', () => {
     });
     expect(classifyReading(150, 'post-meal-1h', gestational)).toEqual({
       status: 'above-target',
-      target: { max: 140 },
+      target: { max: 139 },
     });
+  });
+
+  it.each([
+    [94, 'fasting', 'in-range'],
+    [95, 'fasting', 'above-target'],
+    [69, 'fasting', 'hypo'],
+    [139, 'post-meal-1h', 'in-range'],
+    [140, 'post-meal-1h', 'above-target'],
+    [119, 'post-meal-2h', 'in-range'],
+    [120, 'post-meal-2h', 'above-target'],
+    [250, 'post-meal-2h', 'above-target'],
+    [251, 'post-meal-2h', 'severe-hyper'],
+  ] as const)('gestacional: %i em %s → %s', (value, context, status) => {
+    expect(classifyReading(value, context, gestational).status).toBe(status);
   });
 });
 

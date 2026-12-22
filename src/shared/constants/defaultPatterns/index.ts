@@ -6,7 +6,7 @@ import type { ClinicalPattern } from '@/shared/types/pattern';
 export const STANDARD_PATTERN_ID = 'builtin-standard';
 export const GESTATIONAL_PATTERN_ID = 'builtin-gestational';
 
-const defaultAlerts = { hypo: 70, hyper: 200, hypoBypassDND: true };
+const defaultAlerts = { hypo: 70, hyper: 250, hypoBypassDND: true };
 
 export const DEFAULT_PATTERNS: ClinicalPattern[] = [
   {
@@ -15,7 +15,7 @@ export const DEFAULT_PATTERNS: ClinicalPattern[] = [
     kind: 'standard',
     fasting: { min: 80, max: 130 },
     postprandial: { max: 180, windowHours: 2 },
-    bedtime: { min: 100, max: 140 },
+    bedtime: { min: 90, max: 150 },
     alerts: defaultAlerts,
     status: 'active',
   },
@@ -24,10 +24,10 @@ export const DEFAULT_PATTERNS: ClinicalPattern[] = [
     name: 'Diabetes Gestacional',
     kind: 'gestational',
     condition: 'gestational',
-    fasting: { min: 70, max: 95 },
-    // O modelo guarda uma única janela pós-prandial: 1h ≤ 140 (2h ≤ 120 não é representável hoje).
-    postprandial: { max: 140, windowHours: 1 },
-    // Sem meta específica ao deitar no protocolo: usa a faixa de jejum (ver getTargetForContext).
+    // Limites exclusivos no protocolo (acima de 65, abaixo de 95/140/120), gravados como inteiros inclusivos.
+    fasting: { min: 66, max: 94 },
+    postprandial: { max: 139, max2h: 119, windowHours: 1 },
+    // Sem meta de rotina ao deitar ou de madrugada no protocolo: usa a faixa de jejum (ver getTargetForContext).
     bedtime: {},
     alerts: defaultAlerts,
     status: 'inactive',

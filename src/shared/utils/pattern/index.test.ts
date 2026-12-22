@@ -1,6 +1,6 @@
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 
-import { simulateTimeInRange, validatePatternDraft, type PatternDraftValues } from '.';
+import { getPostprandialTargets, simulateTimeInRange, validatePatternDraft, type PatternDraftValues } from '.';
 
 const base: PatternDraftValues = { ...DEFAULT_PATTERNS[0], name: 'Plano Dr. Roberto' };
 
@@ -28,6 +28,16 @@ describe('validatePatternDraft', () => {
     expect(validatePatternDraft({ ...base, alerts: { ...base.alerts, hypo: 90 } }).hypo).toMatch(/abaixo/);
     expect(validatePatternDraft({ ...base, alerts: { ...base.alerts, hypo: 50 } }).hypo).toMatch(/54/);
     expect(validatePatternDraft({ ...base, alerts: { ...base.alerts, hyper: 170 } }).hyper).toMatch(/acima/);
+  });
+});
+
+describe('getPostprandialTargets', () => {
+  it('uma linha com limite único, duas quando 1h e 2h diferem', () => {
+    expect(getPostprandialTargets(DEFAULT_PATTERNS[0])).toEqual([{ windowHours: 2, target: { max: 180 } }]);
+    expect(getPostprandialTargets(DEFAULT_PATTERNS[1])).toEqual([
+      { windowHours: 1, target: { max: 139 } },
+      { windowHours: 2, target: { max: 119 } },
+    ]);
   });
 });
 
