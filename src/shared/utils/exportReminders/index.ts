@@ -1,3 +1,4 @@
+import type { ExportPeriod } from '@/shared/types/metrics';
 import type { BackupSettings, ExportReminders } from '@/shared/types/settings';
 import { timeToMinutes } from '@/shared/utils/date';
 import { formatMonthYear } from '@/shared/utils/format';
@@ -65,7 +66,6 @@ export function buildExportReminderPlan(settings: ExportReminders, backup?: Back
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export type ExportPeriod = { from: Date; to: Date; label: string; fileKey: string };
 
 /** Os 7 dias completos antes de hoje: [hoje − 7, hoje), em horário local. */
 export function previousWeekPeriod(now: Date): ExportPeriod {
@@ -73,7 +73,7 @@ export function previousWeekPeriod(now: Date): ExportPeriod {
   const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 7);
   const last = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 1);
   const short = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
-  return { from, to, label: `${short(from)} a ${short(last)}`, fileKey: `${dayKey(from)}_a_${dayKey(last)}` };
+  return { range: { kind: 'rolling', from, to }, label: `${short(from)} a ${short(last)}`, fileKey: `${dayKey(from)}_a_${dayKey(last)}` };
 }
 
 /** O mês anterior ao de `now` (month = 1–12). */

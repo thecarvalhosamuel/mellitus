@@ -2,7 +2,7 @@ import { FEW_READINGS, MEAL_PAIR_MINUTES, MIN_SAMPLE } from '@/shared/constants/
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { MealGroup, MomentCount } from '@/shared/types/metrics';
 import type { GlucoseReading } from '@/shared/types/reading';
-import { formatGlucose, formatReadingMoment } from '@/shared/utils/format';
+import { formatDayMonth, formatGlucose, formatReadingMoment, formatTime } from '@/shared/utils/format';
 import type { PeriodStats } from '@/shared/utils/stats';
 
 // Textos das métricas, iguais na tela, no PDF e na planilha.
@@ -39,6 +39,10 @@ export const formatMomentCounts = (moments: MomentCount[]) =>
 /** "Ontem às 07:30 · 65 mg/dL" */
 export const formatLastEvent = (reading: GlucoseReading, now?: Date) =>
   `${formatReadingMoment(reading.timestamp, now)} · ${reading.value} mg/dL`;
+
+/** "18 de Dezembro às 03:00 · 51 mg/dL": nos arquivos, "hoje" e "ontem" perderiam o sentido. */
+export const formatEventForFile = ({ timestamp, value }: GlucoseReading) =>
+  `${formatDayMonth(timestamp)} às ${formatTime(timestamp)} · ${value} mg/dL`;
 
 export const MEAL_GROUP_LABELS: Record<MealGroup, string> = {
   'one-hour': '1h após a refeição',

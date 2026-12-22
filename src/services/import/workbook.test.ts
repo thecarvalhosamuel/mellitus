@@ -1,4 +1,4 @@
-import { buildWorkbookBytes } from '@/services/export/xlsx/workbook';
+import { buildSheetsWorkbookBytes } from '@/services/export/xlsx/workbook';
 
 import { readSpreadsheet } from './workbook';
 
@@ -25,7 +25,7 @@ describe('readSpreadsheet', () => {
       ['Data', 'Glicemia (mg/dL)'],
       ['24/10/2024', 104],
     ];
-    const { matrix, firstRowNumber } = readSpreadsheet({ kind: 'binary', bytes: buildWorkbookBytes(rows, 'Leituras') });
+    const { matrix, firstRowNumber } = readSpreadsheet({ kind: 'binary', bytes: buildSheetsWorkbookBytes([{ name: 'Leituras', rows, filter: true }]) });
     expect(matrix).toEqual(rows);
     expect(firstRowNumber).toBe(1);
   });

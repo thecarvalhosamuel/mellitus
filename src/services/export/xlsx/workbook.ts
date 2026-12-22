@@ -1,6 +1,7 @@
 import { utils, write } from 'xlsx';
 
-import type { SpreadsheetCell } from '@/shared/utils/spreadsheet';
+import { READING_COLUMNS, SKIPPED_COLUMNS, type SpreadsheetCell } from '@/shared/utils/spreadsheet';
+import { METRICS_WIDTHS } from '@/shared/utils/spreadsheet/metrics';
 
 export type WorkbookSheet = { name: string; rows: SpreadsheetCell[][]; widths?: number[]; filter?: boolean };
 
@@ -21,7 +22,21 @@ export function buildSheetsWorkbookBytes(sheets: WorkbookSheet[]): Uint8Array {
   return new Uint8Array(buffer);
 }
 
-/** Pasta de trabalho .xlsx com uma aba, em bytes. */
-export function buildWorkbookBytes(rows: SpreadsheetCell[][], name: string, columnWidths: number[] = []): Uint8Array {
-  return buildSheetsWorkbookBytes([{ name, rows, widths: columnWidths, filter: true }]);
+export type ReadingsWorkbook = {
+  sheetName: string;
+  readings: SpreadsheetCell[][];
+  metrics: SpreadsheetCell[][];
+  /** Com o cabeçalho; só ele = nenhuma pulada, e a aba não é criada. */
+  skipped: SpreadsheetCell[][];
+};
+
+/** Planilha completa. As leituras ficam na primeira aba, a única lida na importação. */
+export function buildReadingsWorkbookBytes({ sheetName: name, readings, metrics, skipped }: ReadingsWorkbook): Uint8Array {
+  return buildSheetsWorkbookBytes([
+    { name, rows: readings, widths: READING_COLUMNS.map((c) => c.width), filter: true },
+    { name: 'Métricas', rows: metrics, widths: METRICS_WIDTHS },
+    ...(skipped.length > 1
+      ? [{ name: 'Medições puladas', rows: skipped, widths: SKIPPED_COLUMNS.map((c) => c.width), filter: true }]
+      : []),
+  ]);
 }

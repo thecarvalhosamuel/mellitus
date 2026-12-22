@@ -335,32 +335,32 @@ src/screens/metrics/
 
 **PDF**
 
-- [ ] Mover `escapeHtml` para `report/escapeHtml.ts` e reexportar em `report/index.ts`, para evitar importação circular.
-- [ ] `ReportInput` recebe `metrics: Metrics`. O resumo usa `metrics.stats`, para respeitar o mesmo corte de datas da tela.
-- [ ] Resumo: "Leituras no alvo", CV, amostra mínima e a tabela Atual × Anterior de `buildComparisonRows`.
-- [ ] `buildMetricsSection(metrics, colors)`: momentos, hipos e hipers, refeições, regularidade e `METRICS_NOTES`, entre "Padrão de acompanhamento" e "Curva glicêmica".
+- [x] `escapeHtml` continua em `report/index.ts`: a seção nova só tem números e rótulos fixos, sem texto do usuário.
+- [x] `ReportInput` recebe `metrics: Metrics`. O resumo usa `metrics.stats`, para respeitar o mesmo corte de datas da tela.
+- [x] Resumo: "Leituras no alvo", CV, amostra mínima e a tabela Atual × Anterior de `buildComparisonRows`.
+- [x] `buildMetricsSection(metrics, colors)`: momentos, hipos e hipers, refeições, regularidade e `METRICS_NOTES`, entre "Padrão de acompanhamento" e "Curva glicêmica".
 
 **Planilha**
 
-- [ ] `buildMetricsRows(metrics): SpreadsheetCell[][]`, com um título por bloco. Médias arredondadas para inteiro e porcentagens como número inteiro, com "%" no cabeçalho.
-- [ ] `shareReadingsSpreadsheet` recebe `metricsRows`. Ordem das abas: Leituras · Métricas · Medições puladas (se houver).
+- [x] `buildMetricsRows(metrics): SpreadsheetCell[][]`, com um título por bloco. Médias arredondadas para inteiro e porcentagens como número inteiro, com "%" no cabeçalho.
+- [x] `shareReadingsSpreadsheet` recebe `metricsRows`. Ordem das abas: Leituras · Métricas · Medições puladas (se houver).
 
 **Exportação**
 
-- [ ] `shareMonthlyReport` vira `sharePeriodReport(period, loaded?, version?)`, com `period: { range: MetricsRange; label; fileKey }`. `shareSpreadsheet` recebe o mesmo tipo.
-- [ ] `monthPeriod(ref)` usa `kind: 'month'`; a semana do lembrete usa `kind: 'rolling'`. Os nomes dos arquivos atuais não mudam.
-- [ ] Atualizar `useReportExport` e `useReminderSync`.
-- [ ] Menu Exportar: "Com métricas, curva e leituras".
+- [x] `shareMonthlyReport` vira `sharePeriodReport(period, loaded?, version?)`, com `period: { range: MetricsRange; label; fileKey }`. `shareSpreadsheet` recebe o mesmo tipo.
+- [x] `monthPeriod(ref)` usa `kind: 'month'`; a semana do lembrete usa `kind: 'rolling'`. Os nomes dos arquivos atuais não mudam.
+- [x] Atualizar `useReportExport` e `useReminderSync`.
+- [x] Menu Exportar: "Com métricas, curva e leituras".
 
 **Testes:**
 
-- [ ] a mesma `Metrics` gera os mesmos valores no PDF e na planilha
-- [ ] a seção vem antes da curva
-- [ ] "TIR" não aparece no HTML
-- [ ] anotação de pulada escapada na seção nova
-- [ ] amostra pequena nos dois arquivos
-- [ ] leituras na primeira aba; `readSpreadsheet` lê o arquivo exportado
-- [ ] versões resumidas sem mudança
+- [x] a mesma `Metrics` gera os mesmos valores no PDF e na planilha
+- [x] a seção vem antes da curva
+- [x] "TIR" não aparece no HTML
+- [x] anotação de pulada escapada na seção de puladas; a seção nova só mostra o total
+- [x] amostra pequena nos dois arquivos
+- [x] leituras na primeira aba; `readSpreadsheet` lê o arquivo exportado
+- [x] versões resumidas sem mudança
 
 **Commit:** `feat: métricas no laudo PDF e na planilha`
 

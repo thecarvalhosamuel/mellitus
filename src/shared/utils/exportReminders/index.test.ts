@@ -35,8 +35,7 @@ describe('buildExportReminderPlan', () => {
 describe('períodos', () => {
   it('semana: os 7 dias completos antes de hoje', () => {
     const period = previousWeekPeriod(new Date(2024, 10, 25, 8, 0)); // segunda
-    expect(period.from).toEqual(new Date(2024, 10, 18));
-    expect(period.to).toEqual(new Date(2024, 10, 25));
+    expect(period.range).toEqual({ kind: 'rolling', from: new Date(2024, 10, 18), to: new Date(2024, 10, 25) });
     expect(period.label).toBe('18/11 a 24/11');
     expect(period.fileKey).toBe('2024-11-18_a_2024-11-24');
   });

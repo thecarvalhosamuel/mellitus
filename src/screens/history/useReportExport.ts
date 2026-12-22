@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useBackupExport } from '@/shared/hooks/useBackupExport';
 import {
   type ExportVersion,
-  monthSpreadsheetPeriod,
-  shareMonthlyReport,
+  monthPeriod,
+  sharePeriodReport,
   shareSpreadsheet,
   useExportFlow,
 } from '@/shared/hooks/useExportFlow';
@@ -20,7 +20,7 @@ export function useReportExport() {
   const exportPdf = () => {
     setMenuOpen(false);
     const { month, readings, skips } = useHistoryStore.getState();
-    return flow.run(() => shareMonthlyReport(month, { readings, skips }, version), {
+    return flow.run(() => sharePeriodReport(monthPeriod(month), { readings, skips }, version), {
       empty: 'Não há medições neste mês para o laudo.',
       failed: 'Não foi possível gerar o laudo. Tente de novo.',
     });
@@ -29,7 +29,7 @@ export function useReportExport() {
   const exportXlsx = () => {
     setMenuOpen(false);
     const { month, readings, skips } = useHistoryStore.getState();
-    return flow.run(() => shareSpreadsheet(monthSpreadsheetPeriod(month), { readings, skips }, version), {
+    return flow.run(() => shareSpreadsheet(monthPeriod(month), { readings, skips }, version), {
       empty: 'Não há medições neste mês para a planilha.',
       failed: 'Não foi possível gerar a planilha. Tente de novo.',
     });

@@ -58,6 +58,9 @@ export type ComparisonRow = {
   /** Valor formatado, "poucas medições" ou "—" (sem medições). */
   current: string;
   previous: string;
+  /** Valores arredondados como na tela (porcentagem inteira); null quando não há número a mostrar. */
+  currentValue: number | null;
+  previousValue: number | null;
   /** "+7 p.p.", "−9", "igual"; null quando não dá para comparar os dois lados. */
   delta: string | null;
   /** Só a % no alvo tem lado melhor; nas demais, subir ou descer não é bom nem ruim por si. */
@@ -112,6 +115,8 @@ export function buildComparisonRows(current: PeriodStats, previous: PeriodStats)
       label,
       current: now.text,
       previous: before.text,
+      currentValue: now.value,
+      previousValue: before.value,
       delta: formatDelta(diff, percent ? ' p.p.' : ''),
       tone: key !== 'tir' || !diff ? 'neutral' : diff > 0 ? 'better' : 'worse',
     };

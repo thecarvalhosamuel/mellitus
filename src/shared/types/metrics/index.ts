@@ -13,6 +13,9 @@ export type DateRange = { from: Date; to: Date };
  */
 export type MetricsRange = DateRange & { kind: 'rolling' | 'month' };
 
+/** Período de um laudo ou planilha: rótulo para o arquivo e trecho do nome. */
+export type ExportPeriod = { range: MetricsRange; label: string; fileKey: string };
+
 export type MealGroup = 'one-hour' | 'two-hours' | 'dinner';
 
 /** Variação (pós − pré, em mg/dL) dos pares de um grupo. */

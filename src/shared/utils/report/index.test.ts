@@ -1,5 +1,8 @@
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 import { lightColors } from '@/shared/theme/colors';
+import type { GlucoseReading } from '@/shared/types/reading';
+import type { SkippedMoment } from '@/shared/types/schedule';
+import { buildMetrics } from '@/shared/utils/metrics';
 import { buildReading } from '@/shared/utils/reading';
 
 import { buildReportHtml, escapeHtml } from '.';
@@ -15,6 +18,16 @@ const readings = [
   buildReading('c', { value: 68, context: 'fasting', timestamp: at(21, 7) }, pattern),
 ];
 
+const metricsOf = (list: GlucoseReading[], month = 10, skips: SkippedMoment[] = []) =>
+  buildMetrics({
+    range: { kind: 'month', from: new Date(2024, month - 1, 1), to: new Date(2024, month, 1) },
+    readings: list,
+    previousReadings: [],
+    skips,
+    firstReadingAt: at(1, 7),
+    now: new Date(2024, 10, 5),
+  });
+
 const html = buildReportHtml({
   patientName: 'Carlos',
   periodLabel: 'Outubro 2024',
@@ -22,19 +35,22 @@ const html = buildReportHtml({
   generatedAt: new Date(2024, 9, 24, 12, 0),
   pattern,
   readings,
+  metrics: metricsOf(readings),
   colors: lightColors,
 });
 
 describe('medições puladas no laudo', () => {
+  const skips: SkippedMoment[] = [
+    { id: 's1', dateKey: '2024-10-23', context: 'bedtime', note: 'Sem fitas <em casa>', createdAt: new Date(2024, 9, 23, 21, 40).toISOString() },
+  ];
   const withSkips = buildReportHtml({
     periodLabel: 'Outubro 2024',
     range: { from: new Date(2024, 9, 1), to: new Date(2024, 10, 1) },
     generatedAt: new Date(2024, 9, 24, 12, 0),
     pattern,
     readings,
-    skips: [
-      { id: 's1', dateKey: '2024-10-23', context: 'bedtime', note: 'Sem fitas <em casa>', createdAt: new Date(2024, 9, 23, 21, 40).toISOString() },
-    ],
+    metrics: metricsOf(readings, 10, skips),
+    skips,
     colors: lightColors,
   });
 
@@ -64,7 +80,7 @@ describe('buildReportHtml', () => {
     expect(html).toContain('Diabetes Comum');
     expect(html).toContain('Drª Helena Campos · CRM/SP 148.920 · Endocrinologia');
     expect(html).toContain('<svg');
-    expect(html.match(/<tr>/g)).toHaveLength(4); // cabeçalho + 3 leituras
+    expect(html.split('<h2>Leituras</h2>')[1].match(/<tr>/g)).toHaveLength(4); // cabeçalho + 3 leituras
   });
 
   it('mostra as leituras em ordem de data, com status, meta e insulina', () => {
@@ -81,6 +97,17 @@ describe('buildReportHtml', () => {
     expect(html).not.toContain('<com>');
   });
 
+  it('métricas ficam entre o padrão e a curva', () => {
+    const order = ['Padrão de acompanhamento', 'Métricas', 'Curva glicêmica', 'Leituras'].map((t) => html.indexOf(`<h2>${t}</h2>`));
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('chama de "Leituras no alvo", sem a sigla dos sensores contínuos', () => {
+    expect(html).toContain('Leituras no alvo');
+    expect(html).not.toMatch(/\bTIR\b/);
+  });
+
   it('não vaza números inválidos', () => {
     expect(html).not.toMatch(/NaN|undefined|Infinity/);
   });
@@ -92,9 +119,11 @@ describe('buildReportHtml', () => {
       generatedAt: new Date(2024, 9, 24),
       pattern: DEFAULT_PATTERNS[0],
       readings: [],
+      metrics: metricsOf([], 9),
       colors: lightColors,
     });
     expect(empty).toContain('Sem medições no período.');
+    expect(empty).not.toContain('<h2>Métricas</h2>');
     expect(empty).not.toContain('<table>');
     expect(empty).not.toMatch(/NaN|undefined/);
   });

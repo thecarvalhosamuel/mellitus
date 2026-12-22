@@ -14,7 +14,7 @@ import {
   type ReminderResponse,
 } from '@/services/notifications';
 import { exportBackup } from '@/shared/hooks/useBackupExport';
-import { runExport, shareMonthlyReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
+import { monthPeriod, runExport, sharePeriodReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
 import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
 import { buildReminderPlan } from '@/shared/utils/reminders';
@@ -65,7 +65,7 @@ function runExportReminder(kind: ExportReminderKind): Promise<void> {
     });
   }
   const month = previousMonth(now);
-  return runExport(() => shareMonthlyReport(month), {
+  return runExport(() => sharePeriodReport(monthPeriod(month)), {
     empty: `Não há medições em ${month.label} para o laudo.`,
     failed: 'Não foi possível gerar o laudo. Tente pelo Histórico.',
   });

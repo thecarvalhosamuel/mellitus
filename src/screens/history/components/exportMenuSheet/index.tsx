@@ -23,7 +23,7 @@ const VERSION_OPTIONS: SegmentOption<ExportVersion>[] = [
 ];
 
 const DESCRIPTIONS: Record<ExportVersion, { pdf: string; xlsx: string }> = {
-  complete: { pdf: 'Com curva, médias e TIR', xlsx: 'Tabela compatível com prontuários' },
+  complete: { pdf: 'Com métricas, curva e leituras', xlsx: 'Leituras e métricas em abas separadas' },
   summary: { pdf: 'Um dia por linha, um momento por coluna', xlsx: 'Um dia por linha, um momento por coluna' },
 };
 
