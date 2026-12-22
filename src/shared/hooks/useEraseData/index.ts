@@ -1,5 +1,6 @@
 import { wipeDatabase } from '@/database/wipe';
 import { deleteAllAttachmentFiles } from '@/services/attachments';
+import { clearErrorLog } from '@/services/errorLog';
 import { clearExportCache } from '@/services/export/share';
 import { cancelAllNotifications } from '@/services/notifications';
 import { reloadAppData } from '@/shared/hooks/reloadAppData';
@@ -24,6 +25,7 @@ export async function eraseAllData(now: Date = new Date()): Promise<void> {
   await bestEffort(cancelAllNotifications);
   await bestEffort(deleteAllAttachmentFiles);
   await bestEffort(clearExportCache);
+  await bestEffort(clearErrorLog);
 
   await reloadAppData(now);
 
