@@ -1,12 +1,19 @@
 import { Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
 import { InfoBanner } from '@/components/ui/infoBanner';
 import { TextField } from '@/components/ui/textField';
 
-type WelcomeStepProps = { name: string; onNameChange: (name: string) => void; maxLength: number };
+type WelcomeStepProps = {
+  name: string;
+  onNameChange: (name: string) => void;
+  maxLength: number;
+  restoring: boolean;
+  onRestore: () => void;
+};
 
-/** Boas-vindas, privacidade e o nome (opcional) usado no avatar e na saudação. */
-export function WelcomeStep({ name, onNameChange, maxLength }: WelcomeStepProps) {
+/** Boas-vindas, privacidade, o nome (opcional) usado no avatar e na saudação, e a volta de um backup. */
+export function WelcomeStep({ name, onNameChange, maxLength, restoring, onRestore }: WelcomeStepProps) {
   return (
     <View className="gap-md">
       <View className="gap-xs">
@@ -31,6 +38,16 @@ export function WelcomeStep({ name, onNameChange, maxLength }: WelcomeStepProps)
         maxLength={maxLength}
         autoCapitalize="words"
         helper="Aparece na saudação e no laudo em PDF. Você pode mudar depois em Ajustes."
+      />
+      <Button
+        label="Já tenho um backup"
+        icon="restore"
+        variant="secondary"
+        fullWidth
+        onPress={onRestore}
+        loading={restoring}
+        loadingLabel="Abrindo…"
+        accessibilityHint="Escolhe o arquivo de backup e traz seus dados de volta"
       />
     </View>
   );

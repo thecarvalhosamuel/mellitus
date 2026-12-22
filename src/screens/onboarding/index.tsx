@@ -1,4 +1,5 @@
 import { ScreenContainer } from '@/components/layout/screenContainer';
+import { useBackupRestore } from '@/shared/hooks/useBackupRestore';
 
 import { DiabetesTypeStep } from './components/diabetesTypeStep';
 import { MomentsStep } from './components/momentsStep';
@@ -12,6 +13,8 @@ import { ONBOARDING_STEPS, useOnboarding } from './useOnboarding';
 /** Primeiro uso: nome → tipo de diabetes → momentos → horários → lembretes. */
 export function OnboardingScreen() {
   const onboarding = useOnboarding();
+  // Restaurar conclui o cadastro: o layout raiz troca para o app sozinho.
+  const restore = useBackupRestore();
   const { current } = onboarding;
 
   return (
@@ -19,7 +22,13 @@ export function OnboardingScreen() {
     <ScreenContainer key={current} variant="plain">
       <OnboardingProgress step={onboarding.step} total={ONBOARDING_STEPS.length} />
       {current === 'welcome' && (
-        <WelcomeStep name={onboarding.name} onNameChange={onboarding.setName} maxLength={onboarding.nameMax} />
+        <WelcomeStep
+          name={onboarding.name}
+          onNameChange={onboarding.setName}
+          maxLength={onboarding.nameMax}
+          restoring={restore.restoring}
+          onRestore={restore.pick}
+        />
       )}
       {current === 'diabetes-type' && (
         <DiabetesTypeStep selected={onboarding.diabetesType} onSelect={onboarding.selectDiabetesType} />
