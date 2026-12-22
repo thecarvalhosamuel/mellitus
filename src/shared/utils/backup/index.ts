@@ -93,6 +93,8 @@ function parseSettings(value: unknown, exportedAt: string): Partial<SettingsMap>
     // O próprio arquivo restaurado é o backup mais recente destes dados.
     backup: { monthlyReminder: saved.backup?.monthlyReminder === true, lastBackupAt: exportedAt },
     updates: defaults.updates,
+    // Quem restaura decide: o aparelho novo pode nem ter senha (restoreBackup mantém a escolha atual).
+    appLock: defaults.appLock,
   };
 }
 

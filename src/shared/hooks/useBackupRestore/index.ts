@@ -12,6 +12,7 @@ import { toast } from '@/shared/hooks/useToast';
 import type { BackupFile } from '@/shared/types/backup';
 import { type BackupErrorReason, BackupFormatError, formatBackupDate, parseBackup } from '@/shared/utils/backup';
 import { formatReadingCount } from '@/shared/utils/format';
+import { useSettingsStore } from '@/stores/settings';
 
 const ERROR_MESSAGES: Record<BackupErrorReason, string> = {
   'not-backup': 'Este arquivo não é um backup do Mellitus. Procure por "mellitus-backup" no nome.',
@@ -43,7 +44,9 @@ export async function restoreBackup({ attachments, ...backup }: BackupFile): Pro
       written.push(fileUri);
       restored.push({ ...attachment, fileUri });
     }
-    await backupRepository.replaceAll(backup, restored);
+    // O bloqueio é uma escolha deste aparelho: restaurar não liga nem desliga.
+    const appLock = useSettingsStore.getState().settings.appLock ?? { enabled: false };
+    await backupRepository.replaceAll({ ...backup, settings: { ...backup.settings, appLock } }, restored);
   } catch (error) {
     removeFiles(written);
     throw error;

@@ -101,6 +101,16 @@ it('restaurar no mesmo aparelho substitui os dados e apaga o arquivo antigo do a
   expect(mockFiles.size).toBe(1);
 });
 
+it('o bloqueio do app é do aparelho: não vem do backup nem é desligado por ele', async () => {
+  await useSettingsStore.getState().update('appLock', { enabled: true });
+  const backup = await roundTrip();
+  await restoreBackup(backup);
+  expect(useSettingsStore.getState().settings.appLock).toEqual({ enabled: true });
+  await useSettingsStore.getState().update('appLock', { enabled: false });
+  await restoreBackup(backup);
+  expect(useSettingsStore.getState().settings.appLock).toEqual({ enabled: false });
+});
+
 it('se o banco recusar uma linha, nada muda e os anexos copiados são apagados', async () => {
   const backup = await roundTrip();
   const before = await backupRepository.dumpTables();
