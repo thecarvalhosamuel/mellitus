@@ -7,14 +7,15 @@ const isEmptyRange = (range: TargetRange) => range.min === undefined && range.ma
 
 /**
  * Meta do padrão para o momento da leitura. Se a faixa do contexto estiver vazia
- * (ex.: padrão sem meta ao deitar), usa a faixa de jejum.
+ * (ex.: personalizado sem meta ao deitar), usa a faixa de jejum. No gestacional não:
+ * o protocolo não define meta de rotina nesse momento, e a leitura fica sem meta (`{}`).
  */
 export function getTargetForContext(pattern: PatternTargets, context: MealContext): TargetRange {
   const kind = READING_CONTEXTS[context].targetKind;
   const { min, max, max2h } = pattern.postprandial;
   // "Pós-jantar" não informa a janela: vale a de 2h, a mesma do horário padrão do lembrete.
   const range = kind === 'postprandial' ? { min, max: context === 'post-meal-1h' ? max : (max2h ?? max) } : pattern[kind];
-  const chosen = isEmptyRange(range) ? pattern.fasting : range;
+  const chosen = isEmptyRange(range) && pattern.kind !== 'gestational' ? pattern.fasting : range;
   return { ...(chosen.min !== undefined && { min: chosen.min }), ...(chosen.max !== undefined && { max: chosen.max }) };
 }
 
@@ -27,6 +28,7 @@ export function classifyGlucose(
   if (value < GLUCOSE_LIMITS.severeHypo) return 'severe-hypo';
   if (value < alerts.hypo) return 'hypo';
   if (value > alerts.hyper) return 'severe-hyper';
+  if (isEmptyRange(target)) return 'no-target';
   if (target.min !== undefined && value < target.min) return 'below-target';
   if (target.max !== undefined && value > target.max) return 'above-target';
   return 'in-range';

@@ -1,6 +1,7 @@
 import { GLUCOSE_LIMITS } from '@/shared/constants/glucose';
 import type { PatternTargets, PostprandialWindow } from '@/shared/types/pattern';
 import type { GlucoseReading, TargetRange } from '@/shared/types/reading';
+import { formatTargetRange } from '@/shared/utils/format';
 import { classifyReading } from '@/shared/utils/glucose';
 import { computeStats, type TimeInRange } from '@/shared/utils/stats';
 
@@ -50,6 +51,11 @@ export function validatePatternDraft(draft: PatternDraftValues): Partial<Record<
   else if (Number.isFinite(highestMax) && hyper < highestMax) errors.hyper = 'O alerta de hiper precisa ficar acima das metas máximas.';
 
   return errors;
+}
+
+/** Texto da meta ao deitar, dizendo o que vale quando o padrão não define uma. */
+export function describeBedtimeTarget(pattern: Pick<PatternTargets, 'bedtime' | 'kind'>): string {
+  return formatTargetRange(pattern.bedtime) || (pattern.kind === 'gestational' ? 'sem meta' : 'igual ao jejum');
 }
 
 /** Metas pós-refeição do padrão por janela: uma linha, ou duas quando 1h e 2h têm limites próprios. */

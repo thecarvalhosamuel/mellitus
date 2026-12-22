@@ -63,7 +63,12 @@ describe('getTargetForContext', () => {
   });
 
   it('usa a faixa de jejum quando o padrão não tem meta para o contexto', () => {
-    expect(getTargetForContext(gestational, 'bedtime')).toEqual({ min: 66, max: 94 });
+    expect(getTargetForContext({ ...standard, kind: 'custom', bedtime: {} }, 'bedtime')).toEqual({ min: 80, max: 130 });
+  });
+
+  it('gestacional fica sem meta ao deitar e de madrugada', () => {
+    expect(getTargetForContext(gestational, 'bedtime')).toEqual({});
+    expect(getTargetForContext(gestational, 'overnight')).toEqual({});
   });
 
   it('separa as metas de 1h e 2h pós-refeição quando o padrão define as duas', () => {
@@ -95,6 +100,11 @@ describe('classifyReading', () => {
     [120, 'post-meal-2h', 'above-target'],
     [250, 'post-meal-2h', 'above-target'],
     [251, 'post-meal-2h', 'severe-hyper'],
+    [53, 'overnight', 'severe-hypo'],
+    [69, 'bedtime', 'hypo'],
+    [70, 'bedtime', 'no-target'],
+    [250, 'overnight', 'no-target'],
+    [251, 'bedtime', 'severe-hyper'],
   ] as const)('gestacional: %i em %s → %s', (value, context, status) => {
     expect(classifyReading(value, context, gestational).status).toBe(status);
   });
@@ -107,6 +117,7 @@ describe('getStatusFamily', () => {
     expect(getStatusFamily('above-target')).toBe('offTarget');
     expect(getStatusFamily('hypo')).toBe('danger');
     expect(getStatusFamily('severe-hypo')).toBe('danger');
+    expect(getStatusFamily('no-target')).toBe('noTarget');
     expect(getStatusFamily('severe-hyper')).toBe('danger');
   });
 });

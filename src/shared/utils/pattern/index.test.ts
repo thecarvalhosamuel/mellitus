@@ -1,6 +1,6 @@
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 
-import { getPostprandialTargets, simulateTimeInRange, validatePatternDraft, type PatternDraftValues } from '.';
+import { describeBedtimeTarget, getPostprandialTargets, simulateTimeInRange, validatePatternDraft, type PatternDraftValues } from '.';
 
 const base: PatternDraftValues = { ...DEFAULT_PATTERNS[0], name: 'Plano Dr. Roberto' };
 
@@ -38,6 +38,14 @@ describe('getPostprandialTargets', () => {
       { windowHours: 1, target: { max: 139 } },
       { windowHours: 2, target: { max: 119 } },
     ]);
+  });
+});
+
+describe('describeBedtimeTarget', () => {
+  it('mostra a faixa ou o que vale sem ela', () => {
+    expect(describeBedtimeTarget(DEFAULT_PATTERNS[0])).toBe('90–150');
+    expect(describeBedtimeTarget(DEFAULT_PATTERNS[1])).toBe('sem meta');
+    expect(describeBedtimeTarget({ kind: 'custom', bedtime: {} })).toBe('igual ao jejum');
   });
 });
 

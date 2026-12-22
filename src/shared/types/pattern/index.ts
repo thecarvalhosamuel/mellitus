@@ -46,4 +46,5 @@ export type ClinicalPattern = {
 };
 
 /** Faixas usadas para classificar uma leitura. */
-export type PatternTargets = Pick<ClinicalPattern, 'fasting' | 'postprandial' | 'bedtime' | 'alerts'>;
+export type PatternTargets = Pick<ClinicalPattern, 'fasting' | 'postprandial' | 'bedtime' | 'alerts'> &
+  Partial<Pick<ClinicalPattern, 'kind'>>;

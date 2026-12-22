@@ -281,6 +281,14 @@ describe('readingsRepository', () => {
     await expect(readingsRepository.create({ ...reading(104, 'fasting', at(1, 7)), value: 700 })).rejects.toThrow();
   });
 
+  it('grava e lê leitura sem meta', async () => {
+    const r = buildReading('sem-meta', { value: 140, context: 'bedtime', timestamp: at(24, 22) }, DEFAULT_PATTERNS[1]);
+    await readingsRepository.create(r);
+    const saved = await readingsRepository.getById('sem-meta');
+    expect(saved?.status).toBe('no-target');
+    expect(saved?.target).toBeUndefined();
+  });
+
   it('a leitura mantém a meta gravada mesmo se o padrão mudar depois', async () => {
     const r = reading(125, 'fasting', at(24, 7));
     await readingsRepository.create(r);

@@ -17,7 +17,7 @@ import {
 } from '@/shared/utils/format';
 import { getStatusFamily, getTargetForContext } from '@/shared/utils/glucose';
 import { groupByDay } from '@/shared/utils/history';
-import { getPostprandialTargets } from '@/shared/utils/pattern';
+import { describeBedtimeTarget, getPostprandialTargets } from '@/shared/utils/pattern';
 import { computeStats } from '@/shared/utils/stats';
 
 import { buildChartSvg } from './chartSvg';
@@ -68,12 +68,12 @@ export function buildReportHtml(input: ReportInput): string {
     ['Mínima', stats.min ? `${stats.min.value} mg/dL · ${formatShortDate(stats.min.timestamp)}` : '—'],
     ['Máxima', stats.max ? `${stats.max.value} mg/dL · ${formatShortDate(stats.max.timestamp)}` : '—'],
     ['Medições puladas', String(skips.length)],
-    ['No alvo (TIR)', stats.count ? `${formatPercent(stats.tir.inRange)} (meta &gt; ${formatPercent(TIR_GOAL)})` : '—'],
+    ['No alvo (TIR)', stats.tirCount ? `${formatPercent(stats.tir.inRange)} (meta &gt; ${formatPercent(TIR_GOAL)})` : '—'],
   ]
     .map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`)
     .join('');
 
-  const tir = stats.count
+  const tir = stats.tirCount
     ? `<div class="tir">
         <div style="flex:${stats.tir.below};background:${colors.status.offTarget.base}"></div>
         <div style="flex:${stats.tir.inRange};background:${colors.status.inRange.base}"></div>
@@ -165,7 +165,7 @@ export function buildReportHtml(input: ReportInput): string {
 
   <h2>Padrão de acompanhamento</h2>
   <p><strong>${escapeHtml(pattern.name)}</strong></p>
-  <p>Jejum/pré-refeição ${dash(formatTargetRange(pattern.fasting))} · ${postprandial} · Ao deitar ${dash(formatTargetRange(pattern.bedtime)) === '—' ? 'igual ao jejum' : formatTargetRange(pattern.bedtime)} · Alertas: hipo &lt; ${pattern.alerts.hypo}, hiper &gt; ${pattern.alerts.hyper} (mg/dL)</p>
+  <p>Jejum/pré-refeição ${dash(formatTargetRange(pattern.fasting))} · ${postprandial} · Ao deitar ${describeBedtimeTarget(pattern)} · Alertas: hipo &lt; ${pattern.alerts.hypo}, hiper &gt; ${pattern.alerts.hyper} (mg/dL)</p>
   ${doctor}
 
   <h2>Curva glicêmica</h2>

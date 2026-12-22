@@ -27,7 +27,7 @@ export const DEFAULT_PATTERNS: ClinicalPattern[] = [
     // Limites exclusivos no protocolo (acima de 65, abaixo de 95/140/120), gravados como inteiros inclusivos.
     fasting: { min: 66, max: 94 },
     postprandial: { max: 139, max2h: 119, windowHours: 1 },
-    // Sem meta de rotina ao deitar ou de madrugada no protocolo: usa a faixa de jejum (ver getTargetForContext).
+    // Sem meta de rotina ao deitar ou de madrugada no protocolo: a leitura fica sem meta (ver getTargetForContext).
     bedtime: {},
     alerts: defaultAlerts,
     status: 'inactive',

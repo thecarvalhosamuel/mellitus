@@ -1,4 +1,4 @@
-import type { ClinicalPattern } from '@/shared/types/pattern';
+import type { ClinicalPattern, PatternTargets } from '@/shared/types/pattern';
 import type { CycleDay, GlucoseReading, MealContext, ReadingSource } from '@/shared/types/reading';
 import { classifyReading } from '@/shared/utils/glucose';
 
@@ -21,7 +21,7 @@ export type ReadingInput = {
 export function buildReading(
   id: string,
   input: ReadingInput,
-  pattern: Pick<ClinicalPattern, 'id' | 'fasting' | 'postprandial' | 'bedtime' | 'alerts'>,
+  pattern: Pick<ClinicalPattern, 'id'> & PatternTargets,
 ): GlucoseReading {
   const { status, target } = classifyReading(input.value, input.context, pattern);
   const note = input.note?.trim();
