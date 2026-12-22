@@ -402,9 +402,20 @@ Formulário em cards numerados:
 
 ### 5.5 Ajustes — Configurações e Frequência
 
-Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-container`, badge "ATIVO", texto sobre lembretes gentis).
+Os cards ficam em **grupos por assunto** (`settingsGroup`: título, descrição curta e cards), sem passos numerados, porque a ordem não é uma sequência:
 
-**Passo 1 de 3 — Frequência de Controle** (radio cards, seleção única, detalhe expande no selecionado):
+| Grupo | Cards |
+|---|---|
+| **Perfil e aparência** | Perfil (nome) · Aparência |
+| **Monitoramento** | Frequência de controle · Fitas de glicemia |
+| **Lembretes** | Medições · Relatórios |
+| **Dados e privacidade** | Bloquear o app · Backup dos dados · Apple Health / Health Connect ("Em breve") · Apagar dados (sempre por último) |
+
+O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembretes de mais de um grupo.
+
+**Salvar:** nome, frequência e lembretes (medições e relatórios) são um rascunho. Ao mudar algum deles, aparece o CTA flutuante "Salvar alterações" acima da tab bar, com estados loading → sucesso → toast "Preferências salvas com sucesso!". Aparência, fitas, bloqueio e backup gravam na hora.
+
+**Frequência de controle** (radio cards, seleção única, detalhe expande no selecionado):
 
 | Opção | Badge | Descrição | Detalhe |
 |---|---|---|---|
@@ -415,7 +426,7 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
 
 **Minha Rotina** aparece como primeira opção para quem passou pelo cadastro inicial (5.6), com momentos e horários editáveis (mínimo de 1 momento). O **Personalizado** também permite editar o horário de cada momento; mudar um não altera o outro.
 
-**Passo 2 de 3 — Lembretes & Notificações**
+**Lembretes → Medições**
 - Alarmes nos horários (switch) — toque discreto + vibração, adiar 10 min.
 - Timer Pós-Refeição (`timer`) — inicia ao registrar refeição; segmented 1 Hora (Protocolo Gestacional) / 2 Horas (Padrão SBD / ADA).
 - Lembretes adaptativos aos dias do ciclo (badge SMART, switch) — alarmes só nos momentos do dia ativo.
@@ -427,15 +438,12 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
   - Alerta de segurança passivo (switch) — aviso às 10h se nenhuma medição for registrada.
   - "Economia estimada de 2 alarmes e 2 fitas nos dias programados de descanso." (`energy_savings_leaf`).
 
-**Passo 3 de 3 — Exportação & Conectividade**
-- Relatórios Clínicos: no MVP viram **lembretes de exportação** — "Planilha semanal (toda segunda 08:00)" e "Laudo mensal (PDF)". A notificação local abre o app, que gera o arquivo no aparelho e abre a folha de compartilhamento (WhatsApp, e-mail…). Pill toggle "✓ Ativo" / "Inativo".
-- ~~INTEGRAÇÕES DE SAÚDE~~ (Apple Health / Health Connect): **fora do MVP** — exibir card desabilitado "Em breve" ou ocultar.
+**Lembretes → Relatórios**
+- No MVP os relatórios clínicos viram **lembretes de exportação** — "Planilha semanal (toda segunda 08:00)" e "Laudo mensal (PDF)". A notificação local abre o app, que gera o arquivo no aparelho e abre a folha de compartilhamento (WhatsApp, e-mail…). Pill toggle "✓ Ativo" / "Inativo".
 
-Card "Salvo neste aparelho" (`verified`, texto: "Suas configurações entram em vigor imediatamente.") no lugar de "Sincronização em Tempo Real" + CTA "Salvar Preferências de Frequência" com estados loading → sucesso → toast "Preferências salvas com sucesso!".
+**Fitas de glicemia** (grava na hora): o mesmo card do Início e a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro". Caixas têm **validade** opcional, digitada como na embalagem: mês e ano (vale até o fim do mês) ou data completa.
 
-**Fitas de glicemia** (depois do CTA, porque grava na hora): o mesmo card do Início e a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro". Caixas têm **validade** opcional, digitada como na embalagem: mês e ano (vale até o fim do mês) ou data completa.
-
-**Backup dos dados** (também grava na hora, antes de "Dados do aparelho"): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
+**Backup dos dados** (também grava na hora): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
 
 ### 5.6 Cadastro inicial (`/onboarding`)
 
@@ -1107,9 +1115,9 @@ src/
 │       ├── index.tsx
 │       ├── useSettings.ts
 │       └── components/
-│           ├── routineBanner/index.tsx            # "Rotina e Alertas"
+│           ├── settingsGroup/index.tsx            # título + descrição + cards do grupo
 │           ├── frequencySection/
-│           │   ├── index.tsx                      # Passo 1
+│           │   ├── index.tsx                      # Monitoramento → Frequência
 │           │   └── components/
 │           │       ├── frequencyOptionCard/index.tsx
 │           │       ├── scheduleChips/index.tsx
@@ -1120,12 +1128,12 @@ src/
 │           │               ├── dailyCountPicker/index.tsx
 │           │               └── momentsGrid/index.tsx
 │           ├── remindersSection/
-│           │   ├── index.tsx                      # Passo 2
+│           │   ├── index.tsx                      # Lembretes → Medições
 │           │   └── components/
 │           │       ├── postMealTimerSelector/index.tsx
 │           │       └── restDaySettings/index.tsx
 │           ├── exportSection/
-│           │   ├── index.tsx                      # Passo 3
+│           │   ├── index.tsx                      # Lembretes → Relatórios
 │           │   └── components/
 │           │       ├── autoReportItem/index.tsx
 │           │       └── healthIntegrationTile/index.tsx
