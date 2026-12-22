@@ -102,6 +102,7 @@ Decisões tomadas ao longo da definição do produto:
 **Controle de fitas**
 - Cadastro de caixas (quantidade, padrão 30, e data), registro de fitas perdidas ou com erro.
 - Saldo calculado pelas medições, no Início e em Ajustes, com aviso quando restam 10 ou menos.
+- Previsão do dia e do momento em que as fitas acabam, pela média de medições recentes.
 
 **Relatórios e dados**
 - Exportar **PDF** (laudo com resumo, curva e tabela) e **planilha XLSX**.

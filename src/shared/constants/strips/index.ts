@@ -15,3 +15,10 @@ export const STRIP_KIND_LABELS: Record<StripEntryKind, string> = {
   lost: 'Perdida',
   error: 'Com erro',
 };
+
+/** Dias completos (sem contar hoje) usados na média de medições. */
+export const PACE_WINDOW_DAYS = 14;
+/** Com menos dias de registro que isso, a previsão usa a rotina programada. */
+export const PACE_MIN_DAYS = 3;
+/** Previsões além disso não ajudam a decidir a compra. */
+export const FORECAST_MAX_DAYS = 365;

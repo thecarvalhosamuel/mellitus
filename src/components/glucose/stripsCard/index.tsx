@@ -9,9 +9,13 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import type { StripLevel } from '@/shared/types/strips';
 import { getStripLevel } from '@/shared/utils/strips';
 
+import { StripForecast, type StripForecastProps } from './components/stripForecast';
+
 type StripsCardProps = {
   /** Fitas restantes; `null` sem nenhuma caixa cadastrada. */
   balance: number | null;
+  /** Quando as fitas devem acabar. */
+  forecast?: StripForecastProps;
   onAddPack: () => void;
   onAddLoss: () => void;
   /** Conteúdo extra (ex.: lista de registros em Ajustes). */
@@ -24,7 +28,7 @@ const NOTICES: Record<Exclude<StripLevel, 'ok'>, { badge: string; message: strin
 };
 
 /** Saldo de fitas com aviso de que estão acabando e atalhos para adicionar ou registrar perda. */
-export function StripsCard({ balance, onAddPack, onAddLoss, children }: StripsCardProps) {
+export function StripsCard({ balance, forecast, onAddPack, onAddLoss, children }: StripsCardProps) {
   const { colors } = useTheme();
   const level = balance === null ? 'ok' : getStripLevel(balance);
   const notice = level === 'ok' ? undefined : NOTICES[level];
@@ -57,6 +61,7 @@ export function StripsCard({ balance, onAddPack, onAddLoss, children }: StripsCa
           {notice && <Text className="font-regular text-body-sm text-text-secondary">{notice.message}</Text>}
         </View>
       )}
+      {forecast && <StripForecast {...forecast} />}
       <View className="gap-sm">
         <Button label="Adicionar fitas" icon="add" variant="secondary" onPress={onAddPack} fullWidth />
         {balance !== null && (

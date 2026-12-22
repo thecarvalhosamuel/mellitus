@@ -5,6 +5,7 @@ import { GradientButton } from '@/components/ui/gradientButton';
 import { InfoBanner } from '@/components/ui/infoBanner';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
+import { useStripForecast } from '@/shared/hooks/useStripForecast';
 import { useSettingsStore } from '@/stores/settings';
 import { useStripsStore } from '@/stores/strips';
 
@@ -30,6 +31,7 @@ function SettingsContent() {
   const settings = useSettings();
   const eraser = useEraseData();
   const strips = useStripEntry();
+  const stripForecast = useStripForecast();
   const stripEntries = useStripsStore((s) => s.entries);
   const stripBalance = useStripsStore((s) => s.balance);
   const permission = useNotificationPermission();
@@ -78,7 +80,7 @@ function SettingsContent() {
         loading={settings.saving}
       />
       {/* Fitas são gravadas na hora: ficam fora do que depende de "Salvar Preferências". */}
-      <StripsCard balance={stripBalance} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
+      <StripsCard balance={stripBalance} forecast={stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
         <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
       </StripsCard>
       <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />

@@ -309,7 +309,7 @@ Ordem vertical (gap 16):
 1. **Saudação**: "Olá, Carlos" (`headline-sm`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
 2. **Metric Card — Última Leitura** (104 mg/dL, Jejum 07:30, Dentro da Meta, barra de faixa, Média Mensal 112, % no Alvo 88%).
 3. **Card de Frequência Programada** (fundo `surface-container-high`): ícone `event_repeat`, "Ciclo Alternado" + tag "Hoje: Dia A (Intensivo - 3x)", progresso das medições do dia ("Jejum (Feito)" em verde • "Pós-Almoço (Pendente)" • "Ao Deitar (Pendente)"), linha "📅 Amanhã: Dia B (Apenas Jejum 1x Basal)"; à direita anel 1/3.
-   - Logo abaixo, o **Card de Fitas**: saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar.
+   - Logo abaixo, o **Card de Fitas**: saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar. Um sub-bloco mostra a previsão: "Suas fitas devem acabar em 3 dias / Sexta-feira, 25 de Dezembro • Jejum" e de onde ela saiu.
 4. **Curva Glicêmica**: título + tag "Ciclo Alternado A/B" + legenda; filtro em pills roláveis (Outubro 2024 · Setembro 2024 · Últimos 30 Dias · Últimos 7 Dias); gráfico; estatísticas em grid 3 col: Mínima 76 (Dia 15) · Máxima 152 (Dia 08) na cor do status (âmbar: acima da meta) · Variabilidade ±18 "Desvio Baixo".
 5. **Últimos Registros** (ícone `history`) + link "Ver histórico completo": 3 Recent Record Cards.
 6. **CTA sticky** "+ Novo Registro de Glicose" (ícone `water_drop` preenchido), raio 12, sombra lg, fixo acima da tab bar.
@@ -563,6 +563,7 @@ interface ExportSettings {
 - **% no Alvo (TIR)**: leituras "No Alvo" / total do período, sem contar as `no-target`. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
 - **Estatísticas do período**: mínima, máxima (com dia), média, desvio-padrão (variabilidade "±18 — Desvio Baixo").
 - **Saldo de fitas** (`shared/utils/strips`): calculado, nunca gravado. A partir do dia da primeira caixa, soma as caixas e desconta perdas, erros e medições `manual` (importadas e puladas não descontam). O cálculo anda dia a dia sem ficar negativo: medições além do cadastrado não são cobradas da próxima caixa. Aviso com 10 fitas ou menos (`LOW_STRIPS_THRESHOLD`).
+- **Previsão das fitas** (`shared/utils/stripForecast`): média de medições manuais por momento nos últimos 14 dias completos (dias sem medição contam; hoje não). Anda pelos próximos dias, momento a momento, até gastar o saldo: o dia e o momento em que isso ocorre são a previsão. Hoje, ignora momentos já medidos, pulados ou atrasados mais de 2h. Com menos de 3 dias de registro, usa a rotina programada. Perdas futuras não são estimadas; acima de 365 dias, não mostra.
 - **Notificações** (`expo-notifications`): agendar lembretes por momento do ciclo; timer pós-refeição a partir do registro de refeição; alerta passivo às 10h se nenhuma leitura no dia; alarme de hipo com prioridade máxima (iOS: *critical alerts* exige entitlement da Apple; Android: canal de alta importância com bypass DND).
 
 ---

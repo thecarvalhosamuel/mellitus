@@ -1,8 +1,13 @@
 import { randomUUID } from 'expo-crypto';
 import { create } from 'zustand';
 
+import { readingsRepository } from '@/database/repositories/readings';
 import { stripsRepository } from '@/database/repositories/strips';
-import type { StripEntry, StripEntryInput, StripUsage } from '@/shared/types/strips';
+import { PACE_WINDOW_DAYS } from '@/shared/constants/strips';
+import type { StripEntry, StripEntryInput, StripPace, StripUsage } from '@/shared/types/strips';
+import { addDays, toDateKey } from '@/shared/utils/date';
+import { dayBounds } from '@/shared/utils/readingTime';
+import { getStripPace } from '@/shared/utils/stripForecast';
 import { getFirstPackDate, getStripBalance, validateStripQuantity } from '@/shared/utils/strips';
 
 type StripsState = {
@@ -12,6 +17,8 @@ type StripsState = {
   usage: StripUsage[];
   /** Fitas restantes; `null` sem nenhuma caixa cadastrada. */
   balance: number | null;
+  /** Média recente de medições; `null` sem caixa cadastrada ou com poucos registros. */
+  pace: StripPace | null;
   load(): Promise<void>;
   add(input: StripEntryInput): Promise<StripEntry>;
   update(id: string, input: StripEntryInput): Promise<void>;
@@ -20,6 +27,17 @@ type StripsState = {
 
 const byNewest = (a: StripEntry, b: StripEntry) =>
   b.dateKey.localeCompare(a.dateKey) || b.createdAt.localeCompare(a.createdAt);
+
+async function loadPace(): Promise<StripPace | null> {
+  const todayKey = toDateKey(new Date());
+  const [from] = dayBounds(addDays(todayKey, -PACE_WINDOW_DAYS));
+  const [to] = dayBounds(todayKey);
+  const [first, readings] = await Promise.all([
+    stripsRepository.getFirstMeasuredAt(),
+    readingsRepository.listRange(from.toISOString(), to.toISOString()),
+  ]);
+  return getStripPace(readings, first && toDateKey(first), todayKey);
+}
 
 function assertQuantity(input: StripEntryInput) {
   const error = validateStripQuantity(input.quantity);
@@ -46,12 +64,13 @@ export const useStripsStore = create<StripsState>()((set, get) => {
     entries: [],
     usage: [],
     balance: null,
+    pace: null,
 
     async load() {
       const entries = await stripsRepository.list();
       const start = getFirstPackDate(entries);
-      const usage = start ? await stripsRepository.listUsage(start) : [];
-      set({ entries, usage, balance: getStripBalance(entries, usage) });
+      const [usage, pace] = start ? await Promise.all([stripsRepository.listUsage(start), loadPace()]) : [[], null];
+      set({ entries, usage, pace, balance: getStripBalance(entries, usage) });
     },
 
     async add(input) {

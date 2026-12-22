@@ -8,6 +8,7 @@ import { ScreenContainer } from '@/components/layout/screenContainer';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/emptyState';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
+import { useStripForecast } from '@/shared/hooks/useStripForecast';
 
 import { CycleScheduleCard } from './components/cycleScheduleCard';
 import { GlucoseCurveSection } from './components/glucoseCurveSection';
@@ -25,6 +26,7 @@ export function HomeScreen() {
   const home = useHomeData();
   const skip = useSkipMoment();
   const strips = useStripEntry();
+  const stripForecast = useStripForecast();
   const [scrolled, setScrolled] = useState(false);
 
   return (
@@ -43,7 +45,12 @@ export function HomeScreen() {
         />
       )}
       {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
-      <StripsCard balance={home.stripBalance} onAddPack={strips.openPack} onAddLoss={strips.openLoss} />
+      <StripsCard
+        balance={home.stripBalance}
+        forecast={stripForecast}
+        onAddPack={strips.openPack}
+        onAddLoss={strips.openLoss}
+      />
       {home.lastReading && (
         <>
           <GlucoseCurveSection

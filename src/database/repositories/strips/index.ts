@@ -48,6 +48,15 @@ export const stripsRepository = {
     return rows.map(fromRow);
   },
 
+  /** Instante (ISO) da medição manual mais antiga, ou `null` se não houver. */
+  async getFirstMeasuredAt(): Promise<string | null> {
+    const row = await getDatabase().getFirstAsync<{ first: string | null }>(
+      "SELECT MIN(measured_at) AS first FROM readings WHERE source = 'manual'",
+      [],
+    );
+    return row?.first ?? null;
+  },
+
   /** Medições feitas à mão por dia local, a partir de `fromKey` (importadas não gastam fita). */
   async listUsage(fromKey: string): Promise<StripUsage[]> {
     const [y, m, d] = fromKey.split('-').map(Number);

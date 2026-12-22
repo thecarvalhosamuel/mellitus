@@ -22,7 +22,7 @@ beforeEach(async () => {
   await runMigrations(db);
   await runSeed();
   await usePatternsStore.getState().load();
-  useStripsStore.setState({ entries: [], usage: [], balance: null });
+  useStripsStore.setState({ entries: [], usage: [], balance: null, pace: null });
 });
 
 afterEach(() => {
@@ -68,6 +68,20 @@ it('registrar e excluir uma medição atualiza o saldo', async () => {
   await waitForBalance(29);
   await useReadingsStore.getState().remove(reading.id);
   await waitForBalance(30);
+});
+
+it('calcula a média dos dias completos, sem hoje nem importadas', async () => {
+  const daysAgo = (days: number, h: number) => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days, h).toISOString();
+  };
+  for (const day of [1, 2, 3, 4]) await measure(`m${day}`, daysAgo(day, 7));
+  await measure('hoje', daysAgo(0, 0));
+  await measure('importada', daysAgo(2, 9), 'import');
+  await strips().load();
+  expect(strips().pace).toBeNull(); // sem caixa, não calcula
+  await strips().add({ kind: 'pack', quantity: 30, dateKey: '2024-10-10' });
+  expect(strips().pace).toEqual({ days: 4, perDay: 1, moments: [{ context: 'fasting', perDay: 1, minutes: 420 }] });
 });
 
 it('recusa quantidade inválida e reverte se a gravação falhar', async () => {
