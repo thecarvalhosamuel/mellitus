@@ -305,9 +305,17 @@ Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam e
 
 ### 5.1 Início (Dashboard)
 
-Ordem vertical (gap 16):
+Os cards ficam em **grupos por assunto** (`sectionGroup`, o mesmo de Ajustes):
 
-1. **Saudação**: "Olá, Carlos" (`headline-sm`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
+| Grupo | Itens |
+|---|---|
+| Destaque (sem título) | Saudação · Última leitura |
+| **Monitoramento** | Frequência programada · Fitas de glicemia |
+| **Evolução** (só com alguma leitura) | Curva Glicêmica · Últimos Registros |
+
+Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
+
+1. **Saudação**: "Olá, Carlos" (`headline-lg`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
 2. **Metric Card — Última Leitura** (104 mg/dL, Jejum 07:30, Dentro da Meta, barra de faixa, Média Mensal 112, % no Alvo 88%).
 3. **Card de Frequência Programada** (fundo `surface-container-high`): ícone `event_repeat`, "Ciclo Alternado" + tag "Hoje: Dia A (Intensivo - 3x)", progresso das medições do dia ("Jejum (Feito)" em verde • "Pós-Almoço (Pendente)" • "Ao Deitar (Pendente)"), linha "📅 Amanhã: Dia B (Apenas Jejum 1x Basal)"; à direita anel 1/3.
    - Logo abaixo, o **Card de Fitas**: saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar. Um sub-bloco mostra a previsão: "Suas fitas devem acabar em 3 dias / Sexta-feira, 25 de Dezembro • Jejum" e de onde ela saiu. Outro sub-bloco mostra a **validade** quando faltam 30 dias ou menos, quando fitas devem vencer antes do uso (borda âmbar) ou quando venceram há até 30 dias (borda âmbar).
