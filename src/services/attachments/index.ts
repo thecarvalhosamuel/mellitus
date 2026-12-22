@@ -19,13 +19,32 @@ const extensionFor = (mime: AttachmentMime) => (mime === 'application/pdf' ? 'pd
 const normalizeMime = (mime?: string | null): AttachmentMime =>
   mime === 'application/pdf' ? 'application/pdf' : mime === 'image/png' ? 'image/png' : 'image/jpeg';
 
-/** Copia o arquivo para a pasta do app e devolve o caminho relativo a gravar no banco. */
-export async function importAttachment(file: PickedFile, id: string): Promise<string> {
+/** Arquivo de destino na pasta de anexos (criada se preciso) e o caminho relativo dele. */
+function attachmentTarget(id: string, mimeType: AttachmentMime): { file: File; relativePath: string } {
   const folder = new Directory(Paths.document, FOLDER);
   if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
-  const name = `${id}.${extensionFor(file.mimeType)}`;
-  await new File(file.uri).copy(new File(folder, name));
-  return `${FOLDER}/${name}`;
+  const name = `${id}.${extensionFor(mimeType)}`;
+  return { file: new File(folder, name), relativePath: `${FOLDER}/${name}` };
+}
+
+/** Copia o arquivo para a pasta do app e devolve o caminho relativo a gravar no banco. */
+export async function importAttachment(file: PickedFile, id: string): Promise<string> {
+  const target = attachmentTarget(id, file.mimeType);
+  await new File(file.uri).copy(target.file);
+  return target.relativePath;
+}
+
+/** Conteúdo de um anexo para o backup; `null` se o arquivo não existe mais. */
+export async function readAttachmentBase64(relativePath: string): Promise<string | null> {
+  const file = new File(Paths.document, relativePath);
+  return file.exists ? file.base64() : null;
+}
+
+/** Grava um anexo vindo do backup e devolve o caminho relativo. */
+export async function writeAttachmentBase64(base64: string, mimeType: AttachmentMime, id: string): Promise<string> {
+  const target = attachmentTarget(id, mimeType);
+  await target.file.write(base64, { encoding: 'base64' });
+  return target.relativePath;
 }
 
 /** URI absoluta atual para exibir ou compartilhar um anexo. */
