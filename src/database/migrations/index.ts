@@ -112,6 +112,11 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
     `,
   },
+  {
+    // Validade da caixa de fitas (opcional): último dia de uso, "YYYY-MM-DD".
+    version: 5,
+    up: 'ALTER TABLE strip_entries ADD COLUMN expires_on TEXT;',
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */
