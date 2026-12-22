@@ -2,7 +2,13 @@ import type { FrequencySchedule } from '../schedule';
 
 export type Appearance = 'system' | 'light' | 'dark';
 
-export type Profile = { name: string };
+export type DiabetesType = 'type-1' | 'type-2' | 'lada' | 'gestational' | 'other';
+
+export type Profile = {
+  name: string;
+  /** Informado no cadastro inicial. */
+  diabetesType?: DiabetesType;
+};
 
 export type ReminderSettings = {
   alarmsEnabled: boolean;

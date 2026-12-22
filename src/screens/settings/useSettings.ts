@@ -59,7 +59,7 @@ export function useSettings() {
     setSaving(true);
     try {
       const store = useSettingsStore.getState();
-      if (nameChanged) await store.update('profile', { name: name.trim() });
+      if (nameChanged) await store.update('profile', { ...stored.profile, name: name.trim() });
       await store.update('frequency', frequency);
       await store.update('reminders', reminders);
       await store.update('exportReminders', exportReminders);
