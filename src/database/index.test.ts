@@ -7,6 +7,7 @@ import { attachmentsRepository } from './repositories/attachments';
 import { patternsRepository } from './repositories/patterns';
 import { readingsRepository } from './repositories/readings';
 import { settingsRepository } from './repositories/settings';
+import { stripsRepository } from './repositories/strips';
 import { maintenanceRepository } from './repositories/maintenance';
 import { runSeed } from './seed';
 import { wipeDatabase } from './wipe';
@@ -184,9 +185,11 @@ describe('wipeDatabase', () => {
     await patternsRepository.save({ ...DEFAULT_PATTERNS[0], id: 'custom-1', name: 'Meu padrão' }, { activate: true });
     await attachmentsRepository.add({ id: 'a1', patternId: 'custom-1', fileUri: 'attachments/a1.jpg', mimeType: 'image/jpeg' });
 
+    await stripsRepository.create({ id: 's1', kind: 'pack', quantity: 30, dateKey: '2024-10-24', createdAt: at(24, 7) });
+
     await wipeDatabase(new Date(2024, 10, 2));
 
-    expect(await maintenanceRepository.countRows()).toMatchObject({ readings: 0, attachments: 0 });
+    expect(await maintenanceRepository.countRows()).toMatchObject({ readings: 0, attachments: 0, strip_entries: 0 });
     expect((await patternsRepository.list()).map((p) => p.id).sort()).toEqual(DEFAULT_PATTERNS.map((p) => p.id).sort());
     expect((await patternsRepository.getActive())?.id).toBe(STANDARD_PATTERN_ID);
     const settings = await settingsRepository.getAll();

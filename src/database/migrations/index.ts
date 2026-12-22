@@ -98,6 +98,20 @@ export const MIGRATIONS: Migration[] = [
        WHERE id = 'builtin-gestational' AND is_builtin = 1;
     `,
   },
+  {
+    // Controle de fitas: caixas que entraram e fitas perdidas ou com erro.
+    version: 4,
+    up: `
+      CREATE TABLE strip_entries (
+        id          TEXT PRIMARY KEY,
+        kind        TEXT NOT NULL CHECK (kind IN ('pack','lost','error')),
+        quantity    INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 999),
+        date_key    TEXT NOT NULL,
+        created_at  TEXT NOT NULL
+      );
+      CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
+    `,
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */
