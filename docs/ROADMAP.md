@@ -116,6 +116,7 @@ Decisões tomadas ao longo da definição do produto:
 - Onboarding: nome, tipo de diabetes (define o padrão inicial), momentos, horários e permissão de notificações.
 - Tema claro/escuro/automático.
 - Acessibilidade: alvos de toque ≥ 44 px, contraste AA, leitores de tela e escala de fonte.
+- Bloqueio opcional do app com a biometria ou a senha do aparelho.
 - Funcionamento 100% offline.
 
 ### 3.2 Não será implementado no MVP ❌
@@ -130,7 +131,7 @@ Decisões tomadas ao longo da definição do produto:
 | Glicosímetro Bluetooth | Integração por fabricante | Fase 3 |
 | Sensor contínuo (CGM) | Integração complexa e regulada | Futuro |
 | Apple Health / Health Connect | Complexidade de permissões | Fase 2 |
-| Bloqueio do app por biometria / banco criptografado | Segurança adicional | Fase 2 |
+| Banco criptografado | Segurança adicional | Fase 2 |
 | Contagem de carboidratos / calculadora de bolus | Risco clínico; exige validação | Futuro |
 | Unidade mmol/L | Público inicial usa mg/dL | Fase 2 |
 | Canal de envio do laudo (ex.: WhatsApp) nas configurações de exportação | Exige backend; no MVP o compartilhamento é manual | Futuro |
@@ -208,13 +209,7 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
-
-**Prioridade alta**
-
-| Função | O que fazer | Observações |
-|---|---|---|
-| Bloqueio por biometria ou PIN | Pedir biometria/PIN ao abrir o app (`expo-local-authentication`), configurável em Ajustes | Está na Fase 2, mas não depende de backend |
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade média**
 
@@ -241,7 +236,7 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 
 ## 8. Próximas fases (visão)
 
-- **Fase 2:** conta e sincronização na nuvem, Apple Health/Health Connect, mmol/L, bloqueio por biometria, envio de relatório por link.
+- **Fase 2:** conta e sincronização na nuvem, Apple Health/Health Connect, mmol/L, envio de relatório por link.
 - **Fase 3:** portal do médico (acompanhamento remoto, revisão de padrões), glicosímetros Bluetooth, laudo com assinatura digital.
 - **Futuro:** integração com CGM, registro de refeições e carboidratos, insights de padrões glicêmicos.
 

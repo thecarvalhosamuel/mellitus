@@ -1416,6 +1416,7 @@ CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
 | `reminders` | `ReminderSettings` |
 | `exportReminders` | lembretes de planilha semanal / laudo mensal |
 | `backup` | `{ lastBackupAt?, monthlyReminder: boolean }`; ausente em instalações antigas |
+| `appLock` | `{ enabled: boolean }`; ausente em instalações antigas, não vem do backup |
 | `onboarding` | `{ completedAt }` |
 
 ### 13.4 Migrations e seed
@@ -1500,7 +1501,14 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
 ### 13.8 Privacidade e segurança
 
 - Dados de saúde ficam **só no aparelho** e nada é enviado para fora sem ação explícita do usuário (compartilhar ou exportar).
-- O SQLite **não é criptografado** por padrão. Para o MVP, confiar na criptografia do próprio sistema (aparelho com senha). Evolução: SQLCipher ou bloqueio do app com biometria (`expo-local-authentication`).
+- O SQLite **não é criptografado** por padrão. Para o MVP, confiar na criptografia do próprio sistema (aparelho com senha). Evolução: SQLCipher.
+- **Bloqueio do app** (Ajustes → "Bloquear o app", desligado por padrão, `settings.appLock`):
+  - Usa digital, rosto ou a **senha do aparelho** (`expo-local-authentication`). Não há PIN próprio: sem conta para recuperar, esquecê-lo deixaria a pessoa sem os dados. Ligar e desligar também pedem confirmação.
+  - Pede ao abrir e depois de **1 minuto** fora do app (`shared/utils/appLock`). Em segundo plano, o conteúdo fica coberto.
+  - As telas continuam montadas sob a cobertura. No Android, um `Modal` abre acima de tudo; por isso **todo `Modal` novo deve desenhar `useAppCover()`**, como o `BottomSheet`.
+  - Toques em lembretes esperam o desbloqueio (`runWhenUnlocked`); só "Adiar" funciona bloqueado.
+  - Se o aparelho ficar sem nenhuma senha, o app abre normalmente. O backup não liga nem desliga o bloqueio.
+  - Protege a tela, não criptografa o banco nem o backup.
 - Excluir os arquivos temporários de exportação do `cacheDirectory` depois de compartilhar.
 - Ajustes → **"Apagar todos os dados"**, com confirmação dupla: exclui o banco e a pasta de anexos e volta ao onboarding.
 
