@@ -327,7 +327,8 @@ Ordem vertical (gap 16):
    - Grid 2 col: **Exportar** (primary, `file_download` + `arrow_drop_down`) e **Importar** (branco, `file_upload`).
    - Dropdown "FORMATOS OFICIAIS": "PDF Médico (Laudo de Consulta) — Com curva, médias e TIR" (`picture_as_pdf`); "Planilha XLSX (Excel) — Tabela tabular compatível com prontuários" (`table_view`).
    - Importar aceita `.xlsx`, `.csv` (`expo-document-picker`).
-   - *Futuro:* terceira opção no menu **"Backup completo (.json)"** (seção 13.6). Fora do MVP por enquanto.
+   - Terceira opção no menu: **"Backup completo (.json)"** (seção 13.6), que leva tudo, não só o mês.
+   - Aviso âmbar "Hora de um backup" abaixo do card, quando o último tem mais de 30 dias ou quando nunca houve um e já existem 30 leituras.
 2. **Controles**: seletor de mês ("📅 Outubro 2024 ▾" → bottom sheet com Outubro 2024 (Mês Atual) ✓ / Setembro 2024 · 88 registros / Agosto 2024 · 92 registros) e ordenação ("↓ Mais Recente" ⇄ "↑ Mais Antigo").
 3. **Filtros por contexto**: Todos (42) · Jejum · Pré-prandial · Pós-prandial · Noturno.
 4. **Lista agrupada por dia** (`SectionList`): cabeçalho com dot (primary para hoje, `outline-variant` para demais), "Hoje, 24 de Outubro" + contagem "1 registro" / "3 registros"; Record Rows.
@@ -427,18 +428,19 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
 
 **Passo 3 de 3 — Exportação & Conectividade**
 - Relatórios Clínicos: no MVP viram **lembretes de exportação** — "Planilha semanal (toda segunda 08:00)" e "Laudo mensal (PDF)". A notificação local abre o app, que gera o arquivo no aparelho e abre a folha de compartilhamento (WhatsApp, e-mail…). Pill toggle "✓ Ativo" / "Inativo".
-- *Futuro:* **Backup dos dados**: "Exportar backup (.json)" · "Restaurar backup" · data do último backup · lembrete mensal (seção 13.6). Fora do MVP por enquanto.
 - ~~INTEGRAÇÕES DE SAÚDE~~ (Apple Health / Health Connect): **fora do MVP** — exibir card desabilitado "Em breve" ou ocultar.
 
 Card "Salvo neste aparelho" (`verified`, texto: "Suas configurações entram em vigor imediatamente.") no lugar de "Sincronização em Tempo Real" + CTA "Salvar Preferências de Frequência" com estados loading → sucesso → toast "Preferências salvas com sucesso!".
 
 **Fitas de glicemia** (depois do CTA, porque grava na hora): o mesmo card do Início e a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro".
 
+**Backup dos dados** (também grava na hora, antes de "Dados do aparelho"): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
+
 ### 5.6 Cadastro inicial (`/onboarding`)
 
 Só no primeiro uso (ou depois de apagar tudo). Cinco passos, com "Voltar" a partir do segundo:
 
-1. **Nome** (opcional).
+1. **Nome** (opcional). Aqui também fica **"Já tenho um backup"**, que restaura os dados e conclui o cadastro.
 2. **Tipo de diabetes** (obrigatório): define o padrão de metas e os momentos sugeridos.
 3. **Momentos** em multisseleção, com os sugeridos marcados (mínimo de 1).
 4. **Horários** dos momentos escolhidos, com o padrão de cada um preenchido.
@@ -1215,7 +1217,7 @@ src/
 ├── services/
 │   ├── notifications/index.ts                     # lembretes e alarmes locais
 │   ├── attachments/index.ts                       # copia receitas/laudos para o app
-│   ├── backup/index.ts                            # FUTURO: exportar / restaurar .json
+│   ├── backup/index.ts                            # compartilhar / escolher o .json
 │   ├── export/
 │   │   ├── pdf/index.ts                           # laudo (expo-print)
 │   │   └── xlsx/index.ts                          # planilha (SheetJS)
@@ -1411,7 +1413,7 @@ CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
 | `frequency` | `FrequencySchedule` (modo, Dia A/B, horários, início do ciclo) |
 | `reminders` | `ReminderSettings` |
 | `exportReminders` | lembretes de planilha semanal / laudo mensal |
-| `backup` | *Futuro:* `{ lastBackupAt, monthlyReminder: boolean }` |
+| `backup` | `{ lastBackupAt?, monthlyReminder: boolean }`; ausente em instalações antigas |
 | `onboarding` | `{ completedAt }` |
 
 ### 13.4 Migrations e seed
@@ -1457,25 +1459,31 @@ export const settingsRepository = {
 
 Depois de salvar `frequency` ou `reminders`, chamar `notificationsService.reschedule()`, que cancela e reagenda todas as notificações locais conforme o ciclo.
 
-### 13.6 Backup e restauração (futuro)
+### 13.6 Backup e restauração
 
-> **Fora do MVP por enquanto.** Sem servidor, desinstalar o app ou trocar de celular apaga os dados. Esse risco foi aceito no MVP. A especificação abaixo fica guardada para quando o backup entrar.
+Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é um arquivo que a pessoa guarda onde quiser.
 
-- **Exportar backup** (Ajustes e menu Exportar do Histórico): gera `mellitus-backup-AAAA-MM-DD.json` e abre a folha de compartilhamento, para salvar em Arquivos, Drive, e-mail etc.
+- **Fazer backup** (Ajustes, menu Exportar e aviso do Histórico): gera `mellitus-backup-AAAA-MM-DD.json` e abre a folha de compartilhamento. O sistema não informa se o arquivo foi mesmo salvo, então `lastBackupAt` é a data em que ele foi **gerado**.
 
   ```json
   {
     "app": "mellitus",
     "schemaVersion": 1,
-    "exportedAt": "2026-11-19T11:44:00-03:00",
-    "patterns": [...], "readings": [...], "settings": {...},
-    "attachments": [{ "id": "...", "patternId": "...", "mimeType": "image/jpeg", "base64": "..." }]
+    "databaseVersion": 4,
+    "exportedAt": "2026-12-22T13:00:00.000Z",
+    "patterns": [...], "readings": [...], "skippedMoments": [...], "stripEntries": [...],
+    "settings": {...},
+    "attachments": [{ "id": "...", "patternId": "...", "mimeType": "image/jpeg", "createdAt": "...", "base64": "..." }]
   }
   ```
 
-- **Restaurar backup:** escolher o arquivo → validar `app` e `schemaVersion` → confirmar ("Isso substituirá os dados atuais") → limpar e inserir tudo em **uma transação** → regravar os anexos → reagendar notificações.
-- **Lembrete mensal de backup** (notificação local) e aviso âmbar no Histórico quando o último backup tiver mais de 30 dias.
-- Os backups de aparelho (iCloud no iOS, backup do Google no Android) podem incluir o banco, mas **não confiar nisso** no MVP.
+  - As tabelas vão como estão no banco (colunas em snake_case). `schemaVersion` é o formato do arquivo; `databaseVersion`, o `PRAGMA user_version`.
+  - **Tabela nova no banco** precisa entrar em `backupRepository`, em `BackupTables` e em `parseBackup`. Coluna nova entra sozinha; num backup antigo, fica com o padrão da tabela. Migration que **transforma** dados precisa do mesmo ajuste ao restaurar um backup de versão anterior.
+- **Restaurar backup** (Ajustes e primeiro passo do cadastro inicial): escolher o arquivo → conferir tudo (`parseBackup`) → confirmar ("Isso substituirá os dados atuais") → gravar os anexos com nomes novos → limpar e inserir em **uma transação** → apagar os anexos antigos → recarregar os stores e reagendar notificações. Se algo falhar, os dados atuais ficam como estavam.
+- Arquivo de outra origem, de versão mais nova ou danificado é recusado, cada um com a sua mensagem.
+- **Lembrete mensal** (desligado por padrão): todo dia 1º às 09:00; o toque gera o arquivo.
+- O arquivo **não é criptografado** e contém dados de saúde; a tela avisa.
+- Os backups de aparelho (iCloud no iOS, backup do Google no Android) podem incluir o banco, mas **não confiar nisso**.
 
 ### 13.7 Exportação e importação
 

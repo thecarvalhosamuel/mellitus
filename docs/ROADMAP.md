@@ -33,7 +33,7 @@ Decisões tomadas ao longo da definição do produto:
 | 7 | Metas | Sempre vindas do **padrão clínico ativo**; nada fixo na interface |
 | 8 | Histórico fiel | Cada leitura grava a meta e o status do momento |
 | 9 | Organização do código | Pastas em inglês, `nomeComponente/index.tsx`, componentes reutilizáveis em **`src/components`**, um componente por responsabilidade |
-| 10 | Backup | **Futuro.** Fora do MVP por enquanto (risco de perda de dados aceito) |
+| 10 | Backup | Arquivo **`.json` local**, guardado e restaurado manualmente, sem nuvem |
 | 11 | Médico | Cadastro **manual** (nome, CRM, especialidade), sem conta profissional |
 | 12 | Relatórios | Gerados no aparelho e **compartilhados manualmente** (WhatsApp, e-mail…) |
 | 13 | Logo | Gota arredondada com curva suave (glicemia na faixa-alvo), teal + verde |
@@ -108,6 +108,7 @@ Decisões tomadas ao longo da definição do produto:
 - Exportar **PDF** (laudo com resumo, curva e tabela) e **planilha XLSX**.
 - Importar planilha **XLSX/CSV** com pré-visualização.
 - Lembretes de exportação (semanal/mensal): geram o arquivo e abrem a folha de compartilhamento.
+- **Backup e restauração** de tudo num arquivo `.json`, com lembrete mensal opcional e restauração já no cadastro inicial.
 - Apagar todos os dados (com confirmação dupla).
 
 **Geral**
@@ -131,7 +132,6 @@ Decisões tomadas ao longo da definição do produto:
 | Bloqueio do app por biometria / banco criptografado | Segurança adicional | Fase 2 |
 | Contagem de carboidratos / calculadora de bolus | Risco clínico; exige validação | Futuro |
 | Unidade mmol/L | Público inicial usa mg/dL | Fase 2 |
-| Backup e restauração (.json) | Adiado por decisão de escopo | Futuro |
 | Canal de envio do laudo (ex.: WhatsApp) nas configurações de exportação | Exige backend; no MVP o compartilhamento é manual | Futuro |
 | Configuração de integrações de saúde (Apple Health / Health Connect) | Na UI do MVP aparece como "Em breve" | Futuro |
 | Notificação de checagem de cetonas na Hiper Severa | Orientação clínica; exige validação | Futuro |
@@ -184,7 +184,7 @@ Ordem pensada para ter um fluxo funcionando de ponta a ponta o quanto antes.
 | Risco | Mitigação |
 |---|---|
 | Valores clínicos incorretos | Validação por profissional antes do lançamento; textos sem prescrição de conduta automática |
-| Perda de dados (sem nuvem e sem backup no MVP) | Risco aceito por enquanto. Exportação XLSX como cópia manual das leituras; backup .json previsto para o futuro |
+| Perda de dados (sem nuvem) | Backup `.json` manual com lembrete mensal e aviso no Histórico. Depende de a pessoa guardar o arquivo fora do aparelho |
 | Recurso que não funciona no Expo Go | Migrar para development build só quando necessário, sem bloquear as demais etapas |
 | Notificações não confiáveis (economia de bateria, Não Perturbe) | Testar em aparelhos reais; orientar o usuário; prioridade máxima para alarme de hipo |
 | Bypass do Não Perturbe no iOS | Requer permissão *Critical Alerts* da Apple; até lá, informar a limitação |
@@ -204,18 +204,16 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 | Testes de migração | Testar a atualização de uma versão do banco para a seguinte com dados reais, garantindo "nenhuma perda de dados entre atualizações" |
 | Estimativas e marcos | Prazo por etapa e datas-alvo para os marcos (primeiro fluxo, Início completo, dados, publicação) |
 | Log de erros local | Registro de falhas no aparelho, sem servidor, que o usuário possa exportar para diagnóstico |
-| Backup e restauração | Especificação guardada em `DESIGN.md` §13.6 |
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle de fitas.
 
 **Prioridade alta**
 
 | Função | O que fazer | Observações |
 |---|---|---|
-| Backup e restauração local | Exportar e importar um arquivo `.json` com todos os dados pela folha de compartilhamento (Drive, e-mail…), com lembrete mensal opcional de backup | Maior risco atual do produto (ver tabela acima e `DESIGN.md` §13.6). Reaproveita o fluxo dos lembretes de exportação |
-| Estoque de fitas e lancetas | Informar a quantidade em estoque; cada leitura desconta uma fita; aviso calmo quando estiver acabando ("restam ~5 dias de fitas na sua rotina") e lembrete de validade | Reforça a proposta de economizar fitas com o ciclo alternado |
+| Validade das fitas e lancetas | Data de validade por caixa, com lembrete, e controle de lancetas | Complementa o controle de fitas, que já existe (saldo, perdas e previsão) |
 | Bloqueio por biometria ou PIN | Pedir biometria/PIN ao abrir o app (`expo-local-authentication`), configurável em Ajustes | Está na Fase 2, mas não depende de backend |
 
 **Prioridade média**
