@@ -9,6 +9,7 @@ import { useStripForecast } from '@/shared/hooks/useStripForecast';
 import { useSettingsStore } from '@/stores/settings';
 import { useStripsStore } from '@/stores/strips';
 
+import { AppLockSection } from './components/appLockSection';
 import { AppearanceSection } from './components/appearanceSection';
 import { BackupSection } from './components/backupSection';
 import { ExportSection } from './components/exportSection';
@@ -19,6 +20,7 @@ import { ProfileSection } from './components/profileSection';
 import { RemindersSection } from './components/remindersSection';
 import { StripEntryList } from './components/stripEntryList';
 import { EraseDataSection } from './components/eraseDataSection';
+import { useAppLockSetting } from './useAppLockSetting';
 import { useBackup } from './useBackup';
 import { useEraseData } from './useEraseData';
 import { useSettings } from './useSettings';
@@ -31,6 +33,7 @@ export function SettingsScreen() {
 
 function SettingsContent() {
   const settings = useSettings();
+  const appLock = useAppLockSetting();
   const backup = useBackup();
   const eraser = useEraseData();
   const strips = useStripEntry();
@@ -82,10 +85,11 @@ function SettingsContent() {
         disabled={!settings.dirty}
         loading={settings.saving}
       />
-      {/* Fitas e backup são gravados na hora: ficam fora do que depende de "Salvar Preferências". */}
+      {/* Fitas, bloqueio e backup são gravados na hora: ficam fora do que depende de "Salvar Preferências". */}
       <StripsCard balance={stripBalance} {...stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
         <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
       </StripsCard>
+      <AppLockSection {...appLock} />
       <BackupSection {...backup} />
       <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
       <StripEntrySheet {...strips.sheet} />
