@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { openDatabase } from '@/database/client';
 import { runMigrations } from '@/database/migrations';
 import { runSeed } from '@/database/seed';
+import { useAppLockStore } from '@/stores/appLock';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
@@ -17,6 +18,8 @@ export async function initializeApp(): Promise<void> {
   await runMigrations(db);
   await runSeed();
   await Promise.all([useSettingsStore.getState().load(), usePatternsStore.getState().load()]);
+  // Antes de a splash sair: nenhuma tela aparece sem o desbloqueio.
+  if (useSettingsStore.getState().settings.appLock?.enabled) useAppLockStore.getState().dispatch({ type: 'lock' });
   await Promise.all([
     useReadingsStore.getState().load(),
     useSkipsStore.getState().load(),

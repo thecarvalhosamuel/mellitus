@@ -4,6 +4,7 @@ import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/ui/iconButton';
+import { useAppCover } from '@/shared/hooks/useAppCover';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { elevation } from '@/shared/theme/tokens';
 
@@ -33,12 +34,18 @@ function useKeyboardOpen(): boolean {
  */
 export function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
   const { scheme } = useTheme();
+  const cover = useAppCover();
   const insets = useSafeAreaInsets();
   // Com o teclado aberto, a área segura de baixo (barra de gestos) fica atrás dele.
   const keyboardOpen = useKeyboardOpen();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={cover ? undefined : onClose}
+      statusBarTranslucent>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 justify-end bg-overlay">
@@ -68,6 +75,8 @@ export function BottomSheet({ visible, onClose, title, children }: BottomSheetPr
           {children}
         </Animated.View>
       </KeyboardAvoidingView>
+      {/* App bloqueado: cobre sem fechar, para não perder o que estava sendo preenchido. */}
+      {Platform.OS === 'android' && cover}
     </Modal>
   );
 }
