@@ -8,6 +8,7 @@ import { buildReading, type ReadingInput } from '@/shared/utils/reading';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useHistoryStore } from '@/stores/history';
 import { usePatternsStore } from '@/stores/patterns';
+import { useStripsStore } from '@/stores/strips';
 
 /** Quantas leituras recentes o Início mantém em memória. */
 export const RECENT_LIMIT = 5;
@@ -38,12 +39,13 @@ const byOldest = (a: GlucoseReading, b: GlucoseReading) => -byNewest(a, b);
 const keepRecent = (list: GlucoseReading[]) => [...list].sort(byNewest).slice(0, RECENT_LIMIT);
 const isToday = (reading: GlucoseReading) => toDateKey(reading.timestamp) === toDateKey(new Date());
 
-/** Mantém histórico e painel em sincronia depois de uma gravação (só os já carregados). */
+/** Mantém histórico, painel (só os já carregados) e saldo de fitas em sincronia depois de uma gravação. */
 function refreshViews() {
   const history = useHistoryStore.getState();
   if (history.loaded) void history.reload().catch(() => undefined);
   const dashboard = useDashboardStore.getState();
   if (dashboard.loaded) void dashboard.reload().catch(() => undefined);
+  void useStripsStore.getState().load().catch(() => undefined);
 }
 
 function requireActivePattern() {

@@ -7,6 +7,7 @@ import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
+import { useStripsStore } from '@/stores/strips';
 
 type InitState = { ready: boolean; error: Error | null };
 
@@ -16,7 +17,11 @@ export async function initializeApp(): Promise<void> {
   await runMigrations(db);
   await runSeed();
   await Promise.all([useSettingsStore.getState().load(), usePatternsStore.getState().load()]);
-  await Promise.all([useReadingsStore.getState().load(), useSkipsStore.getState().load()]);
+  await Promise.all([
+    useReadingsStore.getState().load(),
+    useSkipsStore.getState().load(),
+    useStripsStore.getState().load(),
+  ]);
 }
 
 export function useAppInit(): InitState {
