@@ -1,12 +1,12 @@
 import { Text, View } from 'react-native';
 
+import { MomentTimes } from '@/components/glucose/momentTimes';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
 import type { FrequencySchedule } from '@/shared/types/schedule';
 import { toDateKey } from '@/shared/utils/date';
 import { cyclePosition, setMomentTime } from '@/shared/utils/frequency';
 
 import { CustomFrequencyBuilder } from '../customFrequencyBuilder';
-import { MomentTimes } from '../momentTimes';
 
 type FrequencyDetailsProps = {
   frequency: FrequencySchedule;
