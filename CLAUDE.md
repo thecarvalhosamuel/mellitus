@@ -64,6 +64,7 @@ A classificação usa a meta do **padrão ativo** para o contexto da leitura (je
 - **Nenhuma meta fixa na UI:** badges, "Meta: 80–130", faixa do gráfico e barras vêm do padrão ativo (ou da meta gravada na leitura).
 - **Ciclo alternado:** `diasDesde(cycleStart) % 2 === 0 ? 'A' : 'B'`. Dia A = 3 medições; Dia B = 1 (jejum).
 - **TIR (% no alvo)** = leituras `in-range` / total do período, sem contar as `no-target`. Meta > 70%.
+- **Saldo de fitas:** calculado em `shared/utils/strips` (caixas − perdas − medições manuais desde a primeira caixa), nunca gravado. Aviso com ≤ 10.
 - Entrada manual limitada a 40–450 mg/dL. O banco aceita 20–600 (importação).
 - Valores clínicos padrão são exemplos e **precisam de validação profissional**.
 

@@ -99,6 +99,10 @@ Decisões tomadas ao longo da definição do produto:
 - Modo Dia de Descanso (Dia B): menos alertas, lembrete único de jejum, mensagem de incentivo e alerta de segurança se nada for registrado até as 10h.
 - Alarme de hipoglicemia com prioridade máxima permitida pelo sistema.
 
+**Controle de fitas**
+- Cadastro de caixas (quantidade, padrão 30, e data), registro de fitas perdidas ou com erro.
+- Saldo calculado pelas medições, no Início e em Ajustes, com aviso quando restam 10 ou menos.
+
 **Relatórios e dados**
 - Exportar **PDF** (laudo com resumo, curva e tabela) e **planilha XLSX**.
 - Importar planilha **XLSX/CSV** com pré-visualização.

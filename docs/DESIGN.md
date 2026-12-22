@@ -309,6 +309,7 @@ Ordem vertical (gap 16):
 1. **Saudação**: "Olá, Carlos" (`headline-sm`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
 2. **Metric Card — Última Leitura** (104 mg/dL, Jejum 07:30, Dentro da Meta, barra de faixa, Média Mensal 112, % no Alvo 88%).
 3. **Card de Frequência Programada** (fundo `surface-container-high`): ícone `event_repeat`, "Ciclo Alternado" + tag "Hoje: Dia A (Intensivo - 3x)", progresso das medições do dia ("Jejum (Feito)" em verde • "Pós-Almoço (Pendente)" • "Ao Deitar (Pendente)"), linha "📅 Amanhã: Dia B (Apenas Jejum 1x Basal)"; à direita anel 1/3.
+   - Logo abaixo, o **Card de Fitas**: saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar.
 4. **Curva Glicêmica**: título + tag "Ciclo Alternado A/B" + legenda; filtro em pills roláveis (Outubro 2024 · Setembro 2024 · Últimos 30 Dias · Últimos 7 Dias); gráfico; estatísticas em grid 3 col: Mínima 76 (Dia 15) · Máxima 152 (Dia 08) na cor do status (âmbar: acima da meta) · Variabilidade ±18 "Desvio Baixo".
 5. **Últimos Registros** (ícone `history`) + link "Ver histórico completo": 3 Recent Record Cards.
 6. **CTA sticky** "+ Novo Registro de Glicose" (ícone `water_drop` preenchido), raio 12, sombra lg, fixo acima da tab bar.
@@ -430,6 +431,8 @@ Banner "Rotina e Alertas" (ícone `notifications_active` em círculo `secondary-
 - ~~INTEGRAÇÕES DE SAÚDE~~ (Apple Health / Health Connect): **fora do MVP** — exibir card desabilitado "Em breve" ou ocultar.
 
 Card "Salvo neste aparelho" (`verified`, texto: "Suas configurações entram em vigor imediatamente.") no lugar de "Sincronização em Tempo Real" + CTA "Salvar Preferências de Frequência" com estados loading → sucesso → toast "Preferências salvas com sucesso!".
+
+**Fitas de glicemia** (depois do CTA, porque grava na hora): o mesmo card do Início e a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro".
 
 ### 5.6 Cadastro inicial (`/onboarding`)
 
@@ -559,6 +562,7 @@ interface ExportSettings {
 - **Progresso do dia**: medições feitas / previstas para o dia do ciclo (ex.: 1/3).
 - **% no Alvo (TIR)**: leituras "No Alvo" / total do período, sem contar as `no-target`. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
 - **Estatísticas do período**: mínima, máxima (com dia), média, desvio-padrão (variabilidade "±18 — Desvio Baixo").
+- **Saldo de fitas** (`shared/utils/strips`): calculado, nunca gravado. A partir do dia da primeira caixa, soma as caixas e desconta perdas, erros e medições `manual` (importadas e puladas não descontam). O cálculo anda dia a dia sem ficar negativo: medições além do cadastrado não são cobradas da próxima caixa. Aviso com 10 fitas ou menos (`LOW_STRIPS_THRESHOLD`).
 - **Notificações** (`expo-notifications`): agendar lembretes por momento do ciclo; timer pós-refeição a partir do registro de refeição; alerta passivo às 10h se nenhuma leitura no dia; alarme de hipo com prioridade máxima (iOS: *critical alerts* exige entitlement da Apple; Android: canal de alta importância com bypass DND).
 
 ---
@@ -1382,6 +1386,15 @@ CREATE TABLE settings (
   value       TEXT NOT NULL,                       -- JSON
   updated_at  TEXT NOT NULL
 );
+
+CREATE TABLE strip_entries (                       -- controle de fitas (migration 4)
+  id          TEXT PRIMARY KEY,
+  kind        TEXT NOT NULL CHECK (kind IN ('pack','lost','error')),
+  quantity    INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 999),
+  date_key    TEXT NOT NULL,                       -- dia local "YYYY-MM-DD"
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
 ```
 
 - O **valor de entrada do usuário** continua limitado a 40–450 no stepper. O banco aceita 20–600 para leituras importadas de planilhas de glicosímetros.
