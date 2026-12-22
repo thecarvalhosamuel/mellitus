@@ -14,6 +14,7 @@ import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
+import { useStripsStore } from '@/stores/strips';
 
 /** Quantos registros o Início lista abaixo da última leitura. */
 const RECENT_ON_HOME = 3;
@@ -23,6 +24,7 @@ export function useHomeData() {
   const recent = useReadingsStore((s) => s.recent);
   const today = useReadingsStore((s) => s.today);
   const skips = useSkipsStore((s) => s.today);
+  const stripBalance = useStripsStore((s) => s.balance);
   const profileName = useSettingsStore((s) => s.settings.profile?.name);
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const patterns = usePatternsStore((s) => s.patterns);
@@ -95,6 +97,7 @@ export function useHomeData() {
     monthStats,
     recentReadings: recent.slice(0, RECENT_ON_HOME),
     cycle,
+    stripBalance,
     curve: {
       period,
       periodOptions: CHART_PERIODS.map((p) => ({ value: p, label: getPeriodLabel(p) })),
