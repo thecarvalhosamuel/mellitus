@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { SkipMomentSheet } from '@/components/glucose/skipMomentSheet';
 import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
-import { StripsCard } from '@/components/glucose/stripsCard';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { SectionGroup } from '@/components/layout/sectionGroup';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import { GreetingHeader } from './components/greetingHeader';
 import { LastReadingCard } from './components/lastReadingCard';
 import { NewReadingButton } from './components/newReadingButton';
 import { RecentReadingsSection } from './components/recentReadingsSection';
+import { StripsSummary } from './components/stripsSummary';
 import { useHomeData } from './useHomeData';
 import { useSkipMoment } from './useSkipMoment';
 
@@ -46,16 +46,13 @@ export function HomeScreen() {
             description="Registre sua primeira glicemia para acompanhar sua rotina por aqui."
           />
         )}
+        <StripsSummary balance={home.stripBalance} {...stripForecast} onAddPack={strips.openPack} />
       </SectionGroup>
-      <SectionGroup title="Monitoramento" description="As medições de hoje e quantas fitas ainda tem.">
-        {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
-        <StripsCard
-          balance={home.stripBalance}
-          {...stripForecast}
-          onAddPack={strips.openPack}
-          onAddLoss={strips.openLoss}
-        />
-      </SectionGroup>
+      {home.cycle && (
+        <SectionGroup title="Monitoramento" description="As medições programadas para hoje.">
+          <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />
+        </SectionGroup>
+      )}
       {home.lastReading && (
         <SectionGroup title="Evolução" description="Como sua glicemia vem se comportando.">
           <GlucoseCurveSection

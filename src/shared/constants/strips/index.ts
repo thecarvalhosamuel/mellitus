@@ -1,4 +1,4 @@
-import type { StripEntryKind } from '@/shared/types/strips';
+import type { StripEntryKind, StripLevel } from '@/shared/types/strips';
 
 /** Quantidade sugerida ao cadastrar fitas. */
 export const DEFAULT_PACK_QUANTITY = 30;
@@ -15,6 +15,9 @@ export const STRIP_KIND_LABELS: Record<StripEntryKind, string> = {
   lost: 'Perdida',
   error: 'Com erro',
 };
+
+/** Etiqueta do saldo baixo ou zerado. */
+export const STRIP_LEVEL_LABELS: Record<Exclude<StripLevel, 'ok'>, string> = { low: 'Acabando', empty: 'Sem fitas' };
 
 /** A validade aparece no card a partir deste prazo; vencidas somem do card depois dele. */
 export const STRIP_EXPIRY_NOTICE_DAYS = 30;

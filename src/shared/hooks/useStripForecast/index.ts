@@ -11,7 +11,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
 import { useStripsStore } from '@/stores/strips';
 
-/** Previsão de quando as fitas acabam e avisos de validade, prontos para o StripsCard. */
+/** Previsão de quando as fitas acabam e avisos de validade, prontos para o Início e os Ajustes. */
 export function useStripForecast() {
   const lots = useStripsStore((s) => s.lots);
   const expired = useStripsStore((s) => s.expired);
