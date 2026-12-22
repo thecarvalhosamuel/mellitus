@@ -1,26 +1,34 @@
 import { ScreenContainer } from '@/components/layout/screenContainer';
 
+import { DiabetesTypeStep } from './components/diabetesTypeStep';
+import { MomentsStep } from './components/momentsStep';
 import { NotificationsStep } from './components/notificationsStep';
 import { OnboardingFooter } from './components/onboardingFooter';
 import { OnboardingProgress } from './components/onboardingProgress';
-import { PatternStep } from './components/patternStep';
+import { TimesStep } from './components/timesStep';
 import { WelcomeStep } from './components/welcomeStep';
 import { ONBOARDING_STEPS, useOnboarding } from './useOnboarding';
 
-/** Primeiro uso: nome → padrão inicial → lembretes. */
+/** Primeiro uso: nome → tipo de diabetes → momentos → horários → lembretes. */
 export function OnboardingScreen() {
   const onboarding = useOnboarding();
+  const { current } = onboarding;
 
   return (
-    <ScreenContainer variant="plain">
-      <OnboardingProgress step={onboarding.step} total={ONBOARDING_STEPS} />
-      {onboarding.step === 0 && (
+    // `key`: cada passo começa no topo da rolagem.
+    <ScreenContainer key={current} variant="plain">
+      <OnboardingProgress step={onboarding.step} total={ONBOARDING_STEPS.length} />
+      {current === 'welcome' && (
         <WelcomeStep name={onboarding.name} onNameChange={onboarding.setName} maxLength={onboarding.nameMax} />
       )}
-      {onboarding.step === 1 && (
-        <PatternStep patterns={onboarding.patterns} selectedId={onboarding.patternId} onSelect={onboarding.setPatternId} />
+      {current === 'diabetes-type' && (
+        <DiabetesTypeStep selected={onboarding.diabetesType} onSelect={onboarding.selectDiabetesType} />
       )}
-      {onboarding.step === 2 && (
+      {current === 'moments' && <MomentsStep moments={onboarding.moments} onChange={onboarding.setMoments} />}
+      {current === 'times' && (
+        <TimesStep moments={onboarding.scheduledMoments} onTimeChange={onboarding.setMomentTime} />
+      )}
+      {current === 'notifications' && (
         <NotificationsStep
           status={onboarding.notifications}
           onAsk={onboarding.askNotifications}
