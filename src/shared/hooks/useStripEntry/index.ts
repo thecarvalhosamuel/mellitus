@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { logError } from '@/services/errorLog';
 import { DEFAULT_LOSS_QUANTITY, DEFAULT_PACK_QUANTITY } from '@/shared/constants/strips';
 import { useToast } from '@/shared/hooks/useToast';
 import type { StripEntry, StripEntryInput } from '@/shared/types/strips';
@@ -63,7 +64,8 @@ export function useStripEntry() {
         toast.success(`${action} Saldo: ${formatStripCount(balance)}.`);
       }
       setDraft(null);
-    } catch {
+    } catch (error) {
+      logError('strips.save', error);
       toast.error('Não foi possível salvar. Tente de novo em instantes.');
     } finally {
       setSaving(false);
@@ -75,7 +77,8 @@ export function useStripEntry() {
       await useStripsStore.getState().remove(id);
       toast.success('Registro de fitas excluído.');
       setDraft(null);
-    } catch {
+    } catch (error) {
+      logError('strips.delete', error);
       toast.error('Não foi possível excluir. Tente de novo em instantes.');
     }
   };

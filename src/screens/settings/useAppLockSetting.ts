@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { confirmIdentity, hasDeviceSecurity } from '@/services/appLock';
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -22,7 +23,8 @@ export function useAppLockSetting() {
       if (secure && !(await confirmIdentity(next ? 'Ligar o bloqueio do Mellitus' : 'Desligar o bloqueio do Mellitus'))) return;
       await useSettingsStore.getState().update('appLock', { enabled: next });
       toast.success(next ? 'Bloqueio ligado.' : 'Bloqueio desligado.');
-    } catch {
+    } catch (error) {
+      logError('appLock.change', error);
       toast.error('Não foi possível mudar o bloqueio. Tente de novo.');
     } finally {
       setChanging(false);

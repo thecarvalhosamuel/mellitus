@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 
+import { logFailure } from '@/services/errorLog';
 import {
   configureNotifications,
   ensurePermission,
@@ -84,7 +85,7 @@ function handleResponse(response: ReminderResponse): void {
     runWhenUnlocked(() => router.navigate('/'));
   } else if (response.action === 'snooze') {
     const minutes = useSettingsStore.getState().settings.reminders?.snoozeMinutes ?? 10;
-    void snoozeNotification(response.content, minutes).catch(() => undefined);
+    void snoozeNotification(response.content, minutes).catch(logFailure('reminders.snooze'));
   } else {
     runWhenUnlocked(() => router.push('/newReading'));
   }
@@ -97,7 +98,7 @@ function handleResponse(response: ReminderResponse): void {
  */
 export function useReminderSync(): void {
   useEffect(() => {
-    const run = () => void syncReminders().catch(() => undefined);
+    const run = () => void syncReminders().catch(logFailure('reminders.sync'));
     run();
 
     const offReadings = useReadingsStore.subscribe((state, prev) => {
@@ -110,7 +111,7 @@ export function useReminderSync(): void {
       if (added && PRE_MEAL.includes(added.context) && reminders?.alarmsEnabled) {
         void ensurePermission(false)
           .then((granted) => (granted ? schedulePostMealTimer(reminders.postMealTimerHours) : undefined))
-          .catch(() => undefined);
+          .catch(logFailure('reminders.postMeal'));
       }
     });
 
@@ -140,7 +141,7 @@ export function useReminderSync(): void {
     // App aberto pelo toque numa notificação (antes de o listener existir).
     void takeLaunchResponse()
       .then((response) => response && handleResponse(response))
-      .catch(() => undefined);
+      .catch(logFailure('reminders.open'));
 
     return () => {
       offReadings();

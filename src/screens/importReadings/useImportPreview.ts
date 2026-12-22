@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import {
   type ColumnMapping,
@@ -45,7 +46,10 @@ export function useImportPreview() {
       .getState()
       .findExistingKeys(parsed.candidates.map((c) => ({ timestamp: c.input.timestamp, value: c.input.value })))
       .then((keys) => alive && setExisting({ source: parsed, keys }))
-      .catch(() => alive && setExisting({ source: parsed, keys: new Set() }));
+      .catch((error: unknown) => {
+        logError('import.duplicates', error);
+        if (alive) setExisting({ source: parsed, keys: new Set() });
+      });
     return () => {
       alive = false;
     };
@@ -89,7 +93,8 @@ export function useImportPreview() {
         'Importação concluída',
       );
       close();
-    } catch {
+    } catch (error) {
+      logError('import.save', error);
       toast.error('Não foi possível importar. Nenhuma leitura foi gravada.');
     } finally {
       setImporting(false);

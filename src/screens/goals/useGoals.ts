@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import { usePatternsStore } from '@/stores/patterns';
 
@@ -20,7 +21,8 @@ export function useGoals() {
     try {
       await usePatternsStore.getState().activate(selected.id);
       toast.success(`${selected.name} ativo nos gráficos e relatórios.`, 'Padrão atualizado!');
-    } catch {
+    } catch (error) {
+      logError('patterns.activate', error);
       toast.error('Não foi possível trocar o padrão. Tente de novo.');
     } finally {
       setApplying(false);

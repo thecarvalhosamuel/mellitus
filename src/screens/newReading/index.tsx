@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/bottomSheet';
+import { logError } from '@/services/errorLog';
 import { useTheme } from '@/shared/hooks/useTheme';
 import type { GlucoseReading } from '@/shared/types/reading';
 import { useReadingsStore } from '@/stores/readings';
@@ -21,7 +22,10 @@ export function NewReadingScreen() {
       .getState()
       .getById(id)
       .then((reading) => setExisting(reading))
-      .catch(() => setExisting(null));
+      .catch((error: unknown) => {
+        logError('readings.open', error);
+        setExisting(null);
+      });
   }, [id]);
 
   const close = () => router.back();

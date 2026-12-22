@@ -2,6 +2,7 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
 
 import { type SheetMatrix, readSpreadsheet } from './workbook';
+import { logError } from '@/services/errorLog';
 
 /** Planilhas maiores que isso travariam a leitura no aparelho. */
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -43,6 +44,7 @@ export async function pickSpreadsheet(): Promise<PickedSpreadsheet | null> {
     const sheet = readSpreadsheet(csv ? { kind: 'csv-bytes', bytes } : { kind: 'binary', bytes });
     return { ...sheet, fileName: asset.name };
   } catch (error) {
+    logError('import.read', error);
     console.warn('[import] falha ao ler a planilha', error);
     // Em desenvolvimento, o detalhe técnico ajuda a achar a causa.
     const detail = __DEV__ && error instanceof Error ? ` (${error.message})` : '';

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { logFailure } from '@/services/errorLog';
 import {
   ensurePermission,
   getNotificationPermission,
@@ -35,7 +36,7 @@ export function useNotificationPermission() {
     void load();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void load().then((next) => (next === 'granted' ? syncReminders().catch(() => undefined) : undefined));
+        void load().then((next) => (next === 'granted' ? syncReminders().catch(logFailure('reminders.sync')) : undefined));
       }
     });
     return () => {
@@ -50,7 +51,7 @@ export function useNotificationPermission() {
       return status;
     }
     const granted = await ensurePermission(true).catch(() => false);
-    if (granted) await syncReminders().catch(() => undefined);
+    if (granted) await syncReminders().catch(logFailure('reminders.sync'));
     return refresh();
   };
 

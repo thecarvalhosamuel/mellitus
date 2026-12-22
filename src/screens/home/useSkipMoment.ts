@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import type { MealContext } from '@/shared/types/reading';
 import { validateSkipNote } from '@/shared/utils/skip';
@@ -38,7 +39,8 @@ export function useSkipMoment() {
       await useSkipsStore.getState().skip(target.context, note);
       toast.success(`Medição de ${target.label} pulada. Sua nota ficou registrada.`);
       setTarget(null);
-    } catch {
+    } catch (error) {
+      logError('skips.save', error);
       toast.error('Não foi possível pular a medição. Tente de novo em instantes.');
     } finally {
       setSaving(false);
@@ -49,7 +51,8 @@ export function useSkipMoment() {
     try {
       await useSkipsStore.getState().undo(id);
       toast.success('Pronto, a medição voltou para a lista de hoje.');
-    } catch {
+    } catch (error) {
+      logError('skips.undo', error);
       toast.error('Não foi possível desfazer. Tente de novo em instantes.');
     }
   };

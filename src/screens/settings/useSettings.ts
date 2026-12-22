@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { ensurePermission } from '@/services/notifications';
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import { syncReminders } from '@/shared/hooks/useReminderSync';
@@ -52,7 +53,10 @@ export function useSettings() {
     useSettingsStore
       .getState()
       .update('appearance', appearance)
-      .catch(() => toast.error('Não foi possível trocar a aparência.'));
+      .catch((error: unknown) => {
+        logError('settings.appearance', error);
+        toast.error('Não foi possível trocar a aparência.');
+      });
 
   const save = async () => {
     if (saving) return;
@@ -69,7 +73,8 @@ export function useSettings() {
         await syncReminders();
         toast.success('Preferências salvas com sucesso!');
       }
-    } catch {
+    } catch (error) {
+      logError('settings.save', error);
       toast.error('Não foi possível salvar as preferências. Tente de novo.');
     } finally {
       setSaving(false);

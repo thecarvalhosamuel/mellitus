@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { logError, logFailure } from '@/services/errorLog';
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import { DIABETES_TYPES } from '@/shared/constants/diabetesTypes';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
@@ -71,10 +72,11 @@ export function useOnboarding() {
       if (patternId !== usePatternsStore.getState().active?.id) {
         await usePatternsStore.getState().activate(patternId);
       }
-      await syncReminders().catch(() => undefined);
+      await syncReminders().catch(logFailure('reminders.sync'));
       // Por último: libera as abas (Stack.Protected no layout raiz).
       await settings.update('onboarding', { completedAt: new Date().toISOString() });
-    } catch {
+    } catch (error) {
+      logError('onboarding.finish', error);
       toast.error('Não foi possível salvar. Tente de novo.');
       setFinishing(false);
     }

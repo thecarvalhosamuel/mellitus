@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { logError } from '@/services/errorLog';
 import { eraseAllData } from '@/shared/hooks/useEraseData';
 import { useToast } from '@/shared/hooks/useToast';
 
@@ -15,7 +16,8 @@ export function useEraseData() {
       // Sem onboarding concluído, o layout raiz leva ao onboarding sozinho.
       await eraseAllData();
       toast.success('Tudo foi apagado. Vamos configurar de novo?', 'Dados apagados');
-    } catch {
+    } catch (error) {
+      logError('data.erase', error);
       toast.error('Não foi possível apagar os dados. Nada foi alterado.');
     } finally {
       setErasing(false);

@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { backupRepository } from '@/database/repositories/backup';
 import { deleteAttachmentFile, writeAttachmentBase64 } from '@/services/attachments';
 import { pickBackupFile } from '@/services/backup';
+import { logError, logFailure } from '@/services/errorLog';
 import { cancelAllNotifications } from '@/services/notifications';
 import { reloadAppData } from '@/shared/hooks/reloadAppData';
 import { syncReminders } from '@/shared/hooks/useReminderSync';
@@ -54,7 +55,7 @@ export async function restoreBackup({ attachments, ...backup }: BackupFile): Pro
   removeFiles(previous);
   await cancelAllNotifications().catch(() => undefined);
   await reloadAppData();
-  await syncReminders().catch(() => undefined);
+  await syncReminders().catch(logFailure('reminders.sync'));
 }
 
 /** Escolher o arquivo → conferir → confirmar → restaurar. */
@@ -66,7 +67,8 @@ export function useBackupRestore() {
     try {
       await restoreBackup(backup);
       toast.success('Seus registros estão de volta.', 'Backup restaurado');
-    } catch {
+    } catch (error) {
+      logError('backup.restore', error);
       toast.error('Não foi possível restaurar o backup. Tente de novo.');
     } finally {
       setRestoring(false);
@@ -88,6 +90,7 @@ export function useBackupRestore() {
         ],
       );
     } catch (error) {
+      if (!(error instanceof BackupFormatError)) logError('backup.read', error);
       toast.error(
         error instanceof BackupFormatError ? ERROR_MESSAGES[error.reason] : 'Não conseguimos ler este arquivo. Tente de novo.',
       );

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard } from 'react-native';
 
 import { confirmIdentity, hasDeviceSecurity } from '@/services/appLock';
+import { logError } from '@/services/errorLog';
 import { useAppLockStore } from '@/stores/appLock';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -32,7 +33,8 @@ export function useAppLock() {
       if (!(await hasDeviceSecurity()) || (await confirmIdentity('Desbloquear o Mellitus'))) {
         useAppLockStore.getState().dispatch({ type: 'unlock' });
       }
-    } catch {
+    } catch (error) {
+      logError('appLock.unlock', error);
       // Continua bloqueado; o botão permite tentar de novo.
     } finally {
       busy.current = false;

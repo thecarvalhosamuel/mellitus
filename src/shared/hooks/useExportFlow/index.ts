@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { SharingUnavailableError, sharePdfReport } from '@/services/export/pdf';
 import { shareReadingsSpreadsheet, shareSummarySpreadsheet } from '@/services/export/xlsx';
 import { toast } from '@/shared/hooks/useToast';
@@ -107,6 +108,7 @@ export async function runExport(task: () => Promise<'shared' | 'empty'>, message
   try {
     if ((await task()) === 'empty') toast.error(messages.empty);
   } catch (error) {
+    logError('export', error);
     toast.error(error instanceof SharingUnavailableError ? 'Este aparelho não permite compartilhar arquivos.' : messages.failed);
   }
 }

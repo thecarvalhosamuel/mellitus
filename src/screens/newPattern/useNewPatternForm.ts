@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 
 import type { Attachment } from '@/database/repositories/attachments';
 import { pickDocumentAttachment, pickImageAttachment, type PickedFile } from '@/services/attachments';
+import { logError, logFailure } from '@/services/errorLog';
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 import { useToast } from '@/shared/hooks/useToast';
 import type { ClinicalPattern, GlucoseAlerts, PatternCondition, PostprandialWindow } from '@/shared/types/pattern';
@@ -45,9 +46,9 @@ export function useNewPatternForm(id?: string) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (existing) usePatternsStore.getState().listAttachments(existing.id).then(setSaved).catch(() => undefined);
+    if (existing) usePatternsStore.getState().listAttachments(existing.id).then(setSaved).catch(logFailure('attachments.list'));
     const { from, to } = getPeriodRange('last-30');
-    useReadingsStore.getState().listRange(from.toISOString(), to.toISOString()).then(setRecent).catch(() => undefined);
+    useReadingsStore.getState().listRange(from.toISOString(), to.toISOString()).then(setRecent).catch(logFailure('readings.recent'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -79,7 +80,8 @@ export function useNewPatternForm(id?: string) {
       await usePatternsStore.getState().saveWithAttachments(pattern, { activate }, { added, removed });
       toast.success(activate ? `${pattern.name} ativo nos gráficos e relatórios.` : 'Rascunho salvo.', activate ? 'Padrão ativado!' : undefined);
       router.back();
-    } catch {
+    } catch (error) {
+      logError('patterns.save', error);
       toast.error('Não foi possível salvar o padrão. Tente de novo.');
       setSaving(false);
     }
@@ -89,7 +91,8 @@ export function useNewPatternForm(id?: string) {
     try {
       const file = source === 'image' ? await pickImageAttachment() : await pickDocumentAttachment();
       if (file) setAdded((list) => [...list, file]);
-    } catch {
+    } catch (error) {
+      logError('attachments.pick', error);
       toast.error('Não foi possível anexar esse arquivo.');
     }
   };
@@ -106,7 +109,8 @@ export function useNewPatternForm(id?: string) {
             await usePatternsStore.getState().remove(existing.id);
             toast.success('Padrão excluído.');
             router.back();
-          } catch {
+          } catch (error) {
+            logError('patterns.delete', error);
             toast.error('Não foi possível excluir o padrão.');
           }
         },

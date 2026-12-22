@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { CONTEXT_FILTERS, type ContextFilter } from '@/shared/constants/readingContexts';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatMonthYear } from '@/shared/utils/format';
@@ -28,7 +29,10 @@ export function useHistory() {
       useHistoryStore
         .getState()
         .reload()
-        .catch(() => toast.error('Não foi possível carregar o histórico.'));
+        .catch((error: unknown) => {
+          logError('history.load', error);
+          toast.error('Não foi possível carregar o histórico.');
+        });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
@@ -53,7 +57,10 @@ export function useHistory() {
     useHistoryStore
       .getState()
       .selectMonth(parseMonthKey(key))
-      .catch(() => toast.error('Não foi possível carregar esse mês.'));
+      .catch((error: unknown) => {
+        logError('history.month', error);
+        toast.error('Não foi possível carregar esse mês.');
+      });
   };
 
   return {

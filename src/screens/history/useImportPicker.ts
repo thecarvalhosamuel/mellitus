@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { SharingUnavailableError, shareImportTemplate } from '@/services/export/xlsx';
 import { ImportFileError, pickSpreadsheet } from '@/services/import';
 import { useToast } from '@/shared/hooks/useToast';
@@ -28,6 +29,8 @@ export function useImportPicker() {
       useImportStore.getState().setPending({ fileName: picked.fileName, table });
       router.push('/history/import');
     } catch (error) {
+      // Arquivo recusado não é falha do app; a leitura que falhou já foi registrada no serviço.
+      if (!(error instanceof ImportFileError)) logError('import.pick', error);
       toast.error(error instanceof ImportFileError ? error.message : 'Não foi possível abrir o arquivo. Tente de novo.');
     } finally {
       setPicking(false);
@@ -40,6 +43,7 @@ export function useImportPicker() {
     try {
       await shareImportTemplate(format);
     } catch (error) {
+      logError('import.template', error);
       toast.error(
         error instanceof SharingUnavailableError
           ? 'Este aparelho não permite compartilhar arquivos.'

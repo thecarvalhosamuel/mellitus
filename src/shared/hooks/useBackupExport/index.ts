@@ -4,6 +4,7 @@ import { backupRepository } from '@/database/repositories/backup';
 import { settingsRepository } from '@/database/repositories/settings';
 import { readAttachmentBase64 } from '@/services/attachments';
 import { shareBackupFile } from '@/services/backup';
+import { logError } from '@/services/errorLog';
 import { SharingUnavailableError } from '@/services/export/share';
 import { toast } from '@/shared/hooks/useToast';
 import type { BackupAttachment, BackupFile } from '@/shared/types/backup';
@@ -49,6 +50,7 @@ export async function exportBackup(now: Date = new Date()): Promise<void> {
       toast.error('Backup gerado, mas algum anexo não foi encontrado no aparelho e ficou de fora.');
     }
   } catch (error) {
+    logError('backup.export', error);
     toast.error(
       error instanceof SharingUnavailableError
         ? 'Este aparelho não permite compartilhar arquivos.'

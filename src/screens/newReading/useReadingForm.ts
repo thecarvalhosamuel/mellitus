@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
 import {
@@ -83,7 +84,8 @@ export function useReadingForm(existing?: GlucoseReading) {
         toast.success(`Registro de ${value} mg/dL salvo com sucesso!`);
       }
       router.back();
-    } catch {
+    } catch (error) {
+      logError('readings.save', error);
       toast.error('Não foi possível salvar. Tente de novo em instantes.');
       setSaving(false);
     }
@@ -101,7 +103,8 @@ export function useReadingForm(existing?: GlucoseReading) {
             await useReadingsStore.getState().remove(existing.id);
             toast.success('Registro excluído.');
             router.back();
-          } catch {
+          } catch (error) {
+            logError('readings.delete', error);
             toast.error('Não foi possível excluir. Tente de novo em instantes.');
           }
         },

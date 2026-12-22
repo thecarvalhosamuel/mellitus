@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { logError } from '@/services/errorLog';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import { useToast } from '@/shared/hooks/useToast';
 import type { SkippedMoment } from '@/shared/types/schedule';
@@ -35,7 +36,8 @@ export function useEditSkip() {
       await useSkipsStore.getState().updateNote(target.id, note);
       toast.success('Nota atualizada.');
       setTarget(null);
-    } catch {
+    } catch (error) {
+      logError('skips.update', error);
       toast.error('Não foi possível salvar. Tente de novo em instantes.');
     } finally {
       setSaving(false);
@@ -54,7 +56,8 @@ export function useEditSkip() {
             await useSkipsStore.getState().undo(target.id);
             toast.success('Medição pulada excluída.');
             setTarget(null);
-          } catch {
+          } catch (error) {
+            logError('skips.delete', error);
             toast.error('Não foi possível excluir. Tente de novo em instantes.');
           }
         },

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { logError } from '@/services/errorLog';
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
 import { toDateKey } from '@/shared/utils/date';
 import { formatDayHeader } from '@/shared/utils/format';
@@ -54,7 +55,10 @@ export function useReadingMoment(existing?: GlucoseReading) {
           skipped: skips.map((s) => s.context),
         });
       })
-      .catch(() => alive && setOtherDay(EMPTY_DAY));
+      .catch((error: unknown) => {
+        logError('readings.day', error);
+        if (alive) setOtherDay(EMPTY_DAY);
+      });
     return () => {
       alive = false;
     };

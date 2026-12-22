@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { logFailure } from '@/services/errorLog';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import { toDateKey } from '@/shared/utils/date';
 import { formatLongDate } from '@/shared/utils/format';
@@ -23,7 +24,7 @@ export function useStripForecast() {
   // Ao voltar à tela, a média acompanha a virada do dia.
   useFocusEffect(
     useCallback(() => {
-      void useStripsStore.getState().load().catch(() => undefined);
+      void useStripsStore.getState().load().catch(logFailure('strips.load'));
     }, []),
   );
 

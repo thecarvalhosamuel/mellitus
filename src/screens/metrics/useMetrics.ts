@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { useToast } from '@/shared/hooks/useToast';
 import type { MetricsPeriod } from '@/shared/types/metrics';
 import { buildComparisonRows, formatDateRange } from '@/shared/utils/comparison';
@@ -12,7 +13,10 @@ export function useMetrics() {
   const toast = useToast();
   const { period, data, failed } = useMetricsStore();
 
-  const onError = () => toast.error('Não foi possível carregar as métricas.');
+  const onError = (error: unknown) => {
+    logError('metrics.load', error);
+    toast.error('Não foi possível carregar as métricas.');
+  };
   const reload = () => useMetricsStore.getState().reload().catch(onError);
 
   useFocusEffect(

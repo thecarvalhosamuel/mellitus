@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { logError } from '@/services/errorLog';
 import { FREQUENCY_LABELS } from '@/shared/constants/frequency';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { MealContext } from '@/shared/types/reading';
@@ -36,7 +37,10 @@ export function useHomeData() {
       useDashboardStore
         .getState()
         .reload()
-        .catch(() => toast.error('Não foi possível atualizar o painel.'));
+        .catch((error: unknown) => {
+          logError('dashboard.load', error);
+          toast.error('Não foi possível atualizar o painel.');
+        });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
@@ -105,7 +109,10 @@ export function useHomeData() {
         useDashboardStore
           .getState()
           .setPeriod(p)
-          .catch(() => toast.error('Não foi possível carregar esse período.')),
+          .catch((error: unknown) => {
+            logError('dashboard.period', error);
+            toast.error('Não foi possível carregar esse período.');
+          }),
       range,
       readings: periodReadings,
       stats: periodStats,

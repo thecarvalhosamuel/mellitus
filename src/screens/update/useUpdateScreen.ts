@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 
+import { logError } from '@/services/errorLog';
 import { currentAppVersion } from '@/services/updates';
 import { toast } from '@/shared/hooks/useToast';
 import { formatDayMonth } from '@/shared/utils/format';
@@ -35,7 +36,8 @@ export function useUpdateScreen() {
     setOpening(true);
     try {
       await Linking.openURL(available.downloadUrl);
-    } catch {
+    } catch (error) {
+      logError('update.download', error);
       toast.error('Não foi possível abrir o download. Tente de novo em instantes.');
     } finally {
       setOpening(false);

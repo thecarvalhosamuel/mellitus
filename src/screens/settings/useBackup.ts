@@ -1,3 +1,4 @@
+import { logError } from '@/services/errorLog';
 import { ensurePermission } from '@/services/notifications';
 import { useBackupExport } from '@/shared/hooks/useBackupExport';
 import { useBackupRestore } from '@/shared/hooks/useBackupRestore';
@@ -18,7 +19,8 @@ export function useBackup() {
       const allowed = !monthlyReminder || (await ensurePermission(true));
       await useSettingsStore.getState().update('backup', { ...backup, monthlyReminder });
       if (!allowed) toast.error('Para receber o lembrete, permita as notificações do Mellitus nos ajustes do aparelho.');
-    } catch {
+    } catch (error) {
+      logError('backup.reminder', error);
       toast.error('Não foi possível salvar o lembrete. Tente de novo.');
     }
   };

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { openDatabase } from '@/database/client';
 import { runMigrations } from '@/database/migrations';
 import { runSeed } from '@/database/seed';
+import { logError } from '@/services/errorLog';
 import { useAppLockStore } from '@/stores/appLock';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
@@ -35,6 +36,7 @@ export function useAppInit(): InitState {
       .then(() => setState({ ready: true, error: null }))
       .catch((error: unknown) => {
         console.error('[init] falha ao inicializar o app', error);
+        logError('app.init', error);
         setState({ ready: true, error: error instanceof Error ? error : new Error(String(error)) });
       });
   }, []);
