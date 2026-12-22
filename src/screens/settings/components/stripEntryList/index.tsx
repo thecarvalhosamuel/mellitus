@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon';
 import { STRIP_KIND_LABELS } from '@/shared/constants/strips';
 import { useTheme } from '@/shared/hooks/useTheme';
 import type { StripEntry } from '@/shared/types/strips';
-import { formatDayHeader } from '@/shared/utils/format';
+import { formatDateKey, formatDayHeader } from '@/shared/utils/format';
 import { formatStripCount } from '@/shared/utils/strips';
 
 type StripEntryListProps = { entries: StripEntry[]; onEdit: (entry: StripEntry) => void };
@@ -23,7 +23,8 @@ export function StripEntryList({ entries, onEdit }: StripEntryListProps) {
     <View className="gap-sm">
       <Text className="font-bold text-label-sm uppercase text-text-muted">Registros</Text>
       {(expanded ? entries : entries.slice(0, COLLAPSED_COUNT)).map((entry) => {
-        const day = formatDayHeader(`${entry.dateKey}T12:00:00`);
+        const added = formatDayHeader(`${entry.dateKey}T12:00:00`);
+        const day = entry.expiresOn ? `${added} • Validade ${formatDateKey(entry.expiresOn)}` : added;
         const amount = `${entry.kind === 'pack' ? '+' : '−'}${entry.quantity}`;
         return (
           <Pressable

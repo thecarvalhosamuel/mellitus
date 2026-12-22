@@ -5,14 +5,22 @@ import { DEFAULT_LOSS_QUANTITY, DEFAULT_PACK_QUANTITY } from '@/shared/constants
 import { useToast } from '@/shared/hooks/useToast';
 import type { StripEntry, StripEntryInput } from '@/shared/types/strips';
 import { addDays, toDateKey } from '@/shared/utils/date';
-import { formatDayHeader } from '@/shared/utils/format';
+import { formatDateKey, formatDayHeader } from '@/shared/utils/format';
+import { formatExpiryInput, parseExpiry, validateExpiry } from '@/shared/utils/stripExpiry';
 import { formatStripCount, getFirstPackDate, validateStripQuantity } from '@/shared/utils/strips';
 import { useStripsStore } from '@/stores/strips';
 
 /** Até quantos dias atrás uma caixa pode ser cadastrada. */
 const PACK_MAX_AGE_DAYS = 365;
 
-type Draft = { id?: string; kind: StripEntryInput['kind']; quantity: number | undefined; dateKey: string };
+type Draft = {
+  id?: string;
+  kind: StripEntryInput['kind'];
+  quantity: number | undefined;
+  dateKey: string;
+  /** Validade como digitada; vazia em perdas. */
+  expiry: string;
+};
 
 /** Primeiro dia aceito: perdas só contam depois da primeira caixa. */
 function getMinDate(draft: Draft, today: string): string {
@@ -29,11 +37,20 @@ export function useStripEntry() {
 
   const today = toDateKey(new Date());
   const error = draft ? validateStripQuantity(draft.quantity) : undefined;
-  const patch = (changes: Partial<Draft>) => setDraft((d) => d && { ...d, ...changes });
+  const expiryError = draft ? validateExpiry(draft.expiry, draft.dateKey) : undefined;
+  const patch = (changes: Partial<Draft>) =>
+    setDraft(
+      (d) => d && { ...d, ...changes, ...(changes.expiry !== undefined && { expiry: formatExpiryInput(changes.expiry) }) },
+    );
 
   const save = async () => {
-    if (!draft || draft.quantity === undefined || error || saving) return;
-    const input: StripEntryInput = { kind: draft.kind, quantity: draft.quantity, dateKey: draft.dateKey };
+    if (!draft || draft.quantity === undefined || error || expiryError || saving) return;
+    const input: StripEntryInput = {
+      kind: draft.kind,
+      quantity: draft.quantity,
+      dateKey: draft.dateKey,
+      expiresOn: parseExpiry(draft.expiry) ?? undefined,
+    };
     setSaving(true);
     try {
       if (draft.id) {
@@ -70,9 +87,10 @@ export function useStripEntry() {
     ]);
 
   return {
-    openPack: () => setDraft({ kind: 'pack', quantity: DEFAULT_PACK_QUANTITY, dateKey: today }),
-    openLoss: () => setDraft({ kind: 'lost', quantity: DEFAULT_LOSS_QUANTITY, dateKey: today }),
-    openEdit: ({ id, kind, quantity, dateKey }: StripEntry) => setDraft({ id, kind, quantity, dateKey }),
+    openPack: () => setDraft({ kind: 'pack', quantity: DEFAULT_PACK_QUANTITY, dateKey: today, expiry: '' }),
+    openLoss: () => setDraft({ kind: 'lost', quantity: DEFAULT_LOSS_QUANTITY, dateKey: today, expiry: '' }),
+    openEdit: ({ id, kind, quantity, dateKey, expiresOn }: StripEntry) =>
+      setDraft({ id, kind, quantity, dateKey, expiry: expiresOn ? formatDateKey(expiresOn) : '' }),
     /** Props do StripEntrySheet. */
     sheet: {
       draft: draft && {
@@ -82,6 +100,7 @@ export function useStripEntry() {
         maxDate: today,
       },
       error,
+      expiryError,
       saving,
       onChange: patch,
       onSave: () => void save(),

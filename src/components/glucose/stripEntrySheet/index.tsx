@@ -7,8 +7,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { DateField } from '@/components/ui/dateField';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
 import { Stepper } from '@/components/ui/stepper';
+import { TextField } from '@/components/ui/textField';
 import { STRIP_KIND_LABELS, STRIP_QUANTITY_MAX, STRIP_QUANTITY_MIN } from '@/shared/constants/strips';
-import type { StripEntryInput, StripEntryKind } from '@/shared/types/strips';
+import type { StripEntryKind } from '@/shared/types/strips';
 
 export type StripEntryDraft = {
   /** Presente na edição. */
@@ -17,6 +18,8 @@ export type StripEntryDraft = {
   quantity: number | undefined;
   /** "YYYY-MM-DD" */
   dateKey: string;
+  /** Validade como digitada: "", "08/2027" ou "15/08/2027". */
+  expiry: string;
   dayLabel: string;
   minDate: string;
   maxDate: string;
@@ -26,8 +29,9 @@ type StripEntrySheetProps = {
   /** `null` fecha o sheet. */
   draft: StripEntryDraft | null;
   error?: string;
+  expiryError?: string;
   saving: boolean;
-  onChange: (changes: Partial<StripEntryInput>) => void;
+  onChange: (changes: Partial<Pick<StripEntryDraft, 'kind' | 'quantity' | 'dateKey' | 'expiry'>>) => void;
   onSave: () => void;
   onClose: () => void;
   /** Só na edição. */
@@ -41,7 +45,7 @@ const getTitle = ({ id, kind }: StripEntryDraft) => {
   return id ? 'Editar perda' : 'Registrar perda ou erro';
 };
 
-/** Cadastro de fitas (quantidade e data) ou de fitas perdidas / com erro. */
+/** Cadastro de fitas (quantidade, data e validade) ou de fitas perdidas / com erro. */
 export function StripEntrySheet({ draft, onClose, ...form }: StripEntrySheetProps) {
   return (
     <BottomSheet visible={draft !== null} onClose={onClose} title={draft ? getTitle(draft) : undefined}>
@@ -52,7 +56,7 @@ export function StripEntrySheet({ draft, onClose, ...form }: StripEntrySheetProp
 
 type StripEntryFormProps = Omit<StripEntrySheetProps, 'draft' | 'onClose'> & { draft: StripEntryDraft };
 
-function StripEntryForm({ draft, error, saving, onChange, onSave, onDelete }: StripEntryFormProps) {
+function StripEntryForm({ draft, error, expiryError, saving, onChange, onSave, onDelete }: StripEntryFormProps) {
   // O calendário toma o lugar do formulário, em vez de abrir um sheet sobre o outro.
   const [pickingDate, setPickingDate] = useState(false);
   const isPack = draft.kind === 'pack';
@@ -116,8 +120,20 @@ function StripEntryForm({ draft, error, saving, onChange, onSave, onDelete }: St
           </Text>
         )}
       </View>
+      {isPack && (
+        <TextField
+          label="Validade (opcional)"
+          value={draft.expiry}
+          onChangeText={(expiry) => onChange({ expiry })}
+          placeholder="08/2027"
+          keyboardType="number-pad"
+          maxLength={10}
+          error={expiryError}
+          helper="Como está na caixa: mês e ano ou a data completa."
+        />
+      )}
       <View className="gap-sm">
-        <Button label="Salvar" icon="save" onPress={onSave} loading={saving} disabled={error !== undefined} fullWidth />
+        <Button label="Salvar" icon="save" onPress={onSave} loading={saving} disabled={error !== undefined || expiryError !== undefined} fullWidth />
         {onDelete && (
           <Button label="Excluir registro" variant="ghost" icon="delete-outline" onPress={onDelete} disabled={saving} fullWidth />
         )}

@@ -15,6 +15,7 @@ type TextFieldProps = {
   helper?: string;
   maxLength?: number;
   autoCapitalize?: TextInputProps['autoCapitalize'];
+  keyboardType?: TextInputProps['keyboardType'];
 };
 
 /** Campo de texto (DESIGN.md §4.3): fundo tonal, sem borda; no foco, anel primary. */
@@ -28,6 +29,7 @@ export function TextField({
   helper,
   maxLength,
   autoCapitalize = 'sentences',
+  keyboardType,
 }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -44,6 +46,7 @@ export function TextField({
         numberOfLines={multiline ? 2 : 1}
         maxLength={maxLength}
         autoCapitalize={autoCapitalize}
+        keyboardType={keyboardType}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         accessibilityLabel={label}
