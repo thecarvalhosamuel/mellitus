@@ -19,6 +19,7 @@ import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
 import { buildReminderPlan } from '@/shared/utils/reminders';
 import { buildExpiryReminders } from '@/shared/utils/stripExpiry';
+import { runWhenUnlocked } from '@/stores/appLock';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
@@ -76,15 +77,16 @@ const handled = new Set<string>();
 function handleResponse(response: ReminderResponse): void {
   if (handled.has(response.id)) return;
   handled.add(response.id);
+  // Só "Adiar" funciona com o app bloqueado: o resto mostra ou exporta dados.
   if (response.action === 'export') {
-    void runExportReminder(response.kind);
+    runWhenUnlocked(() => void runExportReminder(response.kind));
   } else if (response.action === 'strips') {
-    router.navigate('/');
+    runWhenUnlocked(() => router.navigate('/'));
   } else if (response.action === 'snooze') {
     const minutes = useSettingsStore.getState().settings.reminders?.snoozeMinutes ?? 10;
     void snoozeNotification(response.content, minutes).catch(() => undefined);
   } else {
-    router.push('/newReading');
+    runWhenUnlocked(() => router.push('/newReading'));
   }
 }
 
