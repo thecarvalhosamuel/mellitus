@@ -11,7 +11,7 @@ import { cycleStartFor } from '@/shared/utils/frequency';
 import { useSettingsStore } from '@/stores/settings';
 
 /**
- * Rascunho de frequência e lembretes até "Salvar" (DESIGN.md §5.5).
+ * Rascunho de nome, frequência e lembretes até "Salvar alterações" (DESIGN.md §5.5).
  * A aparência é aplicada na hora.
  */
 export function useSettings() {

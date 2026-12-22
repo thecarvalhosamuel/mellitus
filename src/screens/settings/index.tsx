@@ -25,6 +25,9 @@ import { useBackup } from './useBackup';
 import { useEraseData } from './useEraseData';
 import { useSettings } from './useSettings';
 
+/** Espaço no fim da lista para o botão de salvar flutuante não cobrir o último card. */
+const SAVE_BUTTON_INSET = 64;
+
 /** Recomeça o rascunho quando as configurações são recarregadas do banco (ex.: depois de apagar tudo). */
 export function SettingsScreen() {
   const generation = useSettingsStore((s) => s.generation);
@@ -45,7 +48,13 @@ function SettingsContent() {
     (settings.wantsNotifications || backup.monthlyReminder) && permission.status !== null && permission.status !== 'granted';
 
   return (
-    <ScreenContainer>
+    <ScreenContainer
+      bottomInset={settings.dirty ? SAVE_BUTTON_INSET : 0}
+      floating={
+        settings.dirty && (
+          <GradientButton label="Salvar alterações" icon="save" onPress={settings.save} loading={settings.saving} />
+        )
+      }>
       {/* No topo: vale para os lembretes de medição, de relatórios e de backup. */}
       {showPermission && (
         <NotificationPermissionBanner
@@ -82,13 +91,6 @@ function SettingsContent() {
         <HealthIntegrationTile />
         <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
       </SettingsGroup>
-      <GradientButton
-        label="Salvar Preferências"
-        icon="save"
-        onPress={settings.save}
-        disabled={!settings.dirty}
-        loading={settings.saving}
-      />
       <StripEntrySheet {...strips.sheet} />
     </ScreenContainer>
   );
