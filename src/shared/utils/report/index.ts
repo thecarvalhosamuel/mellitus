@@ -17,6 +17,7 @@ import {
 } from '@/shared/utils/format';
 import { getStatusFamily, getTargetForContext } from '@/shared/utils/glucose';
 import { groupByDay } from '@/shared/utils/history';
+import { getPostprandialTargets } from '@/shared/utils/pattern';
 import { computeStats } from '@/shared/utils/stats';
 
 import { buildChartSvg } from './chartSvg';
@@ -129,6 +130,10 @@ export function buildReportHtml(input: ReportInput): string {
     ? buildChartSvg(input.readings, getTargetForContext(pattern, 'fasting'), input.range, colors)
     : '<p class="muted">Sem medições no período.</p>';
 
+  const postprandial = getPostprandialTargets(pattern)
+    .map((p) => `${p.windowHours}h pós-refeição ${dash(formatTargetRange(p.target))}`)
+    .join(' · ');
+
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -160,7 +165,7 @@ export function buildReportHtml(input: ReportInput): string {
 
   <h2>Padrão de acompanhamento</h2>
   <p><strong>${escapeHtml(pattern.name)}</strong></p>
-  <p>Jejum/pré-refeição ${dash(formatTargetRange(pattern.fasting))} · ${pattern.postprandial.windowHours}h pós-refeição ${dash(formatTargetRange(pattern.postprandial))} · Ao deitar ${dash(formatTargetRange(pattern.bedtime)) === '—' ? 'igual ao jejum' : formatTargetRange(pattern.bedtime)} · Alertas: hipo &lt; ${pattern.alerts.hypo}, hiper &gt; ${pattern.alerts.hyper} (mg/dL)</p>
+  <p>Jejum/pré-refeição ${dash(formatTargetRange(pattern.fasting))} · ${postprandial} · Ao deitar ${dash(formatTargetRange(pattern.bedtime)) === '—' ? 'igual ao jejum' : formatTargetRange(pattern.bedtime)} · Alertas: hipo &lt; ${pattern.alerts.hypo}, hiper &gt; ${pattern.alerts.hyper} (mg/dL)</p>
   ${doctor}
 
   <h2>Curva glicêmica</h2>

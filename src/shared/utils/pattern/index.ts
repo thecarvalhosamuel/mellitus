@@ -1,5 +1,5 @@
 import { GLUCOSE_LIMITS } from '@/shared/constants/glucose';
-import type { PatternTargets } from '@/shared/types/pattern';
+import type { PatternTargets, PostprandialWindow } from '@/shared/types/pattern';
 import type { GlucoseReading, TargetRange } from '@/shared/types/reading';
 import { classifyReading } from '@/shared/utils/glucose';
 import { computeStats, type TimeInRange } from '@/shared/utils/stats';
@@ -50,6 +50,17 @@ export function validatePatternDraft(draft: PatternDraftValues): Partial<Record<
   else if (Number.isFinite(highestMax) && hyper < highestMax) errors.hyper = 'O alerta de hiper precisa ficar acima das metas máximas.';
 
   return errors;
+}
+
+/** Metas pós-refeição do padrão por janela: uma linha, ou duas quando 1h e 2h têm limites próprios. */
+export function getPostprandialTargets({
+  postprandial: { min, max, max2h, windowHours },
+}: Pick<PatternTargets, 'postprandial'>): { windowHours: PostprandialWindow; target: TargetRange }[] {
+  if (max2h === undefined) return [{ windowHours, target: { min, max } }];
+  return [
+    { windowHours: 1, target: { min, max } },
+    { windowHours: 2, target: { min, max: max2h } },
+  ];
 }
 
 /**

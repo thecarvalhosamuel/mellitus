@@ -11,10 +11,9 @@ const isEmptyRange = (range: TargetRange) => range.min === undefined && range.ma
  */
 export function getTargetForContext(pattern: PatternTargets, context: MealContext): TargetRange {
   const kind = READING_CONTEXTS[context].targetKind;
-  const range =
-    kind === 'postprandial'
-      ? { min: pattern.postprandial.min, max: pattern.postprandial.max }
-      : pattern[kind];
+  const { min, max, max2h } = pattern.postprandial;
+  // "Pós-jantar" não informa a janela: vale a de 2h, a mesma do horário padrão do lembrete.
+  const range = kind === 'postprandial' ? { min, max: context === 'post-meal-1h' ? max : (max2h ?? max) } : pattern[kind];
   const chosen = isEmptyRange(range) ? pattern.fasting : range;
   return { ...(chosen.min !== undefined && { min: chosen.min }), ...(chosen.max !== undefined && { max: chosen.max }) };
 }

@@ -5,6 +5,7 @@ import { SelectableCard } from '@/components/ui/selectableCard';
 import { describePattern } from '@/shared/constants/patternConditions';
 import type { ClinicalPattern } from '@/shared/types/pattern';
 import { formatTargetRange } from '@/shared/utils/format';
+import { getPostprandialTargets } from '@/shared/utils/pattern';
 
 type PatternCardProps = {
   pattern: ClinicalPattern & { isBuiltin: boolean };
@@ -18,7 +19,7 @@ type PatternCardProps = {
 export function PatternCard({ pattern, isActive, selected, onSelect, onEdit }: PatternCardProps) {
   const rows = [
     ['Jejum / pré-refeição', formatTargetRange(pattern.fasting)],
-    [`${pattern.postprandial.windowHours}h pós-refeição`, formatTargetRange(pattern.postprandial)],
+    ...getPostprandialTargets(pattern).map((p) => [`${p.windowHours}h pós-refeição`, formatTargetRange(p.target)]),
     ['Ao deitar', formatTargetRange(pattern.bedtime) || 'igual ao jejum'],
     ['Alertas', `hipo < ${pattern.alerts.hypo} · hiper > ${pattern.alerts.hyper}`],
   ];

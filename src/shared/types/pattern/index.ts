@@ -36,7 +36,8 @@ export type ClinicalPattern = {
   kind: PatternKind;
   condition?: PatternCondition;
   fasting: TargetRange;
-  postprandial: TargetRange & { windowHours: PostprandialWindow };
+  /** `max` vale para a janela `windowHours`; `max2h` só existe quando a meta de 2h é diferente da de 1h. */
+  postprandial: TargetRange & { windowHours: PostprandialWindow; max2h?: number };
   bedtime: TargetRange;
   alerts: GlucoseAlerts;
   medicalTeam?: MedicalTeam;
