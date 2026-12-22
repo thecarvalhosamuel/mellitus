@@ -2,6 +2,7 @@ import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { SectionGroup } from '@/components/layout/sectionGroup';
 import { GradientButton } from '@/components/ui/gradientButton';
+import { useErrorReport } from '@/shared/hooks/useErrorReport';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
 import { useStripForecast } from '@/shared/hooks/useStripForecast';
@@ -20,6 +21,7 @@ import { ProfileSection } from './components/profileSection';
 import { RemindersSection } from './components/remindersSection';
 import { StripEntryList } from './components/stripEntryList';
 import { StripsCard } from './components/stripsCard';
+import { SupportSection } from './components/supportSection';
 import { useAppLockSetting } from './useAppLockSetting';
 import { useBackup } from './useBackup';
 import { useEraseData } from './useEraseData';
@@ -39,6 +41,7 @@ function SettingsContent() {
   const appLock = useAppLockSetting();
   const backup = useBackup();
   const eraser = useEraseData();
+  const errorReport = useErrorReport();
   const strips = useStripEntry();
   const stripForecast = useStripForecast();
   const stripEntries = useStripsStore((s) => s.entries);
@@ -91,6 +94,11 @@ function SettingsContent() {
         <HealthIntegrationTile />
         <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
       </SectionGroup>
+      {errorReport.available && (
+        <SectionGroup title="Ajuda">
+          <SupportSection sending={errorReport.sending} onSend={errorReport.onSend} />
+        </SectionGroup>
+      )}
       <StripEntrySheet {...strips.sheet} />
     </ScreenContainer>
   );

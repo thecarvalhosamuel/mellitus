@@ -12,9 +12,11 @@ import { View } from 'react-native';
 import { AppErrorState } from '@/components/layout/appErrorState';
 import { AppLockOverlay } from '@/components/layout/appLockOverlay';
 import { Toast } from '@/components/ui/toast';
+import { installErrorLogging, logError } from '@/services/errorLog';
 import { useAppInit } from '@/shared/hooks/useAppInit';
 import { AppCoverContext } from '@/shared/hooks/useAppCover';
 import { useAppLock } from '@/shared/hooks/useAppLock';
+import { useErrorReport } from '@/shared/hooks/useErrorReport';
 import { useReminderSync } from '@/shared/hooks/useReminderSync';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useToastState } from '@/shared/hooks/useToast';
@@ -25,6 +27,7 @@ import { useSettingsStore } from '@/stores/settings';
 
 // Splash → fontes + banco (migrations, seed, padrão ativo, settings) → esconde a splash.
 SplashScreen.preventAutoHideAsync();
+installErrorLogging();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
@@ -98,11 +101,13 @@ function RootStack() {
 
 // Falha ao abrir o banco: mensagem calma; o detalhe técnico só aparece em desenvolvimento.
 function InitError({ error }: { error: Error }) {
+  const report = useErrorReport();
   return (
     <AppErrorState
       title="Não conseguimos abrir seus dados"
       description="Feche o app e abra de novo. Seus registros continuam guardados neste aparelho."
       error={error}
+      report={report.available ? report : undefined}
     />
   );
 }
@@ -110,6 +115,8 @@ function InitError({ error }: { error: Error }) {
 /** Erro inesperado numa tela (Expo Router): em vez da tela vermelha, mensagem calma e "Tentar de novo". */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
   const appearance = useSettingsStore((s) => s.settings.appearance);
+  const report = useErrorReport();
+  useEffect(() => logError('app.screen', error), [error]);
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => undefined);
   }, []);
@@ -120,6 +127,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
         description="Seus registros continuam guardados neste aparelho. Tente de novo; se continuar, feche e abra o app."
         error={error}
         onRetry={() => void retry()}
+        report={report.available ? report : undefined}
       />
     </ThemeProvider>
   );
