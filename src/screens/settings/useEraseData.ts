@@ -34,7 +34,7 @@ export function useEraseData() {
           onPress: () =>
             Alert.alert(
               'Tem certeza?',
-              'Não há cópia na nuvem: depois de apagar, não é possível recuperar. Se quiser guardar suas leituras, exporte a planilha pelo Histórico antes.',
+              'Não há cópia na nuvem: depois de apagar, não é possível recuperar. Se quiser guardar seus dados, faça um backup antes.',
               [
                 { text: 'Cancelar', style: 'cancel' },
                 { text: 'Apagar tudo', style: 'destructive', onPress: () => void erase() },
