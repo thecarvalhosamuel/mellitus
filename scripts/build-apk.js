@@ -14,9 +14,12 @@
  * ninja 1.10 do CMake 3.22.1 (padrão do Android Gradle Plugin) não aceita caminhos longos.
  * O script aponta o CMake mais novo instalado no SDK em android/local.properties (cmake.dir).
  */
+/* global __dirname */
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { printBuildSummary } = require('./build-summary');
 
 const ROOT = path.resolve(__dirname, '..');
 const ANDROID = path.join(ROOT, 'android');
@@ -71,6 +74,18 @@ function removeNativeCaches() {
   }
 }
 
+/**
+ * No Windows, o Java cria sockets internos na pasta TEMP e, em algumas máquinas, isso falha com
+ * "Unable to establish loopback connection". Usa a pasta do Gradle no lugar.
+ */
+function javaEnv() {
+  if (!IS_WINDOWS) return {};
+  const dir = path.join(os.homedir(), '.gradle');
+  fs.mkdirSync(dir, { recursive: true });
+  const option = `"-Djdk.net.unixdomain.tmpdir=${dir.replace(/\\/g, '/')}"`;
+  return { JAVA_TOOL_OPTIONS: [process.env.JAVA_TOOL_OPTIONS, option].filter(Boolean).join(' ') };
+}
+
 function main() {
   const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
   const version = appJson.expo.version;
@@ -103,7 +118,7 @@ function main() {
   const gradlew = IS_WINDOWS ? '.\\gradlew.bat' : './gradlew';
   const archs = ALL_ARCHS ? '' : ' -PreactNativeArchitectures=arm64-v8a';
   try {
-    run(`${gradlew} assembleRelease${archs}`, ANDROID);
+    run(`${gradlew} assembleRelease${archs}`, ANDROID, javaEnv());
   } catch (error) {
     console.error('\nSe o erro citar CMakeCache, outro caminho ou outra versão do CMake, rode: npm run apk:clean');
     throw error;
@@ -115,8 +130,7 @@ function main() {
   fs.mkdirSync(dist, { recursive: true });
   const target = path.join(dist, `mellitus-${version}${ALL_ARCHS ? '' : '-arm64'}.apk`);
   fs.copyFileSync(built, target);
-  const sizeMb = (fs.statSync(target).size / 1024 / 1024).toFixed(1);
-  console.log(`\nAPK pronto: ${path.relative(ROOT, target)} (${sizeMb} MB)`);
+  printBuildSummary({ label: 'APK', file: target, version, buildNumber: appJson.expo.android.versionCode });
 }
 
 try {

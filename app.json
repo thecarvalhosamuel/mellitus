@@ -54,6 +54,8 @@
       "reactCompiler": true
     },
     "ios": {
+      "bundleIdentifier": "com.mellitus.app",
+      "buildNumber": "1",
       "supportsTablet": false
     }
   }

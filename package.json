@@ -61,6 +61,8 @@
     "web": "expo start --web",
     "apk": "node scripts/build-apk.js",
     "apk:clean": "node scripts/build-apk.js --clean",
+    "ipa": "node scripts/build-ipa.js",
+    "build:all": "npm run apk && npm run ipa",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest"
