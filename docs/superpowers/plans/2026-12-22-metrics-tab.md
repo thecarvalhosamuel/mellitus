@@ -238,14 +238,14 @@ export const METRICS_NOTES = [
 
 **Testes:**
 
-- [ ] ordem dos momentos: % fora, empate, amostra pequena, sem meta e 100% no alvo
-- [ ] hipo em momento sem meta entra nos eventos
-- [ ] última hipo e última hiper; período sem ocorrências
-- [ ] uso iniciado no meio do período
-- [ ] duas leituras no mesmo dia contam um dia
-- [ ] só puladas, sem nenhuma leitura no app
-- [ ] mês em andamento não conta dias futuros
-- [ ] `formatSample` com 0, 2 e 3; `formatChange` com os três sinais
+- [x] ordem dos momentos: % fora, empate, amostra pequena, sem meta e 100% no alvo
+- [x] hipo em momento sem meta entra nos eventos
+- [x] última hipo e última hiper; período sem ocorrências
+- [x] uso iniciado no meio do período
+- [x] duas leituras no mesmo dia contam um dia
+- [x] só puladas, sem nenhuma leitura no app
+- [x] mês em andamento não conta dias futuros
+- [x] `formatSample` com 0, 2 e 3; `formatChange` com os três sinais
 
 **Commit:** `feat: cálculo das métricas do período`
 
