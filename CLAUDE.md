@@ -56,7 +56,7 @@ A classificação usa a meta do **padrão ativo** para o contexto da leitura (je
 | `below-target` | < mínimo e ≥ alerta hipo | Abaixo da Meta | âmbar |
 | `in-range` | dentro da faixa | No Alvo | verde |
 | `above-target` | > máximo e ≤ alerta hiper | Acima da Meta | âmbar |
-| `severe-hyper` | > alerta hiper (padrão 200) | Hiper Severa | crimson + halo |
+| `severe-hyper` | > alerta hiper (padrão 250) | Hiper Severa | crimson + halo |
 
 - **Identificadores (enums, chaves, valores no banco) sempre em inglês**; o rótulo pt-BR fica só na UI/constantes. Momentos (`MealContext`): `fasting`, `pre-meal`, `post-meal-1h`, `post-meal-2h`, `pre-dinner`, `post-dinner`, `bedtime`, `overnight`, `other`. Frequências (`FrequencyMode`): `3x`, `1x`, `alternating`, `every-other-day`, `every-72h`, `custom`.
 

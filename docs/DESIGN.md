@@ -78,7 +78,7 @@ Os status usam **3 famílias de cor, com o mesmo significado no tema claro e no 
 | `above-target` | Acima do máximo e ≤ alerta de hiper | Acima da Meta | Âmbar | `#F59E0B` | `#FFFBEB` | `#B45309` | ↑ |
 | `hypo` | < alerta de hipo (padrão 70) e ≥ 54 | Hipo Leve | Crimson | `#E11D48` | `#FFF1F2` | `#BE123C` | ↓ |
 | `severe-hypo` | < 54 | Hipo Severa | Crimson + halo | `#E11D48` | `#FFF1F2` | `#BE123C` | ⇊ |
-| `severe-hyper` | > alerta de hiper (padrão 200) | Hiper Severa | Crimson + halo | `#E11D48` | `#FFF1F2` | `#BE123C` | ⇈ |
+| `severe-hyper` | > alerta de hiper (padrão 250) | Hiper Severa | Crimson + halo | `#E11D48` | `#FFF1F2` | `#BE123C` | ⇈ |
 | Contexto (Jejum, Pós-prandial…) | — | — | Neutro | slate | `#F1F5F9` | `#475569` | — (uppercase) |
 
 **Valor numérico** colorido pelo status sobre fundo branco: normal `on-surface`; âmbar `#B45309` (5,0:1); crimson `#BE123C` (6,3:1).
@@ -353,11 +353,11 @@ Dados de exemplo:
 
    | Padrão | Subtítulo | Alvos |
    |---|---|---|
-   | **Diabetes Comum** | Tipo 1, Tipo 2 e LADA — diretrizes SBD para adultos | Jejum/Pré-prandial 80–130 · 2h Pós-prandial < 180 · Antes de Dormir 100–140 + barra "Faixa Segura Visual — 70% no alvo recomendado" (<70 Hipo · 80–130 Alvo · >180 Hiper) |
-   | **Diabetes Gestacional** | Pré-natal & Obstetrícia | Jejum ≤ 95 (70–95) · 1h Pós ≤ 140 · 2h Pós ≤ 120 + nota "Contagem pós-refeição a partir da primeira garfada." |
+   | **Diabetes Comum** | Tipo 1, Tipo 2 e LADA — diretrizes SBD para adultos | Jejum/Pré-prandial 80–130 · 2h Pós-prandial < 180 · Antes de Dormir 90–150 + barra "Faixa Segura Visual — 70% no alvo recomendado" (<70 Hipo · 80–130 Alvo · >180 Hiper) |
+   | **Diabetes Gestacional** | Pré-natal & Obstetrícia | Jejum 66–94 (acima de 65, abaixo de 95) · 1h Pós < 140 · 2h Pós < 120 + nota "Contagem pós-refeição a partir da primeira garfada." |
    | **Padrão Personalizado** | Configurado por você ou endocrinologista — pré-diabetes, atletas, recomendações individuais | Botão "⊕ Criar / Editar Padrão Personalizado" → abre formulário (acordeão) ou navega para 5.4 |
 
-   Formulário inline do personalizado: Nome do Padrão; Meta de Jejum (Mín/Máx); Meta Pós-prandial (Até: X mg/dL + segmented 1h/2h, **padrão 2h**); Limiares de Alerta Crítico — "Notificação Imediata" (Hipoglicemia < 70, Hiperglicemia > 200); selo "Padrão validado com regras de segurança glicêmica."
+   Formulário inline do personalizado: Nome do Padrão; Meta de Jejum (Mín/Máx); Meta Pós-prandial (Até: X mg/dL + segmented 1h/2h, **padrão 2h**); Limiares de Alerta Crítico — "Notificação Imediata" (Hipoglicemia < 70, Hiperglicemia > 250); selo "Padrão validado com regras de segurança glicêmica."
 4. **Card da médica**: Drª Helena Campos, CRM/SP 148.920 • Endocrinologia, "Última revisão do plano: Há 12 dias".
 5. **CTA** "Salvar e Aplicar Padrão" + nota "Você pode alternar entre os perfis a qualquer momento sem perder os registros já inseridos." → toast "Padrão Atualizado! {nome} ativo nos gráficos e relatórios."
 
@@ -377,7 +377,7 @@ Formulário em cards numerados:
 - *Noturno & Ao Deitar* (`bedtime`, "Repouso"): Base segura 90 · Teto noturno 130.
 - *Limites de Urgência & Alarmes Auditivos* (`notifications_active`):
   - Alarme Crítico de Hipoglicemia (card de alerta crítico crimson, `crisis_alert`): "Alerta sonoro, com bypass do Não Perturbe quando o sistema permitir", valor < 70.
-  - Limite de Hiperglicemia Severa (`trending_up`, crimson): valor > 200. *(Futuro: "Notificação de checagem de cetonas", depende de validação clínica.)*
+  - Limite de Hiperglicemia Severa (`trending_up`, crimson): valor > 250. *(Futuro: "Notificação de checagem de cetonas", depende de validação clínica.)*
 
 **③ Frequência e Dias de Medição** (badge "Ciclos Flexíveis") — "Periodicidade e Alternância de Dias"
 - Grid 2×2 de opções: Dia sim, Dia não (3x no dia ativo e descanso no seguinte) · **Ciclo Alternado** (3x vs 1x — selecionado) · Espaçado (a cada 72h, 1x em jejum) · Personalizado (definir por dias da semana).
@@ -477,8 +477,8 @@ interface ClinicalPattern {
   kind: 'standard' | 'gestational' | 'custom';   // Diabetes Comum | Gestacional | Personalizado
   condition?: 'strict-dm' | 'prediabetes' | 'athlete' | 'reactive-hypo' | 'gestational' | 'other';
   fasting: TargetRange;                 // 80–130
-  postprandial: TargetRange & { windowHours: 1 | 2 };
-  bedtime: TargetRange;                 // 100–140
+  postprandial: TargetRange & { windowHours: 1 | 2; max2h?: number };  // max2h: só se a meta de 2h for diferente da de 1h
+  bedtime: TargetRange;                 // 90–150
   alerts: { hypo: number; hyper: number; hypoBypassDND: boolean };
   medicalTeam?: { name: string; crm: string; specialty: string; notes?: string; attachments?: string[] };
   status: 'active' | 'draft' | 'inactive';       // Ativo | Rascunho | Inativo
@@ -864,7 +864,7 @@ As telas de referência tinham contradições entre si. Abaixo, o que foi decidi
 | # | Inconsistência nas telas | Decisão | Onde está aplicada |
 |---|---|---|---|
 | 1 | Faixa de jejum variava (80–130, 70–130, 70–120) | Toda meta exibida vem do **padrão ativo** (ou da meta gravada na leitura). Nada fixo na interface | 6.1, 13.3 |
-| 2 | Meta "Ao Deitar" variava ("< 140" e "100–140") | Mesma regra do item 1. No padrão Diabetes Comum: **100–140** | 5.3, 13.4 |
+| 2 | Meta "Ao Deitar" variava ("< 140" e "100–140") | Mesma regra do item 1. No padrão Diabetes Comum: **90–150** | 5.3, 13.4 |
 | 3 | Janela pós-prandial do personalizado variava (1h e 2h) | Padrão **2h**. 1h só quando escolhido (ex.: gestacional) | 5.3, 5.4 |
 | 4 | Barras de faixa com larguras e escalas fixas e diferentes | 5 zonas calculadas do padrão ativo, escala fixa de 40–300 e pip na posição real | 4.6, 10.4 |
 | 5 | Cor de hipo divergente (vermelho nas telas, indigo no design system claro, crimson no escuro) | **3 famílias iguais nos dois temas**: verde = no alvo, âmbar = fora da meta, crimson = perigo. Direção indicada por seta e texto | 2.2, 10.2 |
@@ -879,7 +879,7 @@ As telas de referência tinham contradições entre si. Abaixo, o que foi decidi
 
 ### Pendências fora do design
 
-- **Validação clínica:** faixas padrão, limiares de alerta (70, 54, 200) e textos de conduta precisam de revisão por profissional de saúde antes do lançamento.
+- **Validação clínica:** faixas padrão, limiares de alerta (70, 54, 250) e textos de conduta precisam de revisão por profissional de saúde antes do lançamento.
 - **Referências a entidades** (SBD, ADA, SBEM) nos textos: confirmar o uso com quem fizer a validação clínica.
 - **Bypass do Não Perturbe:** no iOS exige a permissão *Critical Alerts* da Apple. Até lá, usar notificação de prioridade máxima (Android: canal de alta importância) e informar a limitação ao usuário.
 
@@ -1302,11 +1302,12 @@ CREATE TABLE patterns (
   fasting_min           INTEGER,
   fasting_max           INTEGER,
   postmeal_max          INTEGER,
+  postmeal_max_2h       INTEGER,                    -- v3: meta de 2h quando difere da de 1h (gestacional)
   postmeal_window_hours INTEGER NOT NULL DEFAULT 2 CHECK (postmeal_window_hours IN (1,2)),
   bedtime_min           INTEGER,
   bedtime_max           INTEGER,
   alert_hypo            INTEGER NOT NULL DEFAULT 70,
-  alert_hyper           INTEGER NOT NULL DEFAULT 200,
+  alert_hyper           INTEGER NOT NULL DEFAULT 200, -- o app sempre grava o valor (padrão atual: 250)
   hypo_bypass_dnd       INTEGER NOT NULL DEFAULT 1,
   doctor_name           TEXT,
   doctor_crm            TEXT,
@@ -1380,8 +1381,8 @@ CREATE TABLE settings (
 - Versão do esquema em `PRAGMA user_version`. `migrations/index.ts` exporta uma lista ordenada `[{ version: 1, up: sql }, …]` e aplica, dentro de uma transação, as versões maiores que a atual.
 - **Nunca editar uma migration já publicada.** Mudanças sempre entram como nova versão.
 - **Seed** (só se `patterns` estiver vazia):
-  - "Diabetes Comum" (80–130 / < 180 em 2h / 100–140 / hipo 70 / hiper 200), `is_builtin = 1`, `status = 'active'`.
-  - "Diabetes Gestacional" (≤ 95 / ≤ 140 em 1h / ≤ 120 em 2h), `is_builtin = 1`.
+  - "Diabetes Comum" (80–130 / < 180 em 2h / 90–150 / hipo 70 / hiper 250), `is_builtin = 1`, `status = 'active'`.
+  - "Diabetes Gestacional" (66–94 / < 140 em 1h / < 120 em 2h / hipo 70 / hiper 250), `is_builtin = 1`.
   - Settings padrão: `appearance = 'system'`, frequência 3x ao dia, lembretes ligados.
 
 ### 13.5 Repositórios (contratos)
