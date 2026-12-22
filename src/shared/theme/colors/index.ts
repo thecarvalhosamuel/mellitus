@@ -89,6 +89,14 @@ export const lightColors = {
       value: '#BE123C',
       dot: '#E11D48',
     },
+    noTarget: {
+      base: '#64748B',
+      bg: '#F1F5F9',
+      border: '#E2E8F0',
+      fg: '#475569',
+      value: '#131B2E',
+      dot: '#64748B',
+    },
     context: {
       bg: '#F1F5F9',
       border: '#E2E8F0',
@@ -180,6 +188,14 @@ export const darkColors: ThemeColors = {
       fg: '#FB7185',
       value: '#FB7185',
       dot: '#F43F5E',
+    },
+    noTarget: {
+      base: '#94A3B8',
+      bg: '#16273C',
+      border: '#233852',
+      fg: '#CBD5E1',
+      value: '#FFFFFF',
+      dot: '#94A3B8',
     },
     context: {
       bg: '#16273C',

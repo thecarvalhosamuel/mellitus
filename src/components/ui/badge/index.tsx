@@ -5,7 +5,7 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import type { ThemeColors } from '@/shared/theme/colors';
 import { cn } from '@/shared/utils/cn';
 
-export type BadgeTone = 'neutral' | 'primary' | 'inRange' | 'offTarget' | 'danger';
+export type BadgeTone = 'neutral' | 'primary' | 'inRange' | 'offTarget' | 'danger' | 'noTarget';
 
 type BadgeProps = {
   label: string;
@@ -22,6 +22,7 @@ const container: Record<BadgeTone, string> = {
   inRange: 'bg-status-in-range-bg border-status-in-range-border',
   offTarget: 'bg-status-off-target-bg border-status-off-target-border',
   danger: 'bg-status-danger-bg border-status-danger-border',
+  noTarget: 'bg-status-no-target-bg border-status-no-target-border',
 };
 
 const text: Record<BadgeTone, string> = {
@@ -30,6 +31,7 @@ const text: Record<BadgeTone, string> = {
   inRange: 'text-status-in-range-fg',
   offTarget: 'text-status-off-target-fg',
   danger: 'text-status-danger-fg',
+  noTarget: 'text-status-no-target-fg',
 };
 
 const foreground = (tone: BadgeTone, colors: ThemeColors) =>
@@ -39,6 +41,7 @@ const foreground = (tone: BadgeTone, colors: ThemeColors) =>
     inRange: colors.status.inRange.fg,
     offTarget: colors.status.offTarget.fg,
     danger: colors.status.danger.fg,
+    noTarget: colors.status.noTarget.fg,
   })[tone];
 
 const dotColor = (tone: BadgeTone, colors: ThemeColors) =>
@@ -48,7 +51,9 @@ const dotColor = (tone: BadgeTone, colors: ThemeColors) =>
       ? colors.status.offTarget.dot
       : tone === 'danger'
         ? colors.status.danger.dot
-        : foreground(tone, colors);
+        : tone === 'noTarget'
+          ? colors.status.noTarget.dot
+          : foreground(tone, colors);
 
 /** Pill genérica (DESIGN.md §4.2). Status glicêmico usa StatusBadge, que se apoia nesta. */
 export function Badge({ label, tone = 'neutral', icon, dot = false, uppercase = false }: BadgeProps) {

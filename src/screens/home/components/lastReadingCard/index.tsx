@@ -46,7 +46,7 @@ export function LastReadingCard({ reading, alerts, monthStats }: LastReadingCard
         <GlucoseValue value={reading.value} status={reading.status} />
         <StatusBadge status={reading.status} />
       </View>
-      {alerts && reading.target && <GlycemicRangeBar target={reading.target} alerts={alerts} value={reading.value} />}
+      {alerts && reading.target && target !== '' && <GlycemicRangeBar target={reading.target} alerts={alerts} value={reading.value} />}
       <SummaryMetrics stats={monthStats} />
     </Card>
   );

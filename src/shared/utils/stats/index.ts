@@ -5,7 +5,7 @@ type StatsInput = Pick<GlucoseReading, 'value' | 'status' | 'timestamp'>;
 export type Extreme = { value: number; timestamp: string };
 
 export type TimeInRange = {
-  /** Frações de 0 a 1; somam 1 quando há leituras. */
+  /** Frações de 0 a 1; somam 1 quando há leituras avaliadas. */
   below: number;
   inRange: number;
   above: number;
@@ -21,6 +21,8 @@ export type PeriodStats = {
   min: Extreme | null;
   max: Extreme | null;
   tir: TimeInRange;
+  /** Leituras que entram no TIR (todas menos as sem meta). */
+  tirCount: number;
   byStatus: Record<GlucoseStatus, number>;
 };
 
@@ -34,17 +36,19 @@ const emptyByStatus = (): Record<GlucoseStatus, number> => ({
   'in-range': 0,
   'above-target': 0,
   'severe-hyper': 0,
+  'no-target': 0,
 });
 
 /**
- * Estatísticas de um período (DESIGN.md §6.1). TIR = leituras "No Alvo" / total.
+ * Estatísticas de um período (DESIGN.md §6.1). TIR = leituras "No Alvo" / total,
+ * sem contar as que não têm meta.
  * Abaixo = hipo severa + hipo leve + abaixo da meta; acima = acima da meta + hiper severa.
  * Em empate de mínima/máxima, vale a leitura mais antiga.
  */
 export function computeStats(readings: StatsInput[]): PeriodStats {
   const byStatus = emptyByStatus();
   if (readings.length === 0) {
-    return { count: 0, mean: null, sd: null, cv: null, min: null, max: null, tir: { below: 0, inRange: 0, above: 0 }, byStatus };
+    return { count: 0, mean: null, sd: null, cv: null, min: null, max: null, tir: { below: 0, inRange: 0, above: 0 }, tirCount: 0, byStatus };
   }
 
   const sorted = [...readings].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
@@ -61,7 +65,8 @@ export function computeStats(readings: StatsInput[]): PeriodStats {
   const count = sorted.length;
   const mean = sum / count;
   const sd = Math.sqrt(sorted.reduce((acc, r) => acc + (r.value - mean) ** 2, 0) / count);
-  const share = (statuses: GlucoseStatus[]) => statuses.reduce((acc, s) => acc + byStatus[s], 0) / count;
+  const tirCount = count - byStatus['no-target'];
+  const share = (statuses: GlucoseStatus[]) => statuses.reduce((acc, s) => acc + byStatus[s], 0) / Math.max(1, tirCount);
 
   return {
     count,
@@ -70,7 +75,8 @@ export function computeStats(readings: StatsInput[]): PeriodStats {
     cv: mean > 0 ? sd / mean : null,
     min: { value: min.value, timestamp: min.timestamp },
     max: { value: max.value, timestamp: max.timestamp },
-    tir: { below: share(BELOW), inRange: byStatus['in-range'] / count, above: share(ABOVE) },
+    tir: { below: share(BELOW), inRange: share(['in-range']), above: share(ABOVE) },
+    tirCount,
     byStatus,
   };
 }

@@ -8,7 +8,7 @@ import type { GlucoseStatus } from '@/shared/types/reading';
 
 import { CatalogSection } from '../catalogSection';
 
-const STATUSES: GlucoseStatus[] = ['in-range', 'below-target', 'above-target', 'hypo', 'severe-hypo', 'severe-hyper'];
+const STATUSES: GlucoseStatus[] = ['in-range', 'below-target', 'above-target', 'hypo', 'severe-hypo', 'severe-hyper', 'no-target'];
 
 export function DisplaySection() {
   return (

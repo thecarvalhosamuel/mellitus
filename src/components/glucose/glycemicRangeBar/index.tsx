@@ -15,6 +15,7 @@ const zoneColor: Record<StatusFamily, string> = {
   inRange: 'bg-status-in-range-base',
   offTarget: 'bg-status-off-target-base',
   danger: 'bg-status-danger-base',
+  noTarget: 'bg-status-no-target-base',
 };
 
 const pct = (fraction: number) => `${(fraction * 100).toFixed(2)}%` as const;

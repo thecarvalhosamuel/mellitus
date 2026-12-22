@@ -13,6 +13,7 @@ const valueColor: Record<StatusFamily, string> = {
   inRange: 'text-text-strong',
   offTarget: 'text-status-off-target-value',
   danger: 'text-status-danger-value',
+  noTarget: 'text-text-strong',
 };
 
 /** Mínima e Máxima (com o dia, na cor do status) e Variabilidade (DESIGN.md §5.1). */

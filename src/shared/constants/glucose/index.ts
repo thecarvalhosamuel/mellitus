@@ -36,4 +36,5 @@ export const GLUCOSE_STATUS: Record<GlucoseStatus, StatusPresentation> = {
   'in-range': { label: 'No Alvo', family: 'inRange', direction: 'none', severe: false },
   'above-target': { label: 'Acima da Meta', family: 'offTarget', direction: 'up', severe: false },
   'severe-hyper': { label: 'Hiper Severa', family: 'danger', direction: 'up', severe: true },
+  'no-target': { label: 'Sem Meta', family: 'noTarget', direction: 'none', severe: false },
 };

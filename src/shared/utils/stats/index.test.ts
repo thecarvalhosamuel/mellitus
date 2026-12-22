@@ -55,4 +55,18 @@ describe('computeStats', () => {
     expect(stats.tir.below + stats.tir.inRange + stats.tir.above).toBeCloseTo(1);
     expect(stats.byStatus['severe-hypo']).toBe(1);
   });
+
+  it('leitura sem meta conta na média, mas não no TIR', () => {
+    const stats = computeStats([reading(90, 'in-range', 1), reading(100, 'above-target', 2), reading(140, 'no-target', 3)]);
+    expect(stats.count).toBe(3);
+    expect(stats.mean).toBe(110);
+    expect(stats.tirCount).toBe(2);
+    expect(stats.tir).toEqual({ below: 0, inRange: 0.5, above: 0.5 });
+  });
+
+  it('só leituras sem meta: TIR zerado e sem leituras avaliadas', () => {
+    const stats = computeStats([reading(140, 'no-target', 1)]);
+    expect(stats.tirCount).toBe(0);
+    expect(stats.tir).toEqual({ below: 0, inRange: 0, above: 0 });
+  });
 });

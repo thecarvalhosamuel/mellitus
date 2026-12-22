@@ -79,7 +79,7 @@ export function GlucoseChart({ readings, target, range, accessibilityLabel }: Gl
           {chart.points.map(({ reading, x, y }) => {
             const isToday = toDateKey(reading.timestamp) === todayKey;
             const color = pointColor(reading);
-            const hollow = reading.cycleDay === 'B' && getStatusFamily(reading.status) === 'inRange';
+            const hollow = reading.cycleDay === 'B' && ['inRange', 'noTarget'].includes(getStatusFamily(reading.status));
             return (
               <Circle
                 key={reading.id}

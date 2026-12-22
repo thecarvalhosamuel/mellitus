@@ -17,10 +17,12 @@ export type GlucoseStatus =
   | 'below-target'
   | 'in-range'
   | 'above-target'
-  | 'severe-hyper';
+  | 'severe-hyper'
+  /** Fora do perigo, num momento sem meta definida pelo padrão. */
+  | 'no-target';
 
 /** Família de cor do status: mesma semântica nos dois temas. */
-export type StatusFamily = 'inRange' | 'offTarget' | 'danger';
+export type StatusFamily = 'inRange' | 'offTarget' | 'danger' | 'noTarget';
 
 export type TargetRange = { min?: number; max?: number };
 

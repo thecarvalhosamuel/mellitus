@@ -16,6 +16,7 @@ const valueColor: Record<StatusFamily, string> = {
   inRange: 'text-status-in-range-value',
   offTarget: 'text-status-off-target-value',
   danger: 'text-status-danger-value',
+  noTarget: 'text-status-no-target-value',
 };
 
 /** Número da glicemia + "mg/dL" menor, alinhados pela base (DESIGN.md §2.3). */

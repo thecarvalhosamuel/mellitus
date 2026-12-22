@@ -17,6 +17,7 @@ const targetColor = {
   inRange: 'text-text-secondary',
   offTarget: 'text-status-off-target-fg',
   danger: 'text-status-danger-fg',
+  noTarget: 'text-text-secondary',
 };
 
 /** Hora + contexto + status; valor + meta; nota + insulina (DESIGN.md §4.6 "Record Row"). Toque para editar. */

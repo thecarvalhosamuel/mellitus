@@ -17,12 +17,14 @@ const bar: Record<StatusFamily, string> = {
   inRange: 'bg-status-in-range-base',
   offTarget: 'bg-status-off-target-base',
   danger: 'bg-status-danger-base',
+  noTarget: 'bg-status-no-target-base',
 };
 
 const text: Record<StatusFamily, string> = {
   inRange: 'text-status-in-range-fg',
   offTarget: 'text-status-off-target-fg',
   danger: 'text-status-danger-fg',
+  noTarget: 'text-status-no-target-fg',
 };
 
 /** Distribuição abaixo / no alvo / acima do período, com as porcentagens embaixo. */

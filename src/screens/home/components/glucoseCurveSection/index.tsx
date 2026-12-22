@@ -58,7 +58,7 @@ export function GlucoseCurveSection(props: GlucoseCurveSectionProps) {
             accessibilityLabel={`Curva glicêmica com ${stats.count} medições. Faixa-alvo ${targetLabel} mg/dL.`}
           />
           <PeriodStatsGrid stats={stats} readings={readings} />
-          <TimeInRangeBar tir={stats.tir} />
+          {stats.tirCount > 0 && <TimeInRangeBar tir={stats.tir} />}
         </>
       )}
     </Card>

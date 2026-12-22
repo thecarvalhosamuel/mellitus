@@ -25,6 +25,7 @@ const statusBorder: Record<StatusFamily, string> = {
   inRange: 'border-status-in-range-border',
   offTarget: 'border-status-off-target-border',
   danger: 'border-status-danger-border',
+  noTarget: 'border-status-no-target-border',
 };
 
 export function Card({ children, variant = 'default', status, className }: CardProps) {
