@@ -64,6 +64,7 @@ describe('parseBackup', () => {
     ['id com caminho de arquivo', row('attachments', { id: '../fora' })],
     ['anexo sem padrão', row('attachments', { patternId: 'sumiu' })],
     ['dia inválido nas fitas', row('stripEntries', { date_key: '1/12' })],
+    ['validade inválida nas fitas', row('stripEntries', { expires_on: '08/2027' })],
     ['frequência desconhecida', { settings: { frequency: { mode: '9x', cycleStart: '2026-12-01' } } }],
   ])('recusa conteúdo danificado: %s', (_name, patch) => {
     expect(reasonWith(patch)).toBe('damaged');

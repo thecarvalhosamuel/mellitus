@@ -5,6 +5,7 @@ import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { BackupAttachment, BackupFile, BackupRow } from '@/shared/types/backup';
 import type { BackupSettings, SettingsMap } from '@/shared/types/settings';
 import { daysBetween, toDateKey } from '@/shared/utils/date';
+import { formatDateKey } from '@/shared/utils/format';
 
 // Regras do arquivo de backup (DESIGN.md §13.6). Tudo é conferido antes de tocar no banco.
 
@@ -135,7 +136,8 @@ export function parseBackup(text: string, databaseVersion: number): BackupFile {
     ),
     stripEntries: parseRows(
       data.stripEntries,
-      (row) => isDateKey(row.date_key) && typeof row.quantity === 'number',
+      (row) =>
+        isDateKey(row.date_key) && typeof row.quantity === 'number' && (row.expires_on == null || isDateKey(row.expires_on)),
     ),
     settings: parseSettings(data.settings, exportedAt),
     attachments: parseAttachments(data.attachments, new Set(patterns.map((row) => row.id))),
@@ -146,10 +148,7 @@ export function parseBackup(text: string, databaseVersion: number): BackupFile {
 export const backupFileName = (now: Date) => `mellitus-backup-${toDateKey(now)}.json`;
 
 /** "22/12/2026" */
-export function formatBackupDate(instant: string): string {
-  const [year, month, day] = toDateKey(instant).split('-');
-  return `${day}/${month}/${year}`;
-}
+export const formatBackupDate = (instant: string): string => formatDateKey(toDateKey(instant));
 
 /** Mensagem do aviso no Histórico, ou `null` se não há o que lembrar. */
 export function getBackupNotice(
