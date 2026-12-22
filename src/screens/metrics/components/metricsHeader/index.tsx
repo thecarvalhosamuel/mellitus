@@ -1,13 +1,20 @@
 import { Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
 import { FilterChips } from '@/components/ui/filterChips';
 import { METRICS_PERIODS } from '@/shared/constants/metrics';
 import type { MetricsPeriod } from '@/shared/types/metrics';
 
-type MetricsHeaderProps = { period: MetricsPeriod; onChangePeriod: (period: MetricsPeriod) => void };
+type MetricsHeaderProps = {
+  period: MetricsPeriod;
+  onChangePeriod: (period: MetricsPeriod) => void;
+  /** Ausente quando não há o que exportar no período. */
+  onExport?: () => void;
+  exporting: boolean;
+};
 
-/** Introdução e escolha do período. */
-export function MetricsHeader({ period, onChangePeriod }: MetricsHeaderProps) {
+/** Introdução, escolha do período e exportação. */
+export function MetricsHeader({ period, onChangePeriod, onExport, exporting }: MetricsHeaderProps) {
   return (
     <View className="gap-md">
       <Text className="font-regular text-body-md text-text-secondary">
@@ -19,6 +26,18 @@ export function MetricsHeader({ period, onChangePeriod }: MetricsHeaderProps) {
         value={period}
         onChange={onChangePeriod}
       />
+      {onExport && (
+        <Button
+          label="Exportar"
+          variant="secondary"
+          icon="file-download"
+          fullWidth
+          loading={exporting}
+          loadingLabel="Gerando…"
+          onPress={onExport}
+          accessibilityHint="Gera o PDF ou a planilha deste período"
+        />
+      )}
     </View>
   );
 }

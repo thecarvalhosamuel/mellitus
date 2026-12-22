@@ -5,8 +5,16 @@ import { METRICS_WIDTHS } from '@/shared/utils/spreadsheet/metrics';
 
 export type WorkbookSheet = { name: string; rows: SpreadsheetCell[][]; widths?: number[]; filter?: boolean };
 
+const SHEET_NAME_LIMIT = 31;
+
 /** Nome de aba: até 31 caracteres e sem : \ / ? * [ ]. */
-const sheetName = (name: string) => name.replace(/[:\\/?*[\]]/g, ' ').slice(0, 31);
+const sheetName = (name: string) => name.replace(/[:\\/?*[\]]/g, ' ').slice(0, SHEET_NAME_LIMIT);
+
+/** "Leituras Outubro 2024"; só "Leituras" quando o período não cabe, para não cortar a data no meio. */
+export const readingsSheetName = (periodLabel: string) => {
+  const name = `Leituras ${periodLabel}`;
+  return name.length > SHEET_NAME_LIMIT ? 'Leituras' : name;
+};
 
 /** Pasta de trabalho .xlsx com uma ou mais abas, em bytes. */
 export function buildSheetsWorkbookBytes(sheets: WorkbookSheet[]): Uint8Array {
@@ -23,7 +31,7 @@ export function buildSheetsWorkbookBytes(sheets: WorkbookSheet[]): Uint8Array {
 }
 
 export type ReadingsWorkbook = {
-  sheetName: string;
+  periodLabel: string;
   readings: SpreadsheetCell[][];
   metrics: SpreadsheetCell[][];
   /** Com o cabeçalho; só ele = nenhuma pulada, e a aba não é criada. */
@@ -31,9 +39,9 @@ export type ReadingsWorkbook = {
 };
 
 /** Planilha completa. As leituras ficam na primeira aba, a única lida na importação. */
-export function buildReadingsWorkbookBytes({ sheetName: name, readings, metrics, skipped }: ReadingsWorkbook): Uint8Array {
+export function buildReadingsWorkbookBytes({ periodLabel, readings, metrics, skipped }: ReadingsWorkbook): Uint8Array {
   return buildSheetsWorkbookBytes([
-    { name, rows: readings, widths: READING_COLUMNS.map((c) => c.width), filter: true },
+    { name: readingsSheetName(periodLabel), rows: readings, widths: READING_COLUMNS.map((c) => c.width), filter: true },
     { name: 'Métricas', rows: metrics, widths: METRICS_WIDTHS },
     ...(skipped.length > 1
       ? [{ name: 'Medições puladas', rows: skipped, widths: SKIPPED_COLUMNS.map((c) => c.width), filter: true }]

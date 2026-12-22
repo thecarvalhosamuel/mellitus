@@ -84,7 +84,7 @@ export async function shareSpreadsheet(
   }
   await shareReadingsSpreadsheet(
     {
-      sheetName: `Leituras ${label}`,
+      periodLabel: label,
       readings: buildReadingRows(readings),
       metrics: buildMetricsRows(buildMetrics(input)),
       skipped: buildSkippedRows(skips),

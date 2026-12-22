@@ -368,11 +368,11 @@ src/screens/metrics/
 
 ## Etapa 7 — Exportar pela tab
 
-- [ ] Mover `sheetOption` de `screens/history/components` para `src/components/ui`, porque passa a ser usado em duas telas.
-- [ ] `metricsExportSheet`: PDF e Planilha do período escolhido, só na versão completa.
-- [ ] `useMetricsExport`: usa `useExportFlow` e as leituras já carregadas. Rótulo de `formatDateRange` e chave `AAAA-MM-DD_AAAA-MM-DD`, com o último dia incluído.
-- [ ] Botão com estado de carregamento; oculto sem leituras nem puladas.
-- [ ] Teste da chave do arquivo na virada de ano.
+- [x] Mover `sheetOption` de `screens/history/components` para `src/components/ui`, porque passa a ser usado em duas telas.
+- [x] `metricsExportSheet`: PDF e Planilha do período escolhido, só na versão completa.
+- [x] `useMetricsExport`: usa `useExportFlow` e as leituras já carregadas. Rótulo de `formatDateRange` e chave `AAAA-MM-DD_AAAA-MM-DD`, com o último dia incluído.
+- [x] Botão com estado de carregamento; oculto sem leituras nem puladas.
+- [x] Teste da chave do arquivo na virada de ano.
 
 **Commit:** `feat: exportar o período escolhido na tab Métricas`
 

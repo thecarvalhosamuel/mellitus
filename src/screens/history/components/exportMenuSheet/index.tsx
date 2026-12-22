@@ -2,9 +2,8 @@ import { Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/bottomSheet';
 import { type SegmentOption, SegmentedControl } from '@/components/ui/segmentedControl';
+import { SheetOption } from '@/components/ui/sheetOption';
 import type { ExportVersion } from '@/shared/hooks/useExportFlow';
-
-import { SheetOption } from '../sheetOption';
 
 type ExportMenuSheetProps = {
   visible: boolean;

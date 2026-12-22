@@ -1,5 +1,5 @@
 import { FEW_READINGS, MIN_SAMPLE } from '@/shared/constants/metrics';
-import type { DateRange, MetricsPeriod, MetricsRange } from '@/shared/types/metrics';
+import type { DateRange, ExportPeriod, MetricsPeriod, MetricsRange } from '@/shared/types/metrics';
 import { daysBetween, toDateKey } from '@/shared/utils/date';
 import { formatGlucose, formatPercent, formatShortDate, formatVariability } from '@/shared/utils/format';
 import type { PeriodStats } from '@/shared/utils/stats';
@@ -50,6 +50,21 @@ export function formatDateRange({ from, to }: DateRange): string {
   const start = formatShortDate(from);
   const end = formatShortDate(last);
   return start === end ? start : `${start} a ${end}`;
+}
+
+/**
+ * Rótulo e nome de arquivo de um intervalo qualquer: "9 Dez a 22 Dez 2026" e
+ * "2026-12-09_2026-12-22" (o último dia está incluído nos dois).
+ */
+export function getRangeExportPeriod(range: MetricsRange): ExportPeriod {
+  const { from } = range;
+  const last = startOfDay(range.to, -1);
+  const [fromYear, lastYear] = [from.getFullYear(), last.getFullYear()];
+  const label =
+    fromYear === lastYear
+      ? `${formatDateRange(range)} ${lastYear}`
+      : `${formatShortDate(from)} ${fromYear} a ${formatShortDate(last)} ${lastYear}`;
+  return { range, label, fileKey: `${toDateKey(from)}_${toDateKey(last)}` };
 }
 
 export type ComparisonRow = {

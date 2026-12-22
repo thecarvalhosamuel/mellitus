@@ -7,6 +7,7 @@ import {
   formatDateRange,
   getMetricsRange,
   getPreviousRange,
+  getRangeExportPeriod,
 } from '.';
 
 const reading = (context: MealContext, status: GlucoseStatus, value = 100): GlucoseReading => ({
@@ -79,6 +80,26 @@ describe('períodos da tab Métricas', () => {
 it('formatDateRange mostra o último dia incluído', () => {
   expect(formatDateRange(getMetricsRange('last-7', new Date(2026, 11, 22)))).toBe('16 Dez a 22 Dez');
   expect(formatDateRange(getMetricsRange('current-month', new Date(2026, 11, 1)))).toBe('1 Dez');
+});
+
+describe('getRangeExportPeriod', () => {
+  it('rótulo e arquivo com o último dia incluído', () => {
+    const range = getMetricsRange('last-14', new Date(2026, 11, 22));
+    expect(getRangeExportPeriod(range)).toEqual({ range, label: '9 Dez a 22 Dez 2026', fileKey: '2026-12-09_2026-12-22' });
+  });
+
+  it('na virada do ano, mostra os dois anos', () => {
+    const range = getMetricsRange('last-14', new Date(2027, 0, 5));
+    expect(getRangeExportPeriod(range)).toMatchObject({
+      label: '23 Dez 2026 a 5 Jan 2027',
+      fileKey: '2026-12-23_2027-01-05',
+    });
+  });
+
+  it('um dia só', () => {
+    const range = getMetricsRange('current-month', new Date(2026, 11, 1));
+    expect(getRangeExportPeriod(range)).toMatchObject({ label: '1 Dez 2026', fileKey: '2026-12-01_2026-12-01' });
+  });
 });
 
 describe('buildComparisonRows', () => {

@@ -1,9 +1,8 @@
 import { Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/bottomSheet';
+import { SheetOption } from '@/components/ui/sheetOption';
 import type { TemplateFormat } from '@/shared/utils/importTemplate';
-
-import { SheetOption } from '../sheetOption';
 
 type ImportMenuSheetProps = {
   visible: boolean;

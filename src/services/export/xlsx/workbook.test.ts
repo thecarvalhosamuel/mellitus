@@ -37,9 +37,9 @@ describe('buildReadingsWorkbookBytes', () => {
   const timestamp = new Date(2024, 9, 24, 7, 30).toISOString();
   const readings = [buildReading('a', { value: 104, context: 'fasting', timestamp }, DEFAULT_PATTERNS[0])];
   const skips = [{ id: 's', dateKey: '2024-10-23', context: 'bedtime' as const, note: 'Sem fitas', createdAt: timestamp }];
-  const build = (skipped: typeof skips) =>
+  const build = (skipped: typeof skips, periodLabel = 'Outubro 2024') =>
     buildReadingsWorkbookBytes({
-      sheetName: 'Leituras Outubro 2024',
+      periodLabel,
       readings: buildReadingRows(readings),
       metrics: buildMetricsRows(
         buildMetrics({ range, readings, previousReadings: [], skips: skipped, firstReadingAt: timestamp, now: new Date(2024, 10, 5) }),
@@ -50,6 +50,12 @@ describe('buildReadingsWorkbookBytes', () => {
   it('leituras na primeira aba, depois métricas e puladas', () => {
     expect(read(build(skips), { type: 'array' }).SheetNames).toEqual(['Leituras Outubro 2024', 'Métricas', 'Medições puladas']);
     expect(read(build([]), { type: 'array' }).SheetNames).toEqual(['Leituras Outubro 2024', 'Métricas']);
+  });
+
+  it('período longo não corta a data no nome da aba', () => {
+    const name = (label: string) => read(build([], label), { type: 'array' }).SheetNames[0];
+    expect(name('9 Dez a 22 Dez 2026')).toBe('Leituras 9 Dez a 22 Dez 2026');
+    expect(name('23 Dez 2026 a 5 Jan 2027')).toBe('Leituras');
   });
 
   it('a importação continua lendo as leituras', () => {
