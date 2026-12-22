@@ -283,11 +283,11 @@ type MetricsState = {
 
 **Testes:**
 
-- [ ] primeira leitura com o banco vazio e com leituras fora de ordem
-- [ ] atual e anterior separados; puladas só do período
-- [ ] erro marca `failed` e limpa `data`
-- [ ] troca de período durante a carga
-- [ ] `fetchRange` não altera o estado e aproveita `loaded`
+- [x] primeira leitura com o banco vazio e com leituras fora de ordem
+- [x] atual e anterior separados; puladas só do período
+- [x] erro marca `failed` e limpa `data`
+- [x] troca de período durante a carga
+- [x] `fetchRange` não altera o estado e aproveita `loaded`
 
 O store antigo continua até a Etapa 5.
 

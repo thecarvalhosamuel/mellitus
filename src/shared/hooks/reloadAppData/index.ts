@@ -4,6 +4,7 @@ import { useComparisonStore } from '@/stores/comparison';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useHistoryStore } from '@/stores/history';
 import { useImportStore } from '@/stores/import';
+import { useMetricsStore } from '@/stores/metrics';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
@@ -14,6 +15,7 @@ import { useStripsStore } from '@/stores/strips';
 export async function reloadAppData(now: Date = new Date()): Promise<void> {
   useImportStore.getState().clear();
   useComparisonStore.getState().clear();
+  useMetricsStore.getState().clear();
   // Início e Histórico recarregam ao receber o foco.
   useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], months: [], loaded: false });
   useDashboardStore.setState({ periodReadings: [], periodStats: computeStats([]), monthStats: computeStats([]), loaded: false });

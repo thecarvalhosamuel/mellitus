@@ -220,6 +220,14 @@ describe('readingsRepository', () => {
     expect((await readingsRepository.listForDay('2024-10-23')).map((r) => r.value)).toEqual([99, 122]);
   });
 
+  it('data da primeira leitura, em qualquer ordem de gravação', async () => {
+    expect(await readingsRepository.getFirstTimestamp()).toBeNull();
+    await readingsRepository.create(reading(104, 'fasting', at(24, 7)));
+    await readingsRepository.create(reading(99, 'fasting', at(20, 7)));
+    await readingsRepository.create(reading(122, 'fasting', at(23, 7)));
+    expect(await readingsRepository.getFirstTimestamp()).toBe(at(20, 7));
+  });
+
   it('consulta por mês local, com filtro de contexto e ordenação', async () => {
     await readingsRepository.create(reading(100, 'fasting', new Date(2024, 8, 30, 23, 59).toISOString()));
     await readingsRepository.create(reading(110, 'fasting', new Date(2024, 9, 1, 0, 0).toISOString()));

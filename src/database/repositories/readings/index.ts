@@ -155,6 +155,15 @@ export const readingsRepository = {
     return row ? fromRow(row) : null;
   },
 
+  /** Data da leitura mais antiga (ISO); null sem leituras. */
+  async getFirstTimestamp(): Promise<string | null> {
+    const row = await getDatabase().getFirstAsync<{ first: string | null }>(
+      'SELECT MIN(measured_at) AS first FROM readings',
+      [],
+    );
+    return row?.first ?? null;
+  },
+
   async listRecent(limit: number): Promise<GlucoseReading[]> {
     const rows = await getDatabase().getAllAsync<ReadingRow>(
       'SELECT * FROM readings ORDER BY measured_at DESC LIMIT ?',
