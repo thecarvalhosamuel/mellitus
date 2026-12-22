@@ -43,6 +43,8 @@ export type SettingsMap = {
   exportReminders: ExportReminders;
   /** Ausente em quem instalou antes do backup existir. */
   backup: BackupSettings;
+  /** Bloqueio por biometria ou senha do aparelho. É deste aparelho: não vem do backup. */
+  appLock: { enabled: boolean };
   onboarding: { completedAt?: string };
   /** Aviso de atualização pulado: dia ("YYYY-MM-DD") e versão. O aviso volta em outro dia. */
   updates: { skippedOn?: string; skippedVersion?: string };

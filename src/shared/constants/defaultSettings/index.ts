@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: Omit<SettingsMap, 'frequency' | 'profile'> & {
     monthlyPdf: { enabled: false },
   },
   backup: { monthlyReminder: false },
+  appLock: { enabled: false },
   onboarding: {},
   updates: {},
 };
