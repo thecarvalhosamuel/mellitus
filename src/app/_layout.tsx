@@ -81,6 +81,7 @@ function RootStack() {
               name="(modals)/newReading/index"
               options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}
             />
+            <Stack.Screen name="comparePeriods/index" />
             <Stack.Screen name="dev/index" />
             {/* Voltar (gesto ou botão) é tratado pela própria tela como "Pular por hoje". */}
             <Stack.Screen name="update/index" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
