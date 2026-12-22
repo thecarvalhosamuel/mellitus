@@ -54,7 +54,30 @@
       ],
       "expo-sharing",
       "expo-image",
-      "expo-mail-composer"
+      "expo-mail-composer",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "QuickLog",
+              "displayName": "Registrar glicemia",
+              "description": "Abre a nova medição com um toque",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/quickLog/index.android.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
