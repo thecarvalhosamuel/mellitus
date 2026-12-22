@@ -26,10 +26,15 @@ O Mellitus é destinado principalmente a:
 - **Histórico de medições:** consulta, edição e organização dos registros.
 - **Plano de monitoramento:** configuração personalizada de frequência, horários e dias de medição.
 - **Notificações:** lembretes locais para auxiliar na rotina de monitoramento.
-- **Dashboard:** visualização de médias, indicadores e evolução dos registros.
+- **Metas:** padrões prontos (Diabetes Comum e Gestacional) ou personalizados, usados para classificar cada leitura.
+- **Início:** última leitura, medições do dia, indicadores e curva glicêmica.
+- **Métricas:** indicadores por período, com comparação com o período anterior.
+- **Controle de fitas:** saldo, validade e previsão de quando as fitas acabam.
 - **Relatórios:** geração de relatórios em PDF para consulta e compartilhamento.
-- **Exportação:** exportação de registros em CSV.
+- **Exportação:** planilha XLSX com leituras e métricas.
+- **Importação:** leituras de planilhas XLSX ou CSV, com pré-visualização.
 - **Backup:** exportação e restauração dos dados em JSON.
+- **Bloqueio do app:** opcional, com a biometria ou a senha do aparelho.
 
 ## 🛠️ Tecnologias
 
@@ -41,12 +46,13 @@ O aplicativo utiliza uma arquitetura mobile offline-first, priorizando desempenh
 | Expo | Infraestrutura e ferramentas mobile |
 | TypeScript | Tipagem estática |
 | Expo Router | Navegação |
-| SQLite | Banco de dados local |
-| Drizzle ORM | Persistência e consultas |
-| Zod | Validação de dados |
+| NativeWind | Estilos e temas claro e escuro |
+| SQLite (expo-sqlite) | Banco de dados local, com SQL direto nos repositórios |
 | Zustand | Gerenciamento de estado |
-| React Hook Form | Gerenciamento de formulários |
 | Expo Notifications | Notificações locais |
+| Expo Print | Geração do laudo em PDF |
+| SheetJS (xlsx) | Leitura e geração de planilhas |
+| Jest | Testes automatizados |
 
 ## 📱 Plataformas
 
@@ -56,9 +62,10 @@ O aplicativo utiliza uma arquitetura mobile offline-first, priorizando desempenh
 ## 🔒 Privacidade e funcionamento
 
 - Funcionamento offline, sem necessidade de conexão com a internet.
+- No Android, o app consulta o GitHub para saber se há uma versão nova. Nenhum dado de saúde é enviado e, sem internet, tudo continua funcionando.
 - Armazenamento local dos registros no dispositivo.
 - Exportação e restauração dos dados pelo próprio usuário.
-- Sem necessidade de criar uma conta ou utilizar um servidor para o funcionamento inicial.
+- Sem necessidade de criar uma conta ou utilizar um servidor para usar o app.
 
 ## 🧭 Visão de futuro
 
