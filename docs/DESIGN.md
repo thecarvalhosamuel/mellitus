@@ -309,16 +309,16 @@ Os cards ficam em **grupos por assunto** (`sectionGroup`, o mesmo de Ajustes):
 
 | Grupo | Itens |
 |---|---|
-| Destaque (sem título) | Saudação · Última leitura |
-| **Monitoramento** | Frequência programada · Fitas de glicemia |
+| Destaque (sem título) | Saudação · Última leitura · Resumo das fitas |
+| **Monitoramento** | Frequência programada |
 | **Evolução** (só com alguma leitura) | Curva Glicêmica · Últimos Registros |
 
 Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
 
 1. **Saudação**: "Olá, Carlos" (`headline-lg`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
 2. **Metric Card — Última Leitura** (104 mg/dL, Jejum 07:30, Dentro da Meta, barra de faixa, Média Mensal 112, % no Alvo 88%).
+   - Logo abaixo, o **resumo das fitas** (`stripsSummary`), só informativo: "26 fitas restantes" e "Última fita em 9 dias: Quinta-feira, 31 de Dezembro • Jejum". Avisos de validade em uma linha cada. Com 10 ou menos, borda âmbar e badge "Acabando"; em zero, "Sem fitas". O botão "Adicionar fitas" só aparece nesses casos ou sem caixa cadastrada. O controle completo fica em Ajustes.
 3. **Card de Frequência Programada** (fundo `surface-container-high`): ícone `event_repeat`, "Ciclo Alternado" + tag "Hoje: Dia A (Intensivo - 3x)", progresso das medições do dia ("Jejum (Feito)" em verde • "Pós-Almoço (Pendente)" • "Ao Deitar (Pendente)"), linha "📅 Amanhã: Dia B (Apenas Jejum 1x Basal)"; à direita anel 1/3.
-   - Logo abaixo, o **Card de Fitas**: saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar. Um sub-bloco mostra a previsão: "Suas fitas devem acabar em 3 dias / Sexta-feira, 25 de Dezembro • Jejum" e de onde ela saiu. Outro sub-bloco mostra a **validade** quando faltam 30 dias ou menos, quando fitas devem vencer antes do uso (borda âmbar) ou quando venceram há até 30 dias (borda âmbar).
 4. **Curva Glicêmica**: título + tag "Ciclo Alternado A/B" + legenda; filtro em pills roláveis (Outubro 2024 · Setembro 2024 · Últimos 30 Dias · Últimos 7 Dias); gráfico; estatísticas em grid 3 col: Mínima 76 (Dia 15) · Máxima 152 (Dia 08) na cor do status (âmbar: acima da meta) · Variabilidade ±18 "Desvio Baixo".
 5. **Últimos Registros** (ícone `history`) + link "Ver histórico completo": 3 Recent Record Cards.
 6. **CTA sticky** "+ Novo Registro de Glicose" (ícone `water_drop` preenchido), raio 12, sombra lg, fixo acima da tab bar.
@@ -449,7 +449,7 @@ O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembret
 **Lembretes → Relatórios**
 - No MVP os relatórios clínicos viram **lembretes de exportação** — "Planilha semanal (toda segunda 08:00)" e "Laudo mensal (PDF)". A notificação local abre o app, que gera o arquivo no aparelho e abre a folha de compartilhamento (WhatsApp, e-mail…). Pill toggle "✓ Ativo" / "Inativo".
 
-**Fitas de glicemia** (grava na hora): o mesmo card do Início e a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro". Caixas têm **validade** opcional, digitada como na embalagem: mês e ano (vale até o fim do mês) ou data completa.
+**Fitas de glicemia** (`stripsCard`, grava na hora): saldo calculado ("26 fitas restantes"), "Adicionar fitas" e "Registrar perda ou erro". Com 10 ou menos, borda âmbar, badge "Acabando" e aviso; em zero, "Sem fitas". Sem caixa cadastrada, convida a cadastrar. Um sub-bloco mostra a previsão: "Suas fitas devem acabar em 3 dias / Sexta-feira, 25 de Dezembro • Jejum" e de onde ela saiu. Outro sub-bloco mostra a **validade** quando faltam 30 dias ou menos, quando fitas devem vencer antes do uso (borda âmbar) ou quando venceram há até 30 dias (borda âmbar). Abaixo, a lista de registros. Tocar num registro abre a edição ou exclusão. O sheet pede **quantidade** (padrão 30; perdas começam em 1) e **data** (padrão hoje, sem datas futuras); perdas escolhem entre "Perdida" e "Com erro". Caixas têm **validade** opcional, digitada como na embalagem: mês e ano (vale até o fim do mês) ou data completa.
 
 **Backup dos dados** (também grava na hora): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
 
