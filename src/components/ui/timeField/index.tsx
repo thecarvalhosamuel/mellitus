@@ -9,6 +9,8 @@ type TimeFieldProps = {
   value: string;
   onChange: (time: string) => void;
   compact?: boolean;
+  /** Avisa a cada horário válido digitado, sem esperar sair do campo (ex.: salvar com o teclado aberto). */
+  commitWhileTyping?: boolean;
 };
 
 const VALID = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -28,10 +30,17 @@ function normalize(text: string): string {
 }
 
 /** Horário digitado no teclado numérico, sem depender de picker nativo. */
-export function TimeField({ label, value, onChange, compact = false }: TimeFieldProps) {
+export function TimeField({ label, value, onChange, compact = false, commitWhileTyping = false }: TimeFieldProps) {
   // Rascunho só enquanto edita; fora disso, mostra o valor recebido.
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
+
+  const type = (text: string) => {
+    const masked = mask(text);
+    setDraft(masked);
+    const next = normalize(masked);
+    if (commitWhileTyping && VALID.test(next) && next !== value) onChange(next);
+  };
 
   const commit = () => {
     if (draft === null) return;
@@ -47,7 +56,7 @@ export function TimeField({ label, value, onChange, compact = false }: TimeField
       {!compact && <Text className="font-semibold text-label-md text-text-secondary">{label}</Text>}
       <TextInput
         value={draft ?? value}
-        onChangeText={(t) => setDraft(mask(t))}
+        onChangeText={type}
         onBlur={commit}
         onSubmitEditing={commit}
         keyboardType="number-pad"
