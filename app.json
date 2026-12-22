@@ -46,6 +46,12 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "O Mellitus usa o Face ID para desbloquear o app, se você ligar o bloqueio."
+        }
+      ],
       "expo-sharing",
       "expo-image"
     ],
