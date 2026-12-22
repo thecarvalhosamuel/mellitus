@@ -5,6 +5,7 @@ import { SkipMomentSheet } from '@/components/glucose/skipMomentSheet';
 import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
 import { StripsCard } from '@/components/glucose/stripsCard';
 import { ScreenContainer } from '@/components/layout/screenContainer';
+import { SectionGroup } from '@/components/layout/sectionGroup';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/emptyState';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
@@ -34,25 +35,29 @@ export function HomeScreen() {
       bottomInset={64}
       onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > SCROLL_COLLAPSE_THRESHOLD)}
       floating={<NewReadingButton collapsed={scrolled} onPress={() => router.push('/newReading')} />}>
-      <GreetingHeader name={home.profileName} patternName={home.patternName} />
-      {home.lastReading ? (
-        <LastReadingCard reading={home.lastReading} alerts={home.lastAlerts} monthStats={home.monthStats} />
-      ) : (
-        <EmptyState
-          icon="water-drop"
-          title="Nenhuma medição ainda"
-          description="Registre sua primeira glicemia para acompanhar sua rotina por aqui."
+      <SectionGroup>
+        <GreetingHeader name={home.profileName} patternName={home.patternName} />
+        {home.lastReading ? (
+          <LastReadingCard reading={home.lastReading} alerts={home.lastAlerts} monthStats={home.monthStats} />
+        ) : (
+          <EmptyState
+            icon="water-drop"
+            title="Nenhuma medição ainda"
+            description="Registre sua primeira glicemia para acompanhar sua rotina por aqui."
+          />
+        )}
+      </SectionGroup>
+      <SectionGroup title="Monitoramento" description="As medições de hoje e quantas fitas ainda tem.">
+        {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
+        <StripsCard
+          balance={home.stripBalance}
+          {...stripForecast}
+          onAddPack={strips.openPack}
+          onAddLoss={strips.openLoss}
         />
-      )}
-      {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
-      <StripsCard
-        balance={home.stripBalance}
-        {...stripForecast}
-        onAddPack={strips.openPack}
-        onAddLoss={strips.openLoss}
-      />
+      </SectionGroup>
       {home.lastReading && (
-        <>
+        <SectionGroup title="Evolução" description="Como sua glicemia vem se comportando.">
           <GlucoseCurveSection
             period={home.curve.period}
             periodOptions={home.curve.periodOptions}
@@ -64,7 +69,7 @@ export function HomeScreen() {
             onCompare={() => router.push('/comparePeriods')}
           />
           <RecentReadingsSection readings={home.recentReadings} onSeeAll={() => router.navigate('/history')} />
-        </>
+        </SectionGroup>
       )}
       {__DEV__ && (
         <Button label="Catálogo de componentes" variant="ghost" icon="widgets" onPress={() => router.push('/dev')} />

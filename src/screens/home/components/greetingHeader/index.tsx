@@ -15,7 +15,7 @@ export function GreetingHeader({ name, patternName, today = new Date() }: Greeti
 
   return (
     <View className="gap-xs">
-      <Text accessibilityRole="header" className="font-bold text-headline-sm text-text-strong">
+      <Text accessibilityRole="header" className="font-bold text-headline-lg text-text-strong">
         {firstName ? `Olá, ${firstName}` : 'Olá!'}
       </Text>
       <Text className="font-regular text-body-sm text-text-secondary">{formatLongDate(today)}</Text>
