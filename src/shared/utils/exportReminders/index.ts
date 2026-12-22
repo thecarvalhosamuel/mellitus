@@ -1,14 +1,16 @@
-import type { ExportReminders } from '@/shared/types/settings';
+import type { BackupSettings, ExportReminders } from '@/shared/types/settings';
 import { timeToMinutes } from '@/shared/utils/date';
 import { formatMonthYear } from '@/shared/utils/format';
 
 // Lembretes de exportação (DESIGN.md §5.5, passo 3): o toque gera o arquivo do
 // período que acabou de fechar e abre a folha de compartilhamento.
 
-export type ExportReminderKind = 'export-weekly' | 'export-monthly';
+export type ExportReminderKind = 'export-weekly' | 'export-monthly' | 'backup-monthly';
 
 /** Laudo mensal: dia 1º às 08:00, com o mês anterior. */
 export const MONTHLY_EXPORT = { day: 1, time: '08:00' } as const;
+/** Backup mensal: uma hora depois do laudo, para os avisos não chegarem juntos. */
+export const MONTHLY_BACKUP = { day: 1, time: '09:00' } as const;
 
 export type ExportReminderPlanItem = {
   id: ExportReminderKind;
@@ -31,7 +33,7 @@ export function describeWeekly(weekly: ExportReminders['weeklyXlsx']): string {
 }
 
 /** Notificações repetidas que devem existir com as configurações atuais. */
-export function buildExportReminderPlan(settings: ExportReminders): ExportReminderPlanItem[] {
+export function buildExportReminderPlan(settings: ExportReminders, backup?: BackupSettings): ExportReminderPlanItem[] {
   const plan: ExportReminderPlanItem[] = [];
   if (settings.weeklyXlsx.enabled) {
     plan.push({
@@ -47,6 +49,14 @@ export function buildExportReminderPlan(settings: ExportReminders): ExportRemind
       title: 'Laudo do mês',
       body: 'Toque para gerar o laudo do mês que passou e levar à consulta.',
       repeat: { every: 'month', day: MONTHLY_EXPORT.day, ...clock(MONTHLY_EXPORT.time) },
+    });
+  }
+  if (backup?.monthlyReminder) {
+    plan.push({
+      id: 'backup-monthly',
+      title: 'Backup do mês',
+      body: 'Toque para gerar uma cópia dos seus dados e guardar num lugar seguro.',
+      repeat: { every: 'month', day: MONTHLY_BACKUP.day, ...clock(MONTHLY_BACKUP.time) },
     });
   }
   return plan;

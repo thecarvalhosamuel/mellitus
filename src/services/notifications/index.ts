@@ -10,7 +10,7 @@ import type { ReminderPlanItem } from '@/shared/utils/reminders';
 
 const CATEGORY = 'reading-reminder';
 const CHANNELS = { reminders: 'reminders', safety: 'safety', hypo: 'hypo-alerts', reports: 'reports' } as const;
-const EXPORT_IDS: ExportReminderKind[] = ['export-weekly', 'export-monthly'];
+const EXPORT_IDS: ExportReminderKind[] = ['export-weekly', 'export-monthly', 'backup-monthly'];
 const PLAN_PREFIXES = ['moment-', 'gentle-', 'safety-'];
 const POST_MEAL_ID = 'post-meal-timer';
 
@@ -149,7 +149,7 @@ export async function cancelAllNotifications(): Promise<void> {
   await Notifications.dismissAllNotificationsAsync();
 }
 
-/** Substitui os lembretes de exportação (repetidos: semanal e mensal). */
+/** Substitui os lembretes de exportação e de backup (repetidos: semanal e mensal). */
 export async function replaceExportReminders(plan: ExportReminderPlanItem[]): Promise<void> {
   await Promise.all(EXPORT_IDS.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
   for (const item of plan) {
@@ -188,7 +188,8 @@ function toResponse(event: Notifications.NotificationResponse): ReminderResponse
   // Mesma entrega + mesmo botão: serve para não tratar o toque duas vezes.
   const id = `${request.identifier}@${date}:${event.actionIdentifier}`;
   const kind = request.content.data?.kind;
-  if (kind === 'export-weekly' || kind === 'export-monthly') return { id, action: 'export', kind };
+  const exportKind = EXPORT_IDS.find((known) => known === kind);
+  if (exportKind) return { id, action: 'export', kind: exportKind };
   return { id, action: event.actionIdentifier === ACTION_SNOOZE ? 'snooze' : 'register', content: request.content };
 }
 

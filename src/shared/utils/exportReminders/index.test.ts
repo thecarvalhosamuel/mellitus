@@ -20,6 +20,13 @@ describe('buildExportReminderPlan', () => {
     ]);
   });
 
+  it('backup mensal no dia 1º 09:00, só se ligado', () => {
+    expect(buildExportReminderPlan(settings, { monthlyReminder: false })).toEqual([]);
+    expect(buildExportReminderPlan(settings, { monthlyReminder: true })).toMatchObject([
+      { id: 'backup-monthly', repeat: { every: 'month', day: 1, hour: 9, minute: 0 } },
+    ]);
+  });
+
   it('descreve o horário semanal', () => {
     expect(describeWeekly(settings.weeklyXlsx)).toBe('toda segunda às 08:00');
   });

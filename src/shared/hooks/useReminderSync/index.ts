@@ -12,9 +12,10 @@ import {
   takeLaunchResponse,
   type ReminderResponse,
 } from '@/services/notifications';
+import { exportBackup } from '@/shared/hooks/useBackupExport';
 import { runExport, shareMonthlyReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
 import type { MealContext } from '@/shared/types/reading';
-import { buildExportReminderPlan, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
+import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
 import { buildReminderPlan } from '@/shared/utils/reminders';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
@@ -29,7 +30,7 @@ const PRE_MEAL: MealContext[] = ['pre-meal', 'pre-dinner'];
  * Não pede permissão: sem permissão, não faz nada.
  */
 export async function syncReminders(): Promise<void> {
-  const { frequency, reminders, exportReminders } = useSettingsStore.getState().settings;
+  const { frequency, reminders, exportReminders, backup } = useSettingsStore.getState().settings;
   if (!(await ensurePermission(false))) return;
   await configureNotifications();
   if (frequency && reminders) {
@@ -40,12 +41,13 @@ export async function syncReminders(): Promise<void> {
     ];
     await replaceReminderPlan(buildReminderPlan({ frequency, reminders, now: new Date(), todayContexts }));
   }
-  if (exportReminders) await replaceExportReminders(buildExportReminderPlan(exportReminders));
+  if (exportReminders) await replaceExportReminders(buildExportReminderPlan(exportReminders, backup));
 }
 
 /** Lembrete de exportação tocado: gera o arquivo do período que fechou e abre o compartilhamento. */
-function runExportReminder(kind: 'export-weekly' | 'export-monthly'): Promise<void> {
+function runExportReminder(kind: ExportReminderKind): Promise<void> {
   router.navigate('/history');
+  if (kind === 'backup-monthly') return exportBackup();
   const now = new Date();
   if (kind === 'export-weekly') {
     const period = previousWeekPeriod(now);
@@ -108,7 +110,13 @@ export function useReminderSync(): void {
     const offSettings = useSettingsStore.subscribe((state, prev) => {
       const s = state.settings;
       const p = prev.settings;
-      if (s.frequency !== p.frequency || s.reminders !== p.reminders || s.exportReminders !== p.exportReminders) run();
+      if (
+        s.frequency !== p.frequency ||
+        s.reminders !== p.reminders ||
+        s.exportReminders !== p.exportReminders ||
+        s.backup?.monthlyReminder !== p.backup?.monthlyReminder
+      )
+        run();
     });
 
     const offResponses = onReminderResponse(handleResponse);
