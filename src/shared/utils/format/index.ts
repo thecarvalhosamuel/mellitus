@@ -74,6 +74,11 @@ export function formatShortDate(date: Date | string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
+/** "2026-12-22" → "22/12/2026". */
+export function formatDateKey(dateKey: string): string {
+  return dateKey.split('-').reverse().join('/');
+}
+
 /** "Outubro 2024" (month 1–12). */
 export function formatMonthYear(year: number, month: number): string {
   return `${MONTHS[month - 1]} ${year}`;

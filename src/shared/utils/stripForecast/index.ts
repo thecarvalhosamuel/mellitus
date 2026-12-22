@@ -2,10 +2,11 @@ import { DEFAULT_MOMENT_TIMES } from '@/shared/constants/frequency';
 import { FORECAST_MAX_DAYS, PACE_MIN_DAYS, PACE_WINDOW_DAYS } from '@/shared/constants/strips';
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
 import type { FrequencySchedule } from '@/shared/types/schedule';
-import type { StripForecast, StripPace } from '@/shared/types/strips';
+import type { StripForecast, StripLot, StripPace } from '@/shared/types/strips';
 import { getDayMoments } from '@/shared/utils/cycle';
 import { addDays, daysBetween, minutesOfDay, timeToMinutes, toDateKey } from '@/shared/utils/date';
 import { formatNumber } from '@/shared/utils/format';
+import { consumeStrips, splitExpired } from '@/shared/utils/strips';
 
 /** Hoje, um momento ainda conta até este atraso; depois, supõe que não será medido. */
 const LATE_TOLERANCE_MIN = 120;
@@ -45,7 +46,8 @@ export function getStripPace(readings: PaceReading[], firstDateKey: string | nul
 }
 
 type ForecastInput = {
-  balance: number | null;
+  /** O que resta de cada caixa, na ordem de uso. */
+  lots: StripLot[];
   pace: StripPace | null;
   /** Usada enquanto não há registros suficientes para uma média. */
   frequency?: FrequencySchedule;
@@ -71,12 +73,21 @@ function getRemainingToday(uses: ExpectedUse[], todayContexts: MealContext[], no
     .filter((use) => use.minutes === undefined || use.minutes >= minutesOfDay(now) - LATE_TOLERANCE_MIN);
 }
 
+export type StripProjection = {
+  /** Quando a última fita deve ser usada; `null` se passa do prazo máximo. */
+  runOut: StripForecast | null;
+  /** Fitas que devem vencer antes do uso (inteiras, por validade). */
+  wasted: StripLot[];
+};
+
+const totalOf = (lots: StripLot[]) => lots.reduce((sum, lot) => sum + lot.quantity, 0);
+
 /**
- * Dia e momento em que a última fita deve ser usada: anda pelos próximos dias
- * somando o uso esperado de cada momento até gastar o saldo.
+ * Anda pelos próximos dias gastando o uso esperado de cada momento, primeiro das
+ * caixas que vencem antes, até o estoque acabar (por uso ou por vencimento).
  */
-export function forecastStrips({ balance, pace, frequency, now, todayContexts }: ForecastInput): StripForecast | null {
-  if (balance === null || balance <= 0 || (!pace && !frequency)) return null;
+export function projectStrips({ lots, pace, frequency, now, todayContexts }: ForecastInput): StripProjection | null {
+  if (totalOf(lots) <= 0 || (!pace && !frequency)) return null;
 
   const usesFor = (dateKey: string): ExpectedUse[] => {
     if (pace) return pace.moments.map(({ context, perDay, minutes }) => ({ context, uses: perDay, minutes }));
@@ -90,18 +101,28 @@ export function forecastStrips({ balance, pace, frequency, now, todayContexts }:
   };
 
   const todayKey = toDateKey(now);
-  let used = 0;
+  let stock = lots;
+  let lastUse: StripForecast | null = null;
+  const wasted: StripLot[] = [];
   for (let daysLeft = 0; daysLeft <= FORECAST_MAX_DAYS; daysLeft++) {
     const dateKey = addDays(todayKey, daysLeft);
+    const { valid, expired } = splitExpired(stock, dateKey);
+    for (const lot of expired) {
+      const quantity = Math.floor(lot.quantity + EPSILON);
+      if (quantity > 0) wasted.push({ ...lot, quantity });
+    }
+    stock = valid;
+    if (totalOf(stock) <= EPSILON) return { runOut: lastUse, wasted };
+
     const uses = daysLeft === 0 ? getRemainingToday(usesFor(dateKey), todayContexts, now) : usesFor(dateKey);
     for (const { context, uses: amount } of uses) {
-      used += amount;
-      if (amount > 0 && used >= balance - EPSILON) {
-        return { dateKey, context, daysLeft, basis: pace ? 'pace' : 'routine' };
-      }
+      if (amount <= 0) continue;
+      stock = consumeStrips(stock, amount);
+      lastUse = { dateKey, context, daysLeft, basis: pace ? 'pace' : 'routine' };
+      if (totalOf(stock) <= EPSILON) return { runOut: lastUse, wasted };
     }
   }
-  return null;
+  return { runOut: null, wasted };
 }
 
 /** "hoje" / "amanhã" / "em 5 dias". */

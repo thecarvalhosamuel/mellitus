@@ -4,11 +4,11 @@ import { create } from 'zustand';
 import { readingsRepository } from '@/database/repositories/readings';
 import { stripsRepository } from '@/database/repositories/strips';
 import { PACE_WINDOW_DAYS } from '@/shared/constants/strips';
-import type { StripEntry, StripEntryInput, StripPace, StripUsage } from '@/shared/types/strips';
+import type { StripEntry, StripEntryInput, StripLot, StripPace, StripUsage } from '@/shared/types/strips';
 import { addDays, toDateKey } from '@/shared/utils/date';
 import { dayBounds } from '@/shared/utils/readingTime';
 import { getStripPace } from '@/shared/utils/stripForecast';
-import { getFirstPackDate, getStripBalance, validateStripQuantity } from '@/shared/utils/strips';
+import { getFirstPackDate, getStripStock, validateStripQuantity } from '@/shared/utils/strips';
 
 type StripsState = {
   /** Caixas e perdas, da mais recente à mais antiga. */
@@ -17,6 +17,10 @@ type StripsState = {
   usage: StripUsage[];
   /** Fitas restantes; `null` sem nenhuma caixa cadastrada. */
   balance: number | null;
+  /** O que resta de cada caixa, na ordem de uso. */
+  lots: StripLot[];
+  /** Fitas que venceram sem uso (já fora do saldo). */
+  expired: StripLot[];
   /** Média recente de medições; `null` sem caixa cadastrada ou com poucos registros. */
   pace: StripPace | null;
   load(): Promise<void>;
@@ -27,6 +31,9 @@ type StripsState = {
 
 const byNewest = (a: StripEntry, b: StripEntry) =>
   b.dateKey.localeCompare(a.dateKey) || b.createdAt.localeCompare(a.createdAt);
+
+const stockOf = (entries: StripEntry[], usage: StripUsage[]) =>
+  getStripStock(entries, usage) ?? { balance: null, lots: [], expired: [] };
 
 async function loadPace(): Promise<StripPace | null> {
   const todayKey = toDateKey(new Date());
@@ -49,11 +56,11 @@ export const useStripsStore = create<StripsState>()((set, get) => {
   const commit = async (entries: StripEntry[], write: () => Promise<void>) => {
     const { entries: previous, usage } = get();
     const next = [...entries].sort(byNewest);
-    set({ entries: next, balance: getStripBalance(next, usage) });
+    set({ entries: next, ...stockOf(next, usage) });
     try {
       await write();
     } catch (error) {
-      set({ entries: previous, balance: getStripBalance(previous, get().usage) });
+      set({ entries: previous, ...stockOf(previous, get().usage) });
       throw error;
     }
     // Já gravou: uma falha na releitura não pode parecer falha ao salvar.
@@ -64,13 +71,15 @@ export const useStripsStore = create<StripsState>()((set, get) => {
     entries: [],
     usage: [],
     balance: null,
+    lots: [],
+    expired: [],
     pace: null,
 
     async load() {
       const entries = await stripsRepository.list();
       const start = getFirstPackDate(entries);
       const [usage, pace] = start ? await Promise.all([stripsRepository.listUsage(start), loadPace()]) : [[], null];
-      set({ entries, usage, pace, balance: getStripBalance(entries, usage) });
+      set({ entries, usage, pace, ...stockOf(entries, usage) });
     },
 
     async add(input) {

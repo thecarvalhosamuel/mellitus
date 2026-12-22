@@ -1,6 +1,6 @@
-import type { StripEntry, StripEntryKind } from '@/shared/types/strips';
+import type { StripEntry, StripEntryKind, StripUsage } from '@/shared/types/strips';
 
-import { formatStripCount, getStripBalance, getStripLevel, validateStripQuantity } from '.';
+import { formatStripCount, getStripLevel, getStripStock, validateStripQuantity } from '.';
 
 const entry = (kind: StripEntryKind, quantity: number, dateKey: string): StripEntry => ({
   id: `${kind}-${dateKey}`,
@@ -10,7 +10,10 @@ const entry = (kind: StripEntryKind, quantity: number, dateKey: string): StripEn
   createdAt: `${dateKey}T10:00:00.000Z`,
 });
 
-describe('getStripBalance', () => {
+const getStripBalance = (entries: StripEntry[], usage: StripUsage[]) =>
+  getStripStock(entries, usage, '2024-10-24')?.balance ?? null;
+
+describe('getStripStock', () => {
   it('sem caixa cadastrada não há saldo, mesmo com perdas', () => {
     expect(getStripBalance([], [])).toBeNull();
     expect(getStripBalance([entry('lost', 1, '2024-10-01')], [])).toBeNull();
@@ -35,6 +38,33 @@ describe('getStripBalance', () => {
     const usage = [{ dateKey: '2024-10-02', total: 5 }];
     expect(getStripBalance([entry('pack', 3, '2024-10-01')], usage)).toBe(0);
     expect(getStripBalance([entry('pack', 30, '2024-10-05'), entry('pack', 3, '2024-10-01')], usage)).toBe(30);
+  });
+});
+
+describe('getStripStock com validade', () => {
+  const soon = { ...entry('pack', 10, '2024-10-01'), expiresOn: '2024-10-20' };
+  const open = entry('pack', 30, '2024-10-01');
+  const usage = [{ dateKey: '2024-10-20', total: 4 }];
+
+  it('usa primeiro a caixa que vence antes, até o último dia', () => {
+    expect(getStripStock([open, soon], usage, '2024-10-20')).toEqual({
+      balance: 36,
+      lots: [{ quantity: 6, expiresOn: '2024-10-20' }, { quantity: 30 }],
+      expired: [],
+    });
+  });
+
+  it('no dia seguinte, o que sobrou sai do saldo', () => {
+    expect(getStripStock([open, soon], usage, '2024-10-21')).toEqual({
+      balance: 30,
+      lots: [{ quantity: 30 }],
+      expired: [{ quantity: 6, expiresOn: '2024-10-20' }],
+    });
+  });
+
+  it('medição depois do vencimento gasta da caixa válida', () => {
+    const later = [{ dateKey: '2024-10-22', total: 2 }];
+    expect(getStripStock([open, soon], later, '2024-10-24')).toMatchObject({ balance: 28, expired: [{ quantity: 10 }] });
   });
 });
 

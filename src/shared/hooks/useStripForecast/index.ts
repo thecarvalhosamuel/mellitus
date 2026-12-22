@@ -2,16 +2,19 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import { toDateKey } from '@/shared/utils/date';
 import { formatLongDate } from '@/shared/utils/format';
-import { forecastStrips, formatDaysLeft, formatPace } from '@/shared/utils/stripForecast';
+import { getExpiryNotices } from '@/shared/utils/stripExpiry';
+import { formatDaysLeft, formatPace, projectStrips } from '@/shared/utils/stripForecast';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
 import { useStripsStore } from '@/stores/strips';
 
-/** Previsão de quando as fitas acabam, pronta para o StripsCard. */
+/** Previsão de quando as fitas acabam e avisos de validade, prontos para o StripsCard. */
 export function useStripForecast() {
-  const balance = useStripsStore((s) => s.balance);
+  const lots = useStripsStore((s) => s.lots);
+  const expired = useStripsStore((s) => s.expired);
   const pace = useStripsStore((s) => s.pace);
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const today = useReadingsStore((s) => s.today);
@@ -26,9 +29,17 @@ export function useStripForecast() {
 
   return useMemo(() => {
     const todayContexts = [...today, ...skips].map((item) => item.context);
-    const forecast = forecastStrips({ balance, pace, frequency, now: new Date(), todayContexts });
-    if (!forecast) return undefined;
-    return {
+    const now = new Date();
+    const projection = projectStrips({ lots, pace, frequency, now, todayContexts });
+    const expiryNotices = getExpiryNotices({
+      lots,
+      expired,
+      wasted: projection?.wasted ?? null,
+      todayKey: toDateKey(now),
+    });
+    const forecast = projection?.runOut;
+    if (!forecast) return { expiryNotices };
+    const summary = {
       day: formatLongDate(`${forecast.dateKey}T12:00:00`),
       moment: READING_CONTEXTS[forecast.context].label,
       daysLeft: formatDaysLeft(forecast.daysLeft),
@@ -37,5 +48,6 @@ export function useStripForecast() {
           ? `Média de ${formatPace(pace.perDay)} nos últimos ${pace.days} dias.`
           : 'Pela sua rotina programada. Com alguns dias de registro, passa a usar a sua média.',
     };
-  }, [balance, pace, frequency, today, skips]);
+    return { forecast: summary, expiryNotices };
+  }, [lots, expired, pace, frequency, today, skips]);
 }

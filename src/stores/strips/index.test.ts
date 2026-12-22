@@ -62,6 +62,17 @@ it('perdas descontam; editar e excluir recalculam', async () => {
   expect(await stripsRepository.list()).toEqual([{ ...pack, quantity: 50, dateKey: '2024-10-09' }]);
 });
 
+it('grava, troca e remove a validade; caixa vencida não entra no saldo', async () => {
+  const input = { kind: 'pack' as const, quantity: 30, dateKey: '2024-10-10' };
+  const pack = await strips().add({ ...input, expiresOn: '2099-08-31' });
+  expect((await stripsRepository.list())[0].expiresOn).toBe('2099-08-31');
+  await strips().update(pack.id, { ...input, expiresOn: '2024-10-31' });
+  expect(strips()).toMatchObject({ balance: 0, expired: [{ quantity: 30, expiresOn: '2024-10-31' }] });
+  await strips().update(pack.id, { ...input, expiresOn: undefined });
+  expect((await stripsRepository.list())[0].expiresOn).toBeUndefined();
+  expect(strips().balance).toBe(30);
+});
+
 it('registrar e excluir uma medição atualiza o saldo', async () => {
   await strips().add({ kind: 'pack', quantity: 30, dateKey: '2024-10-10' });
   const reading = await useReadingsStore.getState().add({ value: 100, context: 'fasting', timestamp: at(12, 7) });

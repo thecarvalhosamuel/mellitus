@@ -47,7 +47,7 @@ export function HomeScreen() {
       {home.cycle && <CycleScheduleCard {...home.cycle} onSkip={skip.open} onUndoSkip={skip.undo} />}
       <StripsCard
         balance={home.stripBalance}
-        forecast={stripForecast}
+        {...stripForecast}
         onAddPack={strips.openPack}
         onAddLoss={strips.openLoss}
       />

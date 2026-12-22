@@ -1,7 +1,7 @@
 import type { MealContext } from '@/shared/types/reading';
 import type { FrequencySchedule } from '@/shared/types/schedule';
 
-import { forecastStrips, formatDaysLeft, formatPace, getStripPace } from '.';
+import { formatDaysLeft, formatPace, getStripPace, projectStrips } from '.';
 
 const TODAY = '2024-10-24';
 const at = (day: number, h: number, m = 0) => new Date(2024, 9, day, h, m);
@@ -13,6 +13,7 @@ const reading = (context: MealContext, day: number, h: number, source: 'manual' 
 const threeADay = [21, 22, 23].flatMap((d) => [reading('bedtime', d, 22), reading('fasting', d, 7), reading('post-meal-2h', d, 14)]);
 const pace3x = getStripPace(threeADay, '2024-10-21', TODAY);
 const base = { pace: pace3x, now: at(24, 6), todayContexts: [] as MealContext[] };
+const runOut = (input: Parameters<typeof projectStrips>[0]) => projectStrips(input)?.runOut ?? null;
 
 describe('getStripPace', () => {
   it('separa a média por momento, em ordem de horário', () => {
@@ -36,9 +37,9 @@ describe('getStripPace', () => {
   });
 });
 
-describe('forecastStrips', () => {
+describe('projectStrips', () => {
   it('3 por dia com 10 fitas: acabam no jejum do quarto dia', () => {
-    expect(forecastStrips({ ...base, balance: 10 })).toEqual({
+    expect(runOut({ ...base, lots: [{ quantity: 10 }] })).toEqual({
       dateKey: '2024-10-27',
       context: 'fasting',
       daysLeft: 3,
@@ -48,18 +49,18 @@ describe('forecastStrips', () => {
 
   it('desconta o que já foi medido ou pulado hoje', () => {
     const later = { ...base, now: at(24, 8), todayContexts: ['fasting'] as MealContext[] };
-    expect(forecastStrips({ ...later, balance: 2 })).toMatchObject({ dateKey: TODAY, context: 'bedtime', daysLeft: 0 });
-    expect(forecastStrips({ ...later, balance: 3 })).toMatchObject({ dateKey: '2024-10-25', context: 'fasting' });
+    expect(runOut({ ...later, lots: [{ quantity: 2 }] })).toMatchObject({ dateKey: TODAY, context: 'bedtime', daysLeft: 0 });
+    expect(runOut({ ...later, lots: [{ quantity: 3 }] })).toMatchObject({ dateKey: '2024-10-25', context: 'fasting' });
   });
 
   it('momento de hoje que passou há muito tempo não gasta fita', () => {
-    expect(forecastStrips({ ...base, now: at(24, 8, 59), balance: 1 })).toMatchObject({ context: 'fasting', daysLeft: 0 });
-    expect(forecastStrips({ ...base, now: at(24, 9, 1), balance: 1 })).toMatchObject({ context: 'post-meal-2h' });
+    expect(runOut({ ...base, now: at(24, 8, 59), lots: [{ quantity: 1 }] })).toMatchObject({ context: 'fasting', daysLeft: 0 });
+    expect(runOut({ ...base, now: at(24, 9, 1), lots: [{ quantity: 1 }] })).toMatchObject({ context: 'post-meal-2h' });
   });
 
   it('usa médias quebradas', () => {
     const pace = { days: 14, perDay: 0.5, moments: [{ context: 'fasting' as const, perDay: 0.5, minutes: 420 }] };
-    expect(forecastStrips({ ...base, pace, balance: 5 })).toMatchObject({ daysLeft: 9, context: 'fasting' });
+    expect(runOut({ ...base, pace, lots: [{ quantity: 5 }] })).toMatchObject({ daysLeft: 9, context: 'fasting' });
   });
 
   it('sem média, segue a rotina programada, inclusive o ciclo alternado', () => {
@@ -69,7 +70,7 @@ describe('forecastStrips', () => {
       dayA: { label: 'A', moments: [{ context: 'fasting', time: '07:00' }, { context: 'post-meal-2h', time: '14:00' }, { context: 'bedtime', time: '22:00' }] },
       dayB: { label: 'B', moments: [{ context: 'fasting', time: '07:30' }] },
     };
-    expect(forecastStrips({ ...base, pace: null, frequency, balance: 7 })).toEqual({
+    expect(runOut({ ...base, pace: null, frequency, lots: [{ quantity: 7 }] })).toEqual({
       dateKey: '2024-10-26',
       context: 'bedtime',
       daysLeft: 2,
@@ -78,10 +79,32 @@ describe('forecastStrips', () => {
   });
 
   it('sem previsão quando não há saldo, dados ou o prazo é longo demais', () => {
-    expect(forecastStrips({ ...base, balance: null })).toBeNull();
-    expect(forecastStrips({ ...base, balance: 0 })).toBeNull();
-    expect(forecastStrips({ ...base, pace: null, balance: 10 })).toBeNull();
-    expect(forecastStrips({ ...base, balance: 5000 })).toBeNull();
+    expect(runOut({ ...base, lots: [] })).toBeNull();
+    expect(runOut({ ...base, lots: [{ quantity: 0 }] })).toBeNull();
+    expect(runOut({ ...base, pace: null, lots: [{ quantity: 10 }] })).toBeNull();
+    expect(runOut({ ...base, lots: [{ quantity: 5000 }] })).toBeNull();
+  });
+});
+
+describe('projectStrips com validade', () => {
+  it('conta o que deve vencer antes do uso e segue com a próxima caixa', () => {
+    // 3 por dia, valendo hoje e amanhã: usa 6 das 10.
+    const lots = [{ quantity: 10, expiresOn: '2024-10-25' }, { quantity: 3 }];
+    expect(projectStrips({ ...base, lots })).toEqual({
+      wasted: [{ quantity: 4, expiresOn: '2024-10-25' }],
+      runOut: { dateKey: '2024-10-26', context: 'bedtime', daysLeft: 2, basis: 'pace' },
+    });
+  });
+
+  it('se o estoque acaba por vencimento, vale o último uso', () => {
+    expect(projectStrips({ ...base, lots: [{ quantity: 10, expiresOn: TODAY }] })).toMatchObject({
+      wasted: [{ quantity: 7 }],
+      runOut: { dateKey: TODAY, context: 'bedtime' },
+    });
+  });
+
+  it('nada vence se tudo é usado até o último dia', () => {
+    expect(projectStrips({ ...base, lots: [{ quantity: 6, expiresOn: '2024-10-25' }] })?.wasted).toEqual([]);
   });
 });
 

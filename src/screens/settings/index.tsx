@@ -83,7 +83,7 @@ function SettingsContent() {
         loading={settings.saving}
       />
       {/* Fitas e backup são gravados na hora: ficam fora do que depende de "Salvar Preferências". */}
-      <StripsCard balance={stripBalance} forecast={stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
+      <StripsCard balance={stripBalance} {...stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
         <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
       </StripsCard>
       <BackupSection {...backup} />

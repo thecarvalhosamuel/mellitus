@@ -16,6 +16,10 @@ export const STRIP_KIND_LABELS: Record<StripEntryKind, string> = {
   error: 'Com erro',
 };
 
+/** A validade aparece no card a partir deste prazo; vencidas somem do card depois dele. */
+export const STRIP_EXPIRY_NOTICE_DAYS = 30;
+export const STRIP_EXPIRY_REMINDER = { daysBefore: 15, time: '09:00' } as const;
+
 /** Dias completos (sem contar hoje) usados na média de medições. */
 export const PACE_WINDOW_DAYS = 14;
 /** Com menos dias de registro que isso, a previsão usa a rotina programada. */
