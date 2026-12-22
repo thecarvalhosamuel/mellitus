@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { SelectableCard } from '@/components/ui/selectableCard';
-import { StepHeader } from '@/components/ui/stepHeader';
 import { FREQUENCY_LABELS } from '@/shared/constants/frequency';
 import type { FrequencyMode, FrequencySchedule } from '@/shared/types/schedule';
 
@@ -32,13 +31,15 @@ const OPTIONS: FrequencyOption[] = [
   { mode: 'custom', description: 'Escolha quantas vezes e em quais momentos', badge: { label: 'Flexível', tone: 'inRange' } },
 ];
 
-/** Passo 1 — Frequência de controle (DESIGN.md §5.5). */
+/** Frequência de controle (DESIGN.md §5.5). */
 export function FrequencySection({ frequency, onModeChange, onChange, onCyclePositionChange }: FrequencySectionProps) {
   const options = frequency.myRoutine ? [MY_ROUTINE_OPTION, ...OPTIONS] : OPTIONS;
 
   return (
     <Card>
-      <StepHeader step={1} title="Frequência de Controle" />
+      <Text accessibilityRole="header" className="font-bold text-headline-sm text-text-strong">
+        Frequência de controle
+      </Text>
       <View accessibilityRole="radiogroup" accessibilityLabel="Frequência de controle" className="gap-sm">
         {options.map((option) => {
           const selected = option.mode === frequency.mode;

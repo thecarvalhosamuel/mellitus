@@ -2,7 +2,6 @@ import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
-import { StepHeader } from '@/components/ui/stepHeader';
 import { ToggleRow } from '@/components/ui/toggleRow';
 import type { ReminderSettings } from '@/shared/types/settings';
 
@@ -20,13 +19,15 @@ const TIMER_OPTIONS = [
   { value: 2 as const, label: '2 horas (padrão)' },
 ];
 
-/** Passo 2 — Lembretes e notificações (DESIGN.md §5.5). */
+/** Lembretes das medições (DESIGN.md §5.5). */
 export function RemindersSection({ reminders, onChange, showRestDay }: RemindersSectionProps) {
   const set = <K extends keyof ReminderSettings>(key: K) => (value: ReminderSettings[K]) => onChange({ ...reminders, [key]: value });
 
   return (
     <Card>
-      <StepHeader step={2} title="Lembretes e Notificações" />
+      <Text accessibilityRole="header" className="font-bold text-headline-sm text-text-strong">
+        Medições
+      </Text>
       <ToggleRow
         icon="alarm"
         title="Alarmes nos horários"

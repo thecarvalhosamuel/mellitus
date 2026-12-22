@@ -1,6 +1,7 @@
+import { Text } from 'react-native';
+
 import { Card } from '@/components/ui/card';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
-import { StepHeader } from '@/components/ui/stepHeader';
 import type { Appearance } from '@/shared/types/settings';
 
 type AppearanceSectionProps = { value: Appearance; onChange: (value: Appearance) => void };
@@ -15,7 +16,9 @@ const OPTIONS = [
 export function AppearanceSection({ value, onChange }: AppearanceSectionProps) {
   return (
     <Card>
-      <StepHeader step={4} title="Aparência" />
+      <Text accessibilityRole="header" className="font-bold text-headline-sm text-text-strong">
+        Aparência
+      </Text>
       <SegmentedControl accessibilityLabel="Aparência" options={OPTIONS} value={value} onChange={onChange} />
     </Card>
   );

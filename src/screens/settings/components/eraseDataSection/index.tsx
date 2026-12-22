@@ -11,7 +11,7 @@ export function EraseDataSection({ erasing, onErase }: EraseDataSectionProps) {
     <Card>
       <View className="gap-xs">
         <Text accessibilityRole="header" className="font-bold text-headline-sm text-text-strong">
-          Dados do aparelho
+          Apagar dados
         </Text>
         <Text className="font-regular text-body-sm text-text-secondary">
           Apaga leituras, fitas, padrões criados por você, anexos e configurações. O app volta ao início, como recém-instalado.
