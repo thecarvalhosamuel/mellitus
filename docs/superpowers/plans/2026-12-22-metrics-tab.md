@@ -97,13 +97,13 @@ export function getPreviousRange(range: MetricsRange, now = new Date()): Metrics
 
 **Testes:**
 
-- [ ] 7, 14, 30 e 90 dias, com virada de ano
-- [ ] mês em andamento, janeiro → dezembro e 31 de março → fevereiro inteiro
-- [ ] fevereiro encerrado → janeiro inteiro
-- [ ] dia 14: "14 dias" e "Este mês" com anteriores diferentes
-- [ ] intervalo que passa de hoje é cortado
-- [ ] comparação com 2 e 3 leituras, e com 3 leituras das quais 2 têm meta
-- [ ] ajustar os testes atuais, que usam 1 ou 2 leituras
+- [x] 7, 14, 30 e 90 dias, com virada de ano
+- [x] mês em andamento, janeiro → dezembro e 31 de março → fevereiro inteiro
+- [x] fevereiro encerrado → janeiro inteiro
+- [x] dia 14: "14 dias" e "Este mês" com anteriores diferentes
+- [x] intervalo que passa de hoje é cortado
+- [x] comparação com 2 e 3 leituras, e com 3 leituras das quais 2 têm meta
+- [x] ajustar os testes atuais, que usam 1 ou 2 leituras
 
 `getComparisonRanges`, `COMPARISON_PERIODS` e `rankMoments` ficam até a Etapa 5, para o app continuar compilando.
 
