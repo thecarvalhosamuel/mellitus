@@ -1,5 +1,4 @@
 import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
-import { StripsCard } from '@/components/glucose/stripsCard';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { SectionGroup } from '@/components/layout/sectionGroup';
 import { GradientButton } from '@/components/ui/gradientButton';
@@ -20,6 +19,7 @@ import { NotificationPermissionBanner } from './components/notificationPermissio
 import { ProfileSection } from './components/profileSection';
 import { RemindersSection } from './components/remindersSection';
 import { StripEntryList } from './components/stripEntryList';
+import { StripsCard } from './components/stripsCard';
 import { useAppLockSetting } from './useAppLockSetting';
 import { useBackup } from './useBackup';
 import { useEraseData } from './useEraseData';

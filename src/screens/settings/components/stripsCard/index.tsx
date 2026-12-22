@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { STRIP_LEVEL_LABELS } from '@/shared/constants/strips';
 import { useTheme } from '@/shared/hooks/useTheme';
 import type { StripExpiryNotice, StripLevel } from '@/shared/types/strips';
 import { getStripLevel } from '@/shared/utils/strips';
@@ -21,22 +22,21 @@ type StripsCardProps = {
   expiryNotices?: StripExpiryNotice[];
   onAddPack: () => void;
   onAddLoss: () => void;
-  /** Conteúdo extra (ex.: lista de registros em Ajustes). */
+  /** Lista de registros. */
   children?: ReactNode;
 };
 
-const NOTICES: Record<Exclude<StripLevel, 'ok'>, { badge: string; message: string }> = {
-  low: { badge: 'Acabando', message: 'Suas fitas estão acabando. Que tal já providenciar a próxima caixa?' },
-  empty: { badge: 'Sem fitas', message: 'Pelo seu registro, as fitas acabaram. Ao receber novas, adicione aqui.' },
+const MESSAGES: Record<Exclude<StripLevel, 'ok'>, string> = {
+  low: 'Suas fitas estão acabando. Que tal já providenciar a próxima caixa?',
+  empty: 'Pelo seu registro, as fitas acabaram. Ao receber novas, adicione aqui.',
 };
 
 /** Saldo de fitas com aviso de que estão acabando e atalhos para adicionar ou registrar perda. */
 export function StripsCard({ balance, forecast, expiryNotices = [], onAddPack, onAddLoss, children }: StripsCardProps) {
   const { colors } = useTheme();
   const level = balance === null ? 'ok' : getStripLevel(balance);
-  const notice = level === 'ok' ? undefined : NOTICES[level];
 
-  const needsAttention = notice !== undefined || expiryNotices.some((n) => n.attention);
+  const needsAttention = level !== 'ok' || expiryNotices.some((n) => n.attention);
 
   return (
     <Card status={needsAttention ? 'offTarget' : undefined}>
@@ -47,7 +47,7 @@ export function StripsCard({ balance, forecast, expiryNotices = [], onAddPack, o
             Fitas de glicemia
           </Text>
         </View>
-        {notice && <Badge label={notice.badge} tone="offTarget" icon="warning-amber" />}
+        {level !== 'ok' && <Badge label={STRIP_LEVEL_LABELS[level]} tone="offTarget" icon="warning-amber" />}
       </View>
       {balance === null ? (
         <Text className="font-regular text-body-md text-text-secondary">
@@ -63,7 +63,7 @@ export function StripsCard({ balance, forecast, expiryNotices = [], onAddPack, o
               {balance === 1 ? 'fita restante' : 'fitas restantes'}
             </Text>
           </View>
-          {notice && <Text className="font-regular text-body-sm text-text-secondary">{notice.message}</Text>}
+          {level !== 'ok' && <Text className="font-regular text-body-sm text-text-secondary">{MESSAGES[level]}</Text>}
         </View>
       )}
       {forecast && <StripForecast {...forecast} />}
