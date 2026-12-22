@@ -25,12 +25,10 @@ const pct = (fraction: number) => `${(fraction * 100).toFixed(2)}%` as const;
  */
 export function GlycemicRangeBar({ target, alerts, value }: GlycemicRangeBarProps) {
   const zones = getRangeZones(target, alerts);
-  const limits = [...new Set([alerts.hypo, target.min, target.max, alerts.hyper])].filter(
-    (v): v is number => v !== undefined,
-  );
   const pip = getRangePosition(value);
-  const low = target.min ?? alerts.hypo;
+  const low = Math.max(target.min ?? alerts.hypo, alerts.hypo);
   const high = target.max ?? alerts.hyper;
+  const limits = [...new Set([alerts.hypo, low, high, alerts.hyper])];
 
   return (
     <View

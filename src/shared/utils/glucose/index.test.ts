@@ -126,6 +126,17 @@ describe('barra de faixa glicêmica', () => {
     expect(zones.map((z) => z.family)).toEqual(['danger', 'inRange', 'offTarget', 'danger']);
   });
 
+  it('meta mínima abaixo do alerta de hipo não sobrepõe zonas', () => {
+    const zones = getRangeZones({ min: 66, max: 94 }, alerts);
+    expect(zones.map((z) => [z.family, z.from, z.to])).toEqual([
+      ['danger', 40, 70],
+      ['inRange', 70, 94],
+      ['offTarget', 94, 200],
+      ['danger', 200, 300],
+    ]);
+    expect(zones.reduce((sum, z) => sum + z.width, 0)).toBeCloseTo(1);
+  });
+
   it('posiciona o pip e limita aos extremos', () => {
     expect(getRangePosition(40)).toBe(0);
     expect(getRangePosition(300)).toBe(1);

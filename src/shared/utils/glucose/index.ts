@@ -74,7 +74,8 @@ const scalePosition = (value: number) => {
  */
 export function getRangeZones(target: TargetRange, alerts: Pick<GlucoseAlerts, 'hypo' | 'hyper'>): RangeZone[] {
   const { min: scaleMin, max: scaleMax } = RANGE_BAR_SCALE;
-  const low = target.min ?? alerts.hypo;
+  // Meta mínima abaixo do alerta: o perigo tem precedência, como na classificação.
+  const low = Math.max(target.min ?? alerts.hypo, alerts.hypo);
   const high = target.max ?? alerts.hyper;
   const edges: [StatusFamily, number, number][] = [
     ['danger', scaleMin, alerts.hypo],
