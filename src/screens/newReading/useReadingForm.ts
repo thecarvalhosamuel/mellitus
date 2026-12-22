@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useToast } from '@/shared/hooks/useToast';
@@ -11,21 +11,20 @@ import {
   getScheduleCycleDay,
   suggestReadingContext,
 } from '@/shared/utils/cycle';
-import { toDateKey } from '@/shared/utils/date';
 import { classifyReading, isValidManualValue } from '@/shared/utils/glucose';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
-import { useSkipsStore } from '@/stores/skips';
 
-import { useEditMoment } from './useEditMoment';
+import { useReadingMoment } from './useReadingMoment';
 
 const DEFAULT_VALUE = 110;
 
 /**
  * Estado e regras do modal de glicemia (DESIGN.md §5.1). Sem `existing`, registra
- * uma nova leitura no instante do salvar; com `existing`, edita (inclusive data e
- * hora) ou exclui. O dia do ciclo só é recalculado se a leitura mudar de dia.
+ * uma nova leitura (no instante do salvar, se a data e a hora não forem alteradas);
+ * com `existing`, edita ou exclui. Na edição, o dia do ciclo só é recalculado se a
+ * leitura mudar de dia.
  */
 export function useReadingForm(existing?: GlucoseReading) {
   const toast = useToast();
@@ -33,34 +32,24 @@ export function useReadingForm(existing?: GlucoseReading) {
   const patterns = usePatternsStore((s) => s.patterns);
   const active = usePatternsStore((s) => s.active);
   const frequency = useSettingsStore((s) => s.settings.frequency);
-  const today = useReadingsStore((s) => s.today);
-  const skips = useSkipsStore((s) => s.today);
   const lastValue = useReadingsStore((s) => s.recent[0]?.value);
 
   // Na edição, a leitura segue o padrão em que foi registrada (se ainda existir).
   const pattern = (existing && patterns.find((p) => p.id === existing.patternId)) || active;
 
-  // Data e hora: só editáveis na edição.
-  const moment = useEditMoment(existing);
+  const moment = useReadingMoment(existing);
 
-  // Rotina do dia da leitura (hoje no registro novo; o novo dia, se a edição mudou o dia).
-  const routine = useMemo(() => {
-    const dayKey = isEdit ? moment.dateKey : toDateKey(new Date());
-    const moments = frequency ? getDayMoments(frequency, dayKey) : [];
-    const doneContexts = isEdit ? moment.dayContexts : today.map((r) => r.context);
-    return {
-      moments,
-      doneContexts,
-      // Momento pulado não é sugerido, mas ainda pode ser escolhido à mão.
-      pending: getPendingMoments(moments, doneContexts, isEdit ? [] : skips.map((s) => s.context)),
-      cycleDay: frequency ? getScheduleCycleDay(frequency, dayKey) : undefined,
-    };
-  }, [frequency, isEdit, moment.dateKey, moment.dayContexts, today, skips]);
+  // Rotina do dia da leitura (hoje, ou o dia escolhido).
+  const moments = frequency ? getDayMoments(frequency, moment.dateKey) : [];
+  const cycleDay = frequency ? getScheduleCycleDay(frequency, moment.dateKey) : undefined;
 
   const [value, setValue] = useState<number | undefined>(existing?.value ?? lastValue ?? DEFAULT_VALUE);
-  const [context, setContext] = useState<MealContext>(
-    () => existing?.context ?? suggestReadingContext(new Date(), routine.pending),
-  );
+  // Até a pessoa escolher, a sugestão acompanha a data e a hora. Momento pulado
+  // não é sugerido, mas ainda pode ser escolhido à mão.
+  const [chosenContext, setContext] = useState<MealContext | undefined>(existing?.context);
+  const context =
+    chosenContext ??
+    suggestReadingContext(moment.when, getPendingMoments(moments, moment.doneContexts, moment.skippedContexts));
   const [note, setNote] = useState(existing?.note ?? '');
   const [insulinUnits, setInsulinUnits] = useState<number | undefined>(existing?.insulinUnits);
   const [isCorrection, setIsCorrection] = useState(existing?.isCorrection ?? false);
@@ -74,26 +63,22 @@ export function useReadingForm(existing?: GlucoseReading) {
   const save = async () => {
     if (!valid || momentError || saving) return;
     setSaving(true);
+    setContext(context); // a gravação muda a rotina do dia; a escolha na tela não deve mudar junto
+    const cycle = { cycleDay, cycleSlot: cycleDay ? getCycleSlot(moments, moment.doneContexts, context) : undefined };
     const fields = { value, context, note, insulinUnits, isCorrection: isCorrection && insulinUnits !== undefined };
     try {
       if (existing) {
         await useReadingsStore.getState().update(existing.id, {
           ...fields,
           timestamp: moment.timestamp ?? existing.timestamp,
-          ...(moment.dateChanged
-            ? {
-                cycleDay: routine.cycleDay,
-                cycleSlot: routine.cycleDay ? getCycleSlot(routine.moments, routine.doneContexts, context) : undefined,
-              }
-            : { cycleDay: existing.cycleDay, cycleSlot: existing.cycleSlot }),
+          ...(moment.dateChanged ? cycle : { cycleDay: existing.cycleDay, cycleSlot: existing.cycleSlot }),
         });
         toast.success('Registro atualizado.');
       } else {
         await useReadingsStore.getState().add({
           ...fields,
-          timestamp: new Date().toISOString(),
-          cycleDay: routine.cycleDay,
-          cycleSlot: routine.cycleDay ? getCycleSlot(routine.moments, routine.doneContexts, context) : undefined,
+          timestamp: moment.timestamp ?? new Date().toISOString(),
+          ...cycle,
         });
         toast.success(`Registro de ${value} mg/dL salvo com sucesso!`);
       }

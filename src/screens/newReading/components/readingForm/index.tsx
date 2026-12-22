@@ -24,8 +24,7 @@ export function ReadingForm({ existing }: ReadingFormProps) {
         style={{ maxHeight: height * 0.6, flexShrink: 1 }}
         contentContainerClassName="gap-lg pb-sm"
         keyboardShouldPersistTaps="handled">
-        {/* Data e hora só mudam na edição; o registro novo usa o instante do salvar. */}
-        {form.isEdit && <ReadingDateTimeField {...form.moment} />}
+        <ReadingDateTimeField {...form.moment} />
         <GlucoseValueInput value={form.value} onChange={form.setValue} preview={form.preview} error={form.valueError} />
         <View className="gap-sm">
           <Text className="font-bold text-label-sm uppercase text-text-muted">Momento da leitura</Text>

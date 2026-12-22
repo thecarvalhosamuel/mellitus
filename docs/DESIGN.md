@@ -314,6 +314,7 @@ Ordem vertical (gap 16):
 
 **Modal "Registrar Glicemia"** (bottom sheet):
 - Header: ícone `water_drop` em círculo + título + botão fechar.
+- "DATA E HORA": começa em "agora". O campo de data ("Hoje, 24 de Outubro") abre um calendário mensal em bottom sheet, de 30 dias atrás até hoje; ao lado, o horário. Sem alteração, vale o instante do salvar.
 - "VALOR MEDIDO": stepper − [110 mg/dL] + (limites 40–450); badge dinâmico ("Faixa Normal Esperada" / alto / baixo conforme o padrão ativo).
 - "Momento da Leitura": grid 2×2 — 2h Pós-Almoço · Pré-Jantar · Ao Deitar · Outro / Lanche (seleção única com `check`). Sugerir pré-seleção com base no horário e no ciclo do dia.
 - CTA "Salvar Medição" (ícone `save`) → fecha e mostra toast "Registro de {valor} mg/dL salvo com sucesso!".

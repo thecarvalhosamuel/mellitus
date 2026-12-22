@@ -17,10 +17,10 @@ export function combineDateAndTime(dateKey: string, time: string): Date {
   return new Date(y, m - 1, d, h, min);
 }
 
-/** Intervalo [início, fim) de um dia local em ISO, para consultar as leituras do dia. */
-export function dayBoundsIso(dateKey: string): [string, string] {
+/** Intervalo [início, fim) de um dia local, para consultar o que foi registrado nele. */
+export function dayBounds(dateKey: string): [Date, Date] {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return [new Date(y, m - 1, d).toISOString(), new Date(y, m - 1, d + 1).toISOString()];
+  return [new Date(y, m - 1, d), new Date(y, m - 1, d + 1)];
 }
 
 /**
@@ -30,24 +30,6 @@ export function dayBoundsIso(dateKey: string): [string, string] {
 export function oldestDateKey(now: Date = new Date(), keepKey?: string): string {
   const limit = addDays(toDateKey(now), -MAX_BACKDATE_DAYS);
   return keepKey && keepKey < limit ? keepKey : limit;
-}
-
-/** Limites do seletor de dia: do dia mais antigo aceito até hoje. */
-export function getDateStepLimits(dateKey: string, now: Date = new Date(), keepKey?: string) {
-  return {
-    canGoBack: dateKey > oldestDateKey(now, keepKey),
-    canGoForward: dateKey < toDateKey(now),
-  };
-}
-
-/** Dia anterior/seguinte, sem passar de hoje nem do dia mais antigo aceito. */
-export function stepDateKey(dateKey: string, delta: 1 | -1, now: Date = new Date(), keepKey?: string): string {
-  const today = toDateKey(now);
-  const oldest = oldestDateKey(now, keepKey);
-  const next = addDays(dateKey, delta);
-  if (next > today) return today;
-  if (next < oldest) return oldest;
-  return next;
 }
 
 /** Mensagem de erro do momento escolhido, ou `undefined` se ele serve. */

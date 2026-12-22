@@ -1,8 +1,6 @@
 import {
   combineDateAndTime,
-  getDateStepLimits,
-  MAX_BACKDATE_DAYS,
-  stepDateKey,
+  oldestDateKey,
   toTimeString,
   validateReadingMoment,
 } from '.';
@@ -30,22 +28,15 @@ describe('data e hora do registro', () => {
     expect(validateReadingMoment('2026-10-25', '08:00', now)).toBeDefined(); // 31 dias
   });
 
-  it('o seletor de dia não passa de hoje nem do limite', () => {
-    expect(getDateStepLimits('2026-11-25', now)).toEqual({ canGoBack: true, canGoForward: false });
-    expect(stepDateKey('2026-11-25', 1, now)).toBe('2026-11-25');
-    expect(stepDateKey('2026-11-25', -1, now)).toBe('2026-11-24');
-    const oldest = '2026-10-26';
-    expect(MAX_BACKDATE_DAYS).toBe(30);
-    expect(getDateStepLimits(oldest, now)).toEqual({ canGoBack: false, canGoForward: true });
-    expect(stepDateKey(oldest, -1, now)).toBe(oldest);
+  it('o calendário começa 30 dias atrás', () => {
+    expect(oldestDateKey(now)).toBe('2026-10-26');
+    expect(oldestDateKey(now, '2026-11-20')).toBe('2026-10-26');
   });
 
   it('na edição, uma leitura mais antiga que o limite mantém o próprio dia', () => {
     const original = '2026-09-10';
     expect(validateReadingMoment(original, '08:00', now, original)).toBeUndefined();
     expect(validateReadingMoment('2026-09-09', '08:00', now, original)).toBeDefined();
-    expect(getDateStepLimits(original, now, original)).toEqual({ canGoBack: false, canGoForward: true });
-    expect(stepDateKey(original, -1, now, original)).toBe(original);
-    expect(stepDateKey(original, 1, now, original)).toBe('2026-09-11');
+    expect(oldestDateKey(now, original)).toBe(original);
   });
 });
