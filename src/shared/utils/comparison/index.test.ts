@@ -5,10 +5,8 @@ import {
   buildComparisonRows,
   clampRange,
   formatDateRange,
-  getComparisonRanges,
   getMetricsRange,
   getPreviousRange,
-  rankMoments,
 } from '.';
 
 const reading = (context: MealContext, status: GlucoseStatus, value = 100): GlucoseReading => ({
@@ -21,44 +19,6 @@ const reading = (context: MealContext, status: GlucoseStatus, value = 100): Gluc
 });
 const many = (n: number, context: MealContext, status: GlucoseStatus, value?: number) =>
   Array.from({ length: n }, () => reading(context, status, value));
-
-describe('getComparisonRanges', () => {
-  const now = new Date(2026, 11, 22, 15);
-
-  it('últimos N dias contra os N dias imediatamente antes', () => {
-    expect(getComparisonRanges('last-7', now)).toEqual({
-      current: { from: new Date(2026, 11, 16), to: new Date(2026, 11, 23) },
-      previous: { from: new Date(2026, 11, 9), to: new Date(2026, 11, 16) },
-    });
-    expect(getComparisonRanges('last-30', now)).toEqual({
-      current: { from: new Date(2026, 10, 23), to: new Date(2026, 11, 23) },
-      previous: { from: new Date(2026, 9, 24), to: new Date(2026, 10, 23) },
-    });
-  });
-
-  it('mês até hoje contra os mesmos dias do mês passado', () => {
-    expect(getComparisonRanges('current-month', now)).toEqual({
-      current: { from: new Date(2026, 11, 1), to: new Date(2026, 11, 23) },
-      previous: { from: new Date(2026, 10, 1), to: new Date(2026, 10, 23) },
-    });
-  });
-
-  it('mês passado mais curto não invade o mês atual; janeiro volta para dezembro', () => {
-    expect(getComparisonRanges('current-month', new Date(2026, 2, 31)).previous).toEqual({
-      from: new Date(2026, 1, 1),
-      to: new Date(2026, 2, 1),
-    });
-    expect(getComparisonRanges('current-month', new Date(2026, 0, 5)).previous).toEqual({
-      from: new Date(2025, 11, 1),
-      to: new Date(2025, 11, 6),
-    });
-  });
-
-  it('rótulo mostra o último dia incluído', () => {
-    expect(formatDateRange(getComparisonRanges('last-7', now).current)).toBe('16 Dez a 22 Dez');
-    expect(formatDateRange(getComparisonRanges('current-month', new Date(2026, 11, 1)).current)).toBe('1 Dez');
-  });
-});
 
 describe('períodos da tab Métricas', () => {
   const now = new Date(2026, 11, 22, 15);
@@ -116,39 +76,9 @@ describe('períodos da tab Métricas', () => {
   });
 });
 
-describe('rankMoments', () => {
-  it('ordena pela porcentagem fora da meta e compara com o período anterior', () => {
-    const current = [
-      ...many(3, 'fasting', 'in-range'),
-      ...many(1, 'fasting', 'above-target'),
-      ...many(1, 'post-dinner', 'in-range'),
-      ...many(1, 'post-dinner', 'above-target'),
-      ...many(1, 'post-dinner', 'severe-hyper'),
-      ...many(1, 'post-dinner', 'hypo'),
-    ];
-    const previous = [...many(1, 'post-dinner', 'in-range'), ...many(1, 'post-dinner', 'above-target')];
-    expect(rankMoments(current, previous)).toEqual([
-      { context: 'post-dinner', total: 4, outside: 3, above: 2, below: 1, share: 0.75, previousShare: 0.5, fewReadings: false },
-      { context: 'fasting', total: 4, outside: 1, above: 1, below: 0, share: 0.25, previousShare: null, fewReadings: false },
-    ]);
-  });
-
-  it('poucas medições vão para o fim, mesmo com 100% fora', () => {
-    const ranks = rankMoments([...many(1, 'overnight', 'hypo'), ...many(2, 'fasting', 'in-range'), ...many(1, 'fasting', 'hypo')], []);
-    expect(ranks.map((r) => [r.context, r.fewReadings])).toEqual([['fasting', false], ['overnight', true]]);
-  });
-
-  it('empate na porcentagem: mais leituras fora vem antes', () => {
-    const ranks = rankMoments([...many(3, 'fasting', 'hypo'), ...many(5, 'bedtime', 'above-target')], []);
-    expect(ranks.map((r) => r.context)).toEqual(['bedtime', 'fasting']);
-  });
-
-  it('ignora leituras sem meta e momentos sempre no alvo', () => {
-    const current = [...many(4, 'bedtime', 'no-target'), ...many(3, 'fasting', 'in-range')];
-    expect(rankMoments(current, [])).toEqual([]);
-    const mixed = rankMoments([...many(3, 'bedtime', 'hypo'), ...many(4, 'bedtime', 'no-target')], many(2, 'bedtime', 'no-target'));
-    expect(mixed[0]).toMatchObject({ total: 3, share: 1, previousShare: null });
-  });
+it('formatDateRange mostra o último dia incluído', () => {
+  expect(formatDateRange(getMetricsRange('last-7', new Date(2026, 11, 22)))).toBe('16 Dez a 22 Dez');
+  expect(formatDateRange(getMetricsRange('current-month', new Date(2026, 11, 1)))).toBe('1 Dez');
 });
 
 describe('buildComparisonRows', () => {

@@ -312,20 +312,20 @@ src/screens/metrics/
     └── regularityCard/
 ```
 
-- [ ] `useMetrics`: recarrega no foco e devolve `buildMetrics(data)` com `useMemo`, as linhas da comparação e os rótulos de data. Erro mostra toast.
-- [ ] `MetricsScreen`: só compõe os cards e trata os quatro estados da seção 5 da especificação.
-- [ ] `summaryCard`: abaixo da amostra mínima, mostra "poucas medições" e esconde a barra.
-- [ ] `momentMetricRow`: ícone, momento, média, mín–máx, barra, nº de medições e % fora no período anterior. "Sem meta" no lugar da barra quando `tirCount` é 0.
-- [ ] `eventsCard`: crimson só nas contagens maiores que zero. Com zero nas três, mostra o texto de sem ocorrências.
-- [ ] `mealEffectCard`: a variação usa cor neutra; mostra o texto fixo sobre os pares.
-- [ ] `regularityCard`: "18 de 30 dias", medições por dia, total de puladas e as 3 anotações mais recentes.
-- [ ] Cada linha é lida como um único elemento, com `accessibilityLabel` completo.
-- [ ] Aba `metrics/index` (`title: 'Métricas'`, `subtitle: 'Métricas E Tendências'`, ícone `insights`) entre Histórico e Metas.
-- [ ] Início: `onCompare` vira `onSeeMetrics`; botão "Ver métricas", que chama `router.navigate('/metrics')`.
-- [ ] `TimeInRangeBar`: "Tempo no alvo" vira "Leituras no alvo" no rótulo de acessibilidade.
-- [ ] `reloadAppData` usa o novo store.
-- [ ] Remover `screens/comparePeriods`, `app/comparePeriods`, o `Stack.Screen`, `stores/comparison`, `getComparisonRanges`, `COMPARISON_PERIODS`, `rankMoments` e seus testes.
-- [ ] `grep -rn "comparePeriods\|useComparisonStore\|rankMoments" src` sem resultados.
+- [x] `useMetrics`: recarrega no foco e devolve `buildMetrics(data)` com `useMemo`, as linhas da comparação e os rótulos de data. Erro mostra toast.
+- [x] `MetricsScreen`: só compõe os cards e trata os quatro estados da seção 5 da especificação.
+- [x] `summaryCard`: abaixo da amostra mínima, mostra "poucas medições" e esconde a barra.
+- [x] `momentMetricRow`: ícone, momento, média, mín–máx, barra, nº de medições e % fora no período anterior. "Sem meta" no lugar da barra quando `tirCount` é 0.
+- [x] `eventsCard`: crimson só nas contagens maiores que zero. Com zero nas três, mostra o texto de sem ocorrências.
+- [x] `mealEffectCard`: a variação usa cor neutra; mostra o texto fixo sobre os pares.
+- [x] `regularityCard`: "18 de 30 dias", medições por dia, total de puladas e as 3 anotações mais recentes.
+- [x] Cada linha é lida como um único elemento, com `accessibilityLabel` completo.
+- [x] Aba `metrics/index` (`title: 'Métricas'`, `subtitle: 'Métricas E Tendências'`, ícone `insights`) entre Histórico e Metas.
+- [x] Início: `onCompare` vira `onSeeMetrics`; botão "Ver métricas", que chama `router.navigate('/metrics')`.
+- [x] `TimeInRangeBar`: "Tempo no alvo" vira "Leituras no alvo" no rótulo de acessibilidade.
+- [x] `reloadAppData` usa o novo store.
+- [x] Remover `screens/comparePeriods`, `app/comparePeriods`, o `Stack.Screen`, `stores/comparison`, `getComparisonRanges`, `COMPARISON_PERIODS`, `rankMoments` e seus testes.
+- [x] `grep -rn "comparePeriods\|useComparisonStore\|rankMoments" src` sem resultados.
 
 **Commit:** `feat: tab Métricas no lugar de Comparar períodos`
 

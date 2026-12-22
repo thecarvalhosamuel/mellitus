@@ -1,5 +1,9 @@
 import { FEW_READINGS, MEAL_PAIR_MINUTES, MIN_SAMPLE } from '@/shared/constants/metrics';
-import type { MealGroup } from '@/shared/types/metrics';
+import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import type { MealGroup, MomentCount } from '@/shared/types/metrics';
+import type { GlucoseReading } from '@/shared/types/reading';
+import { formatGlucose, formatReadingMoment } from '@/shared/utils/format';
+import type { PeriodStats } from '@/shared/utils/stats';
 
 // Textos das métricas, iguais na tela, no PDF e na planilha.
 
@@ -15,6 +19,26 @@ export function formatChange(value: number): string {
   if (rounded === 0) return '0';
   return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)}`;
 }
+
+export const formatReadings = (count: number) => `${count} ${count === 1 ? 'medição' : 'medições'}`;
+
+export const formatPairs = (count: number) => `${count} ${count === 1 ? 'par' : 'pares'}`;
+
+export const formatMomentMean = ({ mean, count }: PeriodStats) => formatSample(mean, count, formatGlucose);
+
+/** "80–140", ou um valor só quando mínima e máxima são iguais. */
+export function formatSpread({ min, max }: PeriodStats): string {
+  if (!min || !max) return '—';
+  return min.value === max.value ? String(min.value) : `${min.value}–${max.value}`;
+}
+
+/** "Madrugada (2) · Jejum (1)" */
+export const formatMomentCounts = (moments: MomentCount[]) =>
+  moments.map(({ context, count }) => `${READING_CONTEXTS[context].label} (${count})`).join(' · ');
+
+/** "Ontem às 07:30 · 65 mg/dL" */
+export const formatLastEvent = (reading: GlucoseReading, now?: Date) =>
+  `${formatReadingMoment(reading.timestamp, now)} · ${reading.value} mg/dL`;
 
 export const MEAL_GROUP_LABELS: Record<MealGroup, string> = {
   'one-hour': '1h após a refeição',

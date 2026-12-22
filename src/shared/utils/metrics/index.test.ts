@@ -4,7 +4,7 @@ import type { SkippedMoment } from '@/shared/types/schedule';
 import { getMetricsRange } from '@/shared/utils/comparison';
 
 import { buildMetrics } from '.';
-import { formatChange, formatSample } from './format';
+import { formatChange, formatLastEvent, formatMomentCounts, formatSample, formatSpread } from './format';
 
 const now = new Date(2026, 11, 22, 15);
 const range = getMetricsRange('last-30', now); // 23/11 a 22/12
@@ -158,6 +158,19 @@ describe('formatação', () => {
     expect(formatSample(null, 5, String)).toBe('—');
     expect(formatSample(100, 2, String)).toBe('poucas medições');
     expect(formatSample(100, 3, String)).toBe('100');
+  });
+
+  it('faixa de valores, momentos e última ocorrência', () => {
+    const { stats } = build({
+      readings: [reading('fasting', 'in-range', iso(12, 1), 80), reading('fasting', 'in-range', iso(12, 2), 140)],
+    });
+    expect(formatSpread(stats)).toBe('80–140');
+    expect(formatSpread(build({ readings: many(2, 'fasting', 'in-range') }).stats)).toBe('100');
+    expect(formatSpread(build().stats)).toBe('—');
+    expect(formatMomentCounts([{ context: 'overnight', count: 2 }, { context: 'fasting', count: 1 }])).toBe(
+      'Madrugada (2) · Jejum (1)',
+    );
+    expect(formatLastEvent(reading('fasting', 'hypo', iso(12, 21), 65), now)).toBe('Ontem às 07:00 · 65 mg/dL');
   });
 
   it('formatChange mostra o sinal do valor arredondado', () => {

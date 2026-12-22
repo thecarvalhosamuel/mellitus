@@ -23,7 +23,7 @@ type GlucoseCurveSectionProps = {
   readings: GlucoseReading[];
   stats: PeriodStats;
   target: TargetRange;
-  onCompare: () => void;
+  onSeeMetrics: () => void;
 };
 
 /** Curva Glicêmica: legenda, filtro de período, gráfico e estatísticas (DESIGN.md §5.1). */
@@ -63,7 +63,7 @@ export function GlucoseCurveSection(props: GlucoseCurveSectionProps) {
           {stats.tirCount > 0 && <TimeInRangeBar tir={stats.tir} />}
         </>
       )}
-      <Button label="Comparar períodos" variant="secondary" icon="compare-arrows" onPress={props.onCompare} />
+      <Button label="Ver métricas" variant="secondary" icon="insights" onPress={props.onSeeMetrics} />
     </Card>
   );
 }

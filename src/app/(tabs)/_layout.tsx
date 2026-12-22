@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/stores/settings';
 const TABS: { name: string; title: string; subtitle: string; icon: IconName }[] = [
   { name: 'index', title: 'Início', subtitle: 'Início', icon: 'ssid-chart' },
   { name: 'history', title: 'Histórico', subtitle: 'Histórico E Registros', icon: 'calendar-month' },
+  { name: 'metrics/index', title: 'Métricas', subtitle: 'Métricas E Tendências', icon: 'insights' },
   { name: 'goals', title: 'Metas', subtitle: 'Metas E Padrões', icon: 'track-changes' },
   { name: 'settings/index', title: 'Ajustes', subtitle: 'Configurações E Frequência', icon: 'tune' },
 ];

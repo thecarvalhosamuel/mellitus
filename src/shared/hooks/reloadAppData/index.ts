@@ -1,6 +1,5 @@
 import { monthKeyOf } from '@/shared/utils/history';
 import { computeStats } from '@/shared/utils/stats';
-import { useComparisonStore } from '@/stores/comparison';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useHistoryStore } from '@/stores/history';
 import { useImportStore } from '@/stores/import';
@@ -14,7 +13,6 @@ import { useStripsStore } from '@/stores/strips';
 /** Descarta o que está em memória e relê o banco, depois de apagar ou restaurar todos os dados. */
 export async function reloadAppData(now: Date = new Date()): Promise<void> {
   useImportStore.getState().clear();
-  useComparisonStore.getState().clear();
   useMetricsStore.getState().clear();
   // Início e Histórico recarregam ao receber o foco.
   useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], months: [], loaded: false });

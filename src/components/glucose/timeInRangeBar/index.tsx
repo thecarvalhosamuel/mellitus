@@ -32,7 +32,7 @@ export function TimeInRangeBar({ tir }: TimeInRangeBarProps) {
   return (
     <View
       accessible
-      accessibilityLabel={`Tempo no alvo: ${SEGMENTS.map((s) => `${s.label} ${formatPercent(tir[s.key])}`).join(', ')}`}
+      accessibilityLabel={`Leituras no alvo: ${SEGMENTS.map((s) => `${s.label} ${formatPercent(tir[s.key])}`).join(', ')}`}
       className="gap-sm">
       <View className="h-2.5 flex-row overflow-hidden rounded-full bg-track">
         {SEGMENTS.map((segment) => (

@@ -63,7 +63,7 @@ export function HomeScreen() {
             readings={home.curve.readings}
             stats={home.curve.stats}
             target={home.curve.target}
-            onCompare={() => router.push('/comparePeriods')}
+            onSeeMetrics={() => router.navigate('/metrics')}
           />
           <RecentReadingsSection readings={home.recentReadings} onSeeAll={() => router.navigate('/history')} />
         </SectionGroup>
