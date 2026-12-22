@@ -25,7 +25,7 @@ export function useEraseData() {
   const confirmTwice = () =>
     Alert.alert(
       'Apagar todos os dados?',
-      'Serão apagados as leituras, os padrões que você criou, os anexos, o nome e as configurações deste aparelho.',
+      'Serão apagados as leituras, o controle de fitas, os padrões que você criou, os anexos, o nome e as configurações deste aparelho.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {

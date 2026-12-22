@@ -14,7 +14,7 @@ export function EraseDataSection({ erasing, onErase }: EraseDataSectionProps) {
           Dados do aparelho
         </Text>
         <Text className="font-regular text-body-sm text-text-secondary">
-          Apaga leituras, padrões criados por você, anexos e configurações. O app volta ao início, como recém-instalado.
+          Apaga leituras, fitas, padrões criados por você, anexos e configurações. O app volta ao início, como recém-instalado.
         </Text>
       </View>
       <Button

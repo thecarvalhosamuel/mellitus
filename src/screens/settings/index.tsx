@@ -1,8 +1,12 @@
+import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
+import { StripsCard } from '@/components/glucose/stripsCard';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { GradientButton } from '@/components/ui/gradientButton';
 import { InfoBanner } from '@/components/ui/infoBanner';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
+import { useStripEntry } from '@/shared/hooks/useStripEntry';
 import { useSettingsStore } from '@/stores/settings';
+import { useStripsStore } from '@/stores/strips';
 
 import { AppearanceSection } from './components/appearanceSection';
 import { ExportSection } from './components/exportSection';
@@ -11,6 +15,7 @@ import { HealthIntegrationTile } from './components/healthIntegrationTile';
 import { NotificationPermissionBanner } from './components/notificationPermissionBanner';
 import { ProfileSection } from './components/profileSection';
 import { RemindersSection } from './components/remindersSection';
+import { StripEntryList } from './components/stripEntryList';
 import { EraseDataSection } from './components/eraseDataSection';
 import { useEraseData } from './useEraseData';
 import { useSettings } from './useSettings';
@@ -24,6 +29,9 @@ export function SettingsScreen() {
 function SettingsContent() {
   const settings = useSettings();
   const eraser = useEraseData();
+  const strips = useStripEntry();
+  const stripEntries = useStripsStore((s) => s.entries);
+  const stripBalance = useStripsStore((s) => s.balance);
   const permission = useNotificationPermission();
   const showPermission =
     settings.wantsNotifications && permission.status !== null && permission.status !== 'granted';
@@ -69,7 +77,12 @@ function SettingsContent() {
         disabled={!settings.dirty}
         loading={settings.saving}
       />
+      {/* Fitas são gravadas na hora: ficam fora do que depende de "Salvar Preferências". */}
+      <StripsCard balance={stripBalance} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
+        <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
+      </StripsCard>
       <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
+      <StripEntrySheet {...strips.sheet} />
     </ScreenContainer>
   );
 }
