@@ -3,6 +3,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
 import type { ExportReminderKind, ExportReminderPlanItem } from '@/shared/utils/exportReminders';
+import type { StripExpiryReminder } from '@/shared/types/strips';
 import type { ReminderPlanItem } from '@/shared/utils/reminders';
 
 // Notificações locais (sem push nem servidor). Este módulo só fala com o sistema;
@@ -12,6 +13,7 @@ const CATEGORY = 'reading-reminder';
 const CHANNELS = { reminders: 'reminders', safety: 'safety', hypo: 'hypo-alerts', reports: 'reports' } as const;
 const EXPORT_IDS: ExportReminderKind[] = ['export-weekly', 'export-monthly', 'backup-monthly'];
 const PLAN_PREFIXES = ['moment-', 'gentle-', 'safety-'];
+const STRIP_EXPIRY_KIND = 'strip-expiry';
 const POST_MEAL_ID = 'post-meal-timer';
 
 export const ACTION_SNOOZE = 'snooze';
@@ -178,9 +180,27 @@ export async function replaceExportReminders(plan: ExportReminderPlanItem[]): Pr
   }
 }
 
+/** Substitui os lembretes de validade das fitas. */
+export async function replaceStripExpiryReminders(plan: StripExpiryReminder[]): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier.startsWith(STRIP_EXPIRY_KIND))
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+  for (const { id, title, body, date } of plan) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: id,
+      content: { title, body, data: { kind: STRIP_EXPIRY_KIND } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNELS.reminders },
+    });
+  }
+}
+
 export type ReminderResponse = { id: string } & (
   | { action: 'snooze' | 'register'; content: Notifications.NotificationContent }
   | { action: 'export'; kind: ExportReminderKind }
+  | { action: 'strips' }
 );
 
 function toResponse(event: Notifications.NotificationResponse): ReminderResponse {
@@ -188,6 +208,7 @@ function toResponse(event: Notifications.NotificationResponse): ReminderResponse
   // Mesma entrega + mesmo botão: serve para não tratar o toque duas vezes.
   const id = `${request.identifier}@${date}:${event.actionIdentifier}`;
   const kind = request.content.data?.kind;
+  if (kind === STRIP_EXPIRY_KIND) return { id, action: 'strips' };
   const exportKind = EXPORT_IDS.find((known) => known === kind);
   if (exportKind) return { id, action: 'export', kind: exportKind };
   return { id, action: event.actionIdentifier === ACTION_SNOOZE ? 'snooze' : 'register', content: request.content };

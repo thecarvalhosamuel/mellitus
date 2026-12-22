@@ -7,6 +7,7 @@ import {
   onReminderResponse,
   replaceExportReminders,
   replaceReminderPlan,
+  replaceStripExpiryReminders,
   schedulePostMealTimer,
   snoozeNotification,
   takeLaunchResponse,
@@ -17,9 +18,11 @@ import { runExport, shareMonthlyReport, shareSpreadsheet } from '@/shared/hooks/
 import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
 import { buildReminderPlan } from '@/shared/utils/reminders';
+import { buildExpiryReminders } from '@/shared/utils/stripExpiry';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
+import { useStripsStore } from '@/stores/strips';
 
 /** Momentos que disparam o timer pós-refeição ao serem registrados. */
 const PRE_MEAL: MealContext[] = ['pre-meal', 'pre-dinner'];
@@ -41,6 +44,10 @@ export async function syncReminders(): Promise<void> {
     ];
     await replaceReminderPlan(buildReminderPlan({ frequency, reminders, now: new Date(), todayContexts }));
   }
+  // Segue o interruptor geral de lembretes.
+  await replaceStripExpiryReminders(
+    reminders?.alarmsEnabled ? buildExpiryReminders(useStripsStore.getState().lots, new Date()) : [],
+  );
   if (exportReminders) await replaceExportReminders(buildExportReminderPlan(exportReminders, backup));
 }
 
@@ -71,6 +78,8 @@ function handleResponse(response: ReminderResponse): void {
   handled.add(response.id);
   if (response.action === 'export') {
     void runExportReminder(response.kind);
+  } else if (response.action === 'strips') {
+    router.navigate('/');
   } else if (response.action === 'snooze') {
     const minutes = useSettingsStore.getState().settings.reminders?.snoozeMinutes ?? 10;
     void snoozeNotification(response.content, minutes).catch(() => undefined);
@@ -107,6 +116,12 @@ export function useReminderSync(): void {
       if (state.today !== prev.today) run();
     });
 
+    // O saldo muda a cada medição; só reagenda quando muda alguma validade em estoque.
+    const expiries = (lots: { expiresOn?: string }[]) => lots.map((lot) => lot.expiresOn ?? '').join();
+    const offStrips = useStripsStore.subscribe((state, prev) => {
+      if (expiries(state.lots) !== expiries(prev.lots)) run();
+    });
+
     const offSettings = useSettingsStore.subscribe((state, prev) => {
       const s = state.settings;
       const p = prev.settings;
@@ -128,6 +143,7 @@ export function useReminderSync(): void {
     return () => {
       offReadings();
       offSkips();
+      offStrips();
       offSettings();
       offResponses();
     };
