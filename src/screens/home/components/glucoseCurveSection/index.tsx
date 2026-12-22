@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { GlucoseChart } from '@/components/glucose/glucoseChart';
 import { TimeInRangeBar } from '@/components/glucose/timeInRangeBar';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { FilterChips } from '@/components/ui/filterChips';
 import { Icon } from '@/components/ui/icon';
@@ -22,6 +23,7 @@ type GlucoseCurveSectionProps = {
   readings: GlucoseReading[];
   stats: PeriodStats;
   target: TargetRange;
+  onCompare: () => void;
 };
 
 /** Curva Glicêmica: legenda, filtro de período, gráfico e estatísticas (DESIGN.md §5.1). */
@@ -61,6 +63,7 @@ export function GlucoseCurveSection(props: GlucoseCurveSectionProps) {
           {stats.tirCount > 0 && <TimeInRangeBar tir={stats.tir} />}
         </>
       )}
+      <Button label="Comparar períodos" variant="secondary" icon="compare-arrows" onPress={props.onCompare} />
     </Card>
   );
 }
