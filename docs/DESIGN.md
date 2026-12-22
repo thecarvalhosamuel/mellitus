@@ -454,6 +454,8 @@ O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembret
 
 **Backup dos dados** (também grava na hora): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
 
+**Ajuda**: "Relatório de erros", com o botão "Enviar para o suporte" (seção 13.8).
+
 ### 5.6 Cadastro inicial (`/onboarding`)
 
 Só no primeiro uso (ou depois de apagar tudo). Cinco passos, com "Voltar" a partir do segundo:
@@ -1571,6 +1573,10 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
   - Toques em lembretes esperam o desbloqueio (`runWhenUnlocked`); só "Adiar" funciona bloqueado.
   - Se o aparelho ficar sem nenhuma senha, o app abre normalmente. O backup não liga nem desliga o bloqueio.
   - Protege a tela, não criptografa o banco nem o backup.
+- **Log de erros** (`services/errorLog`): as falhas ficam em `error-log.json`, na pasta do app, e não no SQLite, para valer também quando o banco não abre. Guarda as 100 mais recentes, com data, local da falha, mensagem e pilha técnica, sem endereços de arquivos nem e-mails. Nunca registrar leituras, nome ou anotações.
+  - Envio em Ajustes → "Ajuda" e nas telas de falha: abre o app de e-mail com o relatório em `.txt` anexado, e a pessoa confere e envia.
+  - O destino vem de `EXPO_PUBLIC_SUPPORT_EMAIL` (`.env.local`; ver `.env.example`) e **não aparece nas telas do app**. Sem valor, o envio fica escondido.
+  - O `.txt` fica no cache depois do envio, porque o app de e-mail pode lê-lo mais tarde. "Apagar todos os dados" remove o log e o `.txt`.
 - Excluir os arquivos temporários de exportação do `cacheDirectory` depois de compartilhar.
 - Ajustes → **"Apagar todos os dados"**, com confirmação dupla: exclui o banco e a pasta de anexos e volta ao onboarding.
 

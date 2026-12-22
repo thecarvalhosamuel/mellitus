@@ -211,7 +211,6 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 | Conformidade para publicação | Política de privacidade, declaração de app de saúde no Google Play, disclaimer médico na App Store, avaliação de LGPD para dados sensíveis locais |
 | Testes de migração | Testar a atualização de uma versão do banco para a seguinte com dados reais, garantindo "nenhuma perda de dados entre atualizações" |
 | Estimativas e marcos | Prazo por etapa e datas-alvo para os marcos (primeiro fluxo, Início completo, dados, publicação) |
-| Log de erros local | Registro de falhas no aparelho, sem servidor, que o usuário possa exportar para diagnóstico |
 
 ### 7.1 Sugestões de novas funções
 
@@ -233,7 +232,6 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 | Nova medição após hipo | Lembrete para medir de novo (ex.: em 15 min) depois de uma leitura de hipo | Orientação clínica: só com validação profissional e texto neutro |
 | Perfil gestacional | Semana de gestação no perfil e no laudo | Complementa o padrão Diabetes Gestacional |
 | Atalhos rápidos e widget | "Registrar glicemia" pelo ícone do app e widget na tela inicial | Ajuda na meta de registrar em menos de 10 s. Exige development build |
-| Log de erros local exportável | Ver a lacuna "Log de erros local" acima | Ajuda no suporte depois da publicação |
 
 > Ficaram de fora desta lista, de propósito, carboidratos/bolus, nuvem, Bluetooth e Health: já estão fora do MVP na seção 3.2.
 
