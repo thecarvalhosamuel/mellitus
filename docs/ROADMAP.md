@@ -103,6 +103,7 @@ Decisões tomadas ao longo da definição do produto:
 - Cadastro de caixas (quantidade, padrão 30, e data), registro de fitas perdidas ou com erro.
 - Saldo calculado pelas medições, no Início e em Ajustes, com aviso quando restam 10 ou menos.
 - Previsão do dia e do momento em que as fitas acabam, pela média de medições recentes.
+- Validade opcional por caixa: aviso no card, estimativa das que devem vencer antes do uso, lembrete 15 dias antes e saída automática do saldo ao vencer.
 
 **Relatórios e dados**
 - Exportar **PDF** (laudo com resumo, curva e tabela) e **planilha XLSX**.
@@ -207,13 +208,12 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle de fitas.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade alta**
 
 | Função | O que fazer | Observações |
 |---|---|---|
-| Validade das fitas e lancetas | Data de validade por caixa, com lembrete, e controle de lancetas | Complementa o controle de fitas, que já existe (saldo, perdas e previsão) |
 | Bloqueio por biometria ou PIN | Pedir biometria/PIN ao abrir o app (`expo-local-authentication`), configurável em Ajustes | Está na Fase 2, mas não depende de backend |
 
 **Prioridade média**
