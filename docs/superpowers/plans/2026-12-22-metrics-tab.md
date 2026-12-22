@@ -380,13 +380,21 @@ src/screens/metrics/
 
 ## Etapa 8 — Verificação e documentação
 
-- [ ] `npx tsc --noEmit`, `npx jest` e `npx eslint src`.
-- [ ] App com dados: trocar os 5 períodos, período vazio, só puladas e poucas medições.
-- [ ] Temas claro e escuro, 320 px e fonte ampliada, com atenção às 5 abas.
-- [ ] Mesmo período na tela, no PDF e na planilha: números iguais.
-- [ ] Reimportar a planilha exportada.
-- [ ] No aparelho: leitor de tela, compartilhamento e lembretes de exportação. Se não houver aparelho, registrar como pendente.
-- [ ] `DESIGN.md`: rotas, abas, 5.7, 6.1 e 13.7. `ROADMAP.md`: remover a comparação no laudo da lista de sugestões.
+- [x] `npx tsc --noEmit`, `npx jest` e `npx eslint src`.
+- [x] Navegador, com dados fictícios: 30 e 7 dias, período vazio, só puladas, poucas medições e erro.
+- [x] Navegador: temas claro e escuro, 375 e 320 px, 5 abas sem corte.
+- [x] PDF e planilha com os mesmos números (teste automatizado) e planilha reimportável (teste automatizado).
+- [x] `DESIGN.md` e `ROADMAP.md`.
+
+**Pendente, no celular:**
+
+- [ ] Tab Métricas nos 5 períodos, com os dados reais.
+- [ ] Menu Exportar com fundo e cores do tema (na web aparece sem cor, também no Histórico).
+- [ ] Gerar e compartilhar PDF e planilha pela tab e pelo Histórico; conferir quebras de página e abrir no Excel ou Google Planilhas.
+- [ ] Importar de volta a planilha exportada: tudo deve aparecer como duplicado.
+- [ ] Tocar num lembrete de exportação semanal e num mensal.
+- [ ] Fonte do sistema no máximo: abas, comparação e contagem de hipos legíveis.
+- [ ] TalkBack ou VoiceOver: cada linha lida como um item só.
 
 **Commit:** `docs: registrar a tab Métricas`
 

@@ -167,12 +167,13 @@ React Native: usar `shadowColor/shadowOpacity/shadowRadius/shadowOffset` (iOS) +
 - Esquerda: logo (32 px de altura) + coluna com "Mellitus" (`headline-sm`, `primary`) e subtítulo da seção (`label-sm`, `on-surface-variant`): "Início", "Histórico E Registros", "Metas E Padrões", "Configurações E Frequência".
 - Direita: avatar 32 px **com a inicial do nome** do usuário (`settings.profile`; fundo `primary-fixed`, texto `on-primary-fixed`) em botão 44×44, que abre os Ajustes. Sem foto e sem dot "online" no MVP, pois não há conta.
 
-**Bottom Tab Bar fixa (64 px + safe area bottom)** — 4 abas:
+**Bottom Tab Bar fixa (64 px + safe area bottom)** — 5 abas:
 
 | Aba | Ícone Material | Label | Rota |
 |---|---|---|---|
 | Início | `ssid_chart` | Início | `/` (home) |
 | Histórico | `calendar_month` | Histórico | `/history` |
+| Métricas | `insights` | Métricas | `/metrics` |
 | Metas | `track_changes` | Metas | `/goals` |
 | Ajustes | `tune` | Ajustes | `/settings` |
 
@@ -187,10 +188,10 @@ Para a organização completa do código (pastas em inglês, `nomeComponente/ind
 |---|---|---|
 | Início | `/` | `src/app/(tabs)/index.tsx` |
 | Histórico e Registros | `/history` | `src/app/(tabs)/history/index.tsx` |
+| Métricas | `/metrics` | `src/app/(tabs)/metrics/index.tsx` |
 | Padrões de Acompanhamento | `/goals` | `src/app/(tabs)/goals/index.tsx` |
 | Novo Padrão Personalizado | `/goals/new` | `src/app/(tabs)/goals/new/index.tsx` |
 | Configurações e Frequência | `/settings` | `src/app/(tabs)/settings/index.tsx` |
-| Comparar períodos | `/comparePeriods` | `src/app/comparePeriods/index.tsx` |
 | Registrar Glicemia (modal) | `/newReading` | `src/app/(modals)/newReading/index.tsx` |
 
 Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam em pt-BR.
@@ -334,7 +335,7 @@ Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
 
 1. **Gestão de Dados Clínicos** (fundo `surface-container-low`): ícone `smartphone`, "Dados salvos neste aparelho", badge "● 42 leituras". *(MVP: sem nuvem nem Bluetooth — ver seção 13.)*
    - Grid 2 col: **Exportar** (primary, `file_download` + `arrow_drop_down`) e **Importar** (branco, `file_upload`).
-   - Dropdown "FORMATOS OFICIAIS": "PDF Médico (Laudo de Consulta) — Com curva, médias e TIR" (`picture_as_pdf`); "Planilha XLSX (Excel) — Tabela tabular compatível com prontuários" (`table_view`).
+   - Dropdown "FORMATOS OFICIAIS": "PDF Médico (Laudo de Consulta) — Com métricas, curva e leituras" (`picture_as_pdf`); "Planilha XLSX (Excel) — Leituras e métricas em abas separadas" (`table_view`).
    - Importar aceita `.xlsx`, `.csv` (`expo-document-picker`).
    - Terceira opção no menu: **"Backup completo (.json)"** (seção 13.6), que leva tudo, não só o mês.
    - Aviso âmbar "Hora de um backup" abaixo do card, quando o último tem mais de 30 dias ou quando nunca houve um e já existem 30 leituras.
@@ -472,15 +473,19 @@ Ao concluir, a escolha vira a frequência ativa **Minha Rotina** e também preen
 
 ---
 
-### 5.7 Comparar períodos (`/comparePeriods`, stack sobre as abas)
+### 5.7 Métricas (`/metrics`)
 
-Abre pelo botão "Comparar períodos" no card Curva Glicêmica do Início. Sem header nem tab bar.
+Retrato do período para a pessoa acompanhar e levar à consulta. Também abre pelo botão "Ver métricas" no card Curva Glicêmica do Início.
 
-1. **Voltar para Início**, título e seletor: 7 dias · 30 dias (inicial) · Este mês.
-2. **Atual × Anterior**, com as datas de cada lado: No alvo (diferença em p.p.), Média, Variabilidade, Hipos e Medições. Só a diferença de "No alvo" tem cor (verde se subiu, âmbar se caiu); nas demais, subir ou descer não é bom nem ruim por si.
-3. **Momentos que mais saem da meta**: posição, momento, % fora, "14 de 24 medições · 11 acima · 3 abaixo" e a % do período anterior.
+1. **Período**, em pills roláveis: 7 · 14 · 30 (inicial) · 90 dias · Este mês. Abaixo, **Exportar**: PDF ou planilha desse período, sempre na versão completa. O botão some sem medições nem puladas.
+2. **Leituras no alvo**: porcentagem em destaque, meta, total de medições e barra abaixo / no alvo / acima.
+3. **Atual × Anterior**, com as datas de cada lado: No alvo (diferença em p.p.), Média, Variabilidade, CV, Mínima, Máxima, Hipos e Medições. Só a diferença de "No alvo" tem cor (verde se subiu, âmbar se caiu); nas demais, subir ou descer não é bom nem ruim por si.
+4. **Por momento do dia**: média, mín–máx, barra e % fora da meta, com a do período anterior. Primeiro, os momentos que mais saem da meta.
+5. **Hipos e hipers**: contagem de Hipo Severa, Hipo Leve e Hiper Severa, os momentos em que ocorrem e a última de cada. Crimson só em contagem maior que zero.
+6. **Efeito das refeições**: variação média entre antes e depois de comer (1h após, 2h após e jantar), com o número de pares. Em cor neutra.
+7. **Regularidade**: dias com registro, medições por dia, puladas e as 3 anotações mais recentes.
 
-O texto só descreve o que aconteceu, nunca sugere conduta. Regras em 6.1.
+Sem medições no período, mostra o estado vazio e, se houver puladas, só a Regularidade. O texto apenas descreve o que aconteceu, nunca sugere conduta. Regras em 6.1.
 
 ---
 
@@ -593,7 +598,14 @@ interface ExportSettings {
 - **Progresso do dia**: medições feitas / previstas para o dia do ciclo (ex.: 1/3).
 - **% no Alvo (TIR)**: leituras "No Alvo" / total do período, sem contar as `no-target`. Meta > 70%; TIR recomendado > 75% no personalizado; Hipo < 4%; Hiper < 20%.
 - **Estatísticas do período**: mínima, máxima (com dia), média, desvio-padrão (variabilidade "±18 — Desvio Baixo").
-- **Comparação entre períodos** (`shared/utils/comparison`): últimos 7 ou 30 dias contra os 7 ou 30 dias imediatamente antes; o mês, até hoje, contra os mesmos dias do mês passado. Os momentos são ordenados pela % de leituras fora da meta (status gravado na leitura, sem contar as `no-target`); com menos de 3 leituras com meta, vão para o fim com o aviso "Poucas medições". Momentos sempre no alvo não aparecem.
+- **Métricas** (`shared/utils/metrics`): `buildMetrics` calcula os blocos da tab, e a tela, o PDF e a planilha só formatam o resultado. Vale o status gravado na leitura.
+  - **Período anterior** (`shared/utils/comparison`): os mesmos N dias imediatamente antes; o mês em andamento, contra os mesmos dias do mês passado; o mês encerrado, contra o anterior inteiro.
+  - **Amostra mínima** (`MIN_SAMPLE` = 3): abaixo disso, médias, desvio, CV e porcentagens viram "poucas medições". Contagens, mínima e máxima sempre aparecem.
+  - **Momentos**: ordenados pela % fora da meta; no empate, mais leituras fora primeiro. Os de amostra pequena vêm depois e os sem meta ficam por último.
+  - **Hipos e hipers**: contam leituras, não episódios.
+  - **Efeito das refeições** (`shared/utils/mealEffect`): cada pós usa o pré mais próximo, de 30 min a 3 h antes (`MEAL_PAIR_MINUTES`). Jejum vale como pré, menos para o jantar. Um pré pode servir ao pós de 1h e ao de 2h.
+  - **Regularidade**: conta a partir do primeiro registro no app.
+  - ⚠️ A janela de 30 min a 3 h, o jejum como pré, a amostra mínima e a meta de 70% para leituras de ponta de dedo **precisam de validação profissional**.
 - **Saldo de fitas** (`shared/utils/strips`): calculado, nunca gravado. A partir do dia da primeira caixa, soma as caixas e desconta perdas, erros e medições `manual` (importadas e puladas não descontam). O cálculo anda dia a dia sem ficar negativo: medições além do cadastrado não são cobradas da próxima caixa. Aviso com 10 fitas ou menos (`LOW_STRIPS_THRESHOLD`).
 - **Validade das fitas** (`shared/utils/strips` e `stripExpiry`): o cálculo supõe que a caixa que vence antes é usada antes; caixas sem validade ficam por último. O último dia ainda vale; no dia seguinte, o que sobrou **sai do saldo**. A previsão estima quantas devem vencer antes do uso. Lembrete 15 dias antes, às 09:00, um por validade em estoque, seguindo o interruptor geral de lembretes; o toque abre o Início. Prazo após abrir o frasco não é controlado.
 - **Previsão das fitas** (`shared/utils/stripForecast`): média de medições manuais por momento nos últimos 14 dias completos (dias sem medição contam; hoje não). Anda pelos próximos dias, momento a momento, até gastar o saldo: o dia e o momento em que isso ocorre são a previsão. Hoje, ignora momentos já medidos, pulados ou atrasados mais de 2h. Com menos de 3 dias de registro, usa a rotina programada. Perdas futuras não são estimadas; acima de 365 dias, não mostra.
@@ -1000,6 +1012,7 @@ src/
 │   │   ├── _layout.tsx                    # Tabs com AppHeader + TabBar customizados
 │   │   ├── index.tsx                      # → screens/home
 │   │   ├── history/index.tsx              # → screens/history
+│   │   ├── metrics/index.tsx              # → screens/metrics
 │   │   ├── goals/
 │   │   │   ├── index.tsx                  # → screens/goals
 │   │   │   └── new/index.tsx              # → screens/newPattern
@@ -1068,6 +1081,23 @@ src/
 │   │       │               ├── readingRowValue/index.tsx   # valor + meta
 │   │       │               └── readingRowFooter/index.tsx  # nota + insulina
 │   │       └── clinicalReportFooter/index.tsx
+│   │
+│   ├── metrics/
+│   │   ├── index.tsx
+│   │   ├── useMetrics.ts                  # período, carga e cálculo
+│   │   ├── useMetricsExport.ts            # PDF/planilha do período
+│   │   └── components/
+│   │       ├── metricsHeader/index.tsx            # período + Exportar
+│   │       ├── metricCard/index.tsx               # moldura comum dos cards
+│   │       ├── summaryCard/index.tsx              # leituras no alvo
+│   │       ├── comparisonCard/index.tsx           # atual × anterior
+│   │       ├── momentsCard/
+│   │       │   ├── index.tsx
+│   │       │   └── components/momentMetricRow/index.tsx
+│   │       ├── eventsCard/index.tsx               # hipos e hipers
+│   │       ├── mealEffectCard/index.tsx
+│   │       ├── regularityCard/index.tsx
+│   │       └── metricsExportSheet/index.tsx
 │   │
 │   ├── goals/
 │   │   ├── index.tsx
@@ -1467,6 +1497,7 @@ export const readingsRepository = {
   update(id: string, patch: Partial<NewReading>): Promise<void>,
   remove(id: string): Promise<void>,
   getLatest(): Promise<GlucoseReading | null>,
+  getFirstTimestamp(): Promise<string | null>,                  // início do uso (regularidade)
   listRecent(limit: number): Promise<GlucoseReading[]>,
   listByMonth(year: number, month: number, opts?: { context?: MealContext; order?: 'asc' | 'desc' }): Promise<GlucoseReading[]>,
   countByMonth(): Promise<{ month: string; total: number }[]>, // seletor de mês
@@ -1520,8 +1551,9 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
 
 ### 13.7 Exportação e importação
 
-- **PDF (laudo):** montar HTML com resumo do período, tabela de leituras e gráfico em SVG inline → `Print.printToFileAsync({ html })` → `Sharing.shareAsync(uri)`. O usuário escolhe enviar ao médico pelo WhatsApp, e-mail etc.
-- **XLSX:** `XLSX.utils.json_to_sheet(readings)` → escrever em base64 no `cacheDirectory` → compartilhar.
+- **PDF (laudo):** montar HTML com resumo do período (comparado com o anterior), padrão, métricas, gráfico em SVG inline e tabela de leituras → `Print.printToFileAsync({ html })` → `Sharing.shareAsync(uri)`. O usuário escolhe enviar ao médico pelo WhatsApp, e-mail etc.
+- **XLSX:** abas Leituras · Métricas · Medições puladas (se houver) → gravar no `cacheDirectory` → compartilhar. As leituras ficam sempre na primeira aba, a única lida na importação.
+- **De onde sai:** menu Exportar do Histórico (mês), lembretes (semana ou mês) e tab Métricas (período escolhido). As métricas só entram na versão completa. No PDF, a % no alvo se chama "Leituras no alvo": TIR é o termo dos sensores contínuos, que medem tempo.
 - **Importar .xlsx/.csv:**
   1. Ler o arquivo e mapear as colunas (data/hora, valor, contexto, nota, insulina).
   2. Mostrar uma pré-visualização com o total de linhas válidas e inválidas.

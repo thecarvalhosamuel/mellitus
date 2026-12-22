@@ -18,7 +18,7 @@ import { usePatternsStore } from '@/stores/patterns';
 import { useSettingsStore } from '@/stores/settings';
 
 // Geração e compartilhamento de laudo/planilha de qualquer período: usada pelo
-// menu Exportar do Histórico e pelos lembretes de exportação.
+// menu Exportar do Histórico, pela tab Métricas e pelos lembretes de exportação.
 
 export type MonthRef = { year: number; month: number };
 /** Completa: laudo/planilha detalhados. Resumida: um dia por linha e um momento por coluna, sem datas. */

@@ -76,6 +76,12 @@ Decisões tomadas ao longo da definição do produto:
 - Lista agrupada por dia, navegação por mês e ordenação.
 - Filtros por momento (jejum, pré-prandial, pós-prandial, noturno) e estado vazio.
 
+**Métricas**
+- Períodos de 7, 14, 30 e 90 dias ou o mês atual, comparados com o período anterior.
+- Leituras no alvo, média, variabilidade, CV, mínima e máxima.
+- Resultado por momento do dia, hipos e hipers, efeito das refeições e regularidade dos registros.
+- Exportação do período escolhido em PDF ou planilha.
+
 **Metas (padrões clínicos)**
 - Padrões prontos: **Diabetes Comum** e **Diabetes Gestacional**.
 - **Padrão personalizado:** nome, condição clínica, faixas de jejum, pós-refeição (1h/2h) e ao deitar, limites de alerta de hipo e hiper.
@@ -106,7 +112,7 @@ Decisões tomadas ao longo da definição do produto:
 - Validade opcional por caixa: aviso no card, estimativa das que devem vencer antes do uso, lembrete 15 dias antes e saída automática do saldo ao vencer.
 
 **Relatórios e dados**
-- Exportar **PDF** (laudo com resumo, curva e tabela) e **planilha XLSX**.
+- Exportar **PDF** (laudo com resumo, métricas, curva e tabela) e **planilha XLSX** (leituras e métricas).
 - Importar planilha **XLSX/CSV** com pré-visualização.
 - Lembretes de exportação (semanal/mensal): geram o arquivo e abrem a folha de compartilhamento.
 - **Backup e restauração** de tudo num arquivo `.json`, com lembrete mensal opcional e restauração já no cadastro inicial.
@@ -209,7 +215,7 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, comparação entre períodos (no app). Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade média**
 
@@ -217,7 +223,6 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 |---|---|---|
 | Marcadores de contexto | Tags opcionais na leitura: exercício, doença, estresse, álcool, ciclo menstrual, refeição fora do comum | Explicam leituras fora da meta e enriquecem o laudo |
 | Padrões descritivos | Mapa de calor momento × dia da semana e frases como "pós-almoço ficou acima da meta em 6 de 10 leituras neste mês" | Só descreve o que aconteceu, nunca sugere conduta |
-| Comparação entre períodos no laudo | Levar para o PDF a comparação que já existe no app (tela Comparar períodos) | — |
 | Preparar a consulta | Data da próxima consulta, lembrete para gerar o laudo alguns dias antes e lista de dúvidas para o médico (opcional no PDF) | — |
 | HbA1c de laboratório | Registro manual dos exames, com linha do tempo no laudo | Uma "HbA1c estimada" pela média **exige validação profissional** e aviso claro |
 
