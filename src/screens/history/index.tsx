@@ -5,6 +5,7 @@ import { ScreenContainer } from '@/components/layout/screenContainer';
 import { FilterChips } from '@/components/ui/filterChips';
 import { useTheme } from '@/shared/hooks/useTheme';
 
+import { BackupNotice } from './components/backupNotice';
 import { ClinicalReportFooter } from './components/clinicalReportFooter';
 import { DataInfoCard } from './components/dataInfoCard';
 import { ExportMenuSheet } from './components/exportMenuSheet';
@@ -13,6 +14,7 @@ import { HistoryToolbar } from './components/historyToolbar';
 import { ImportMenuSheet } from './components/importMenuSheet';
 import { MonthPickerSheet } from './components/monthPickerSheet';
 import { ReadingDayGroup } from './components/readingDayGroup';
+import { useBackupNotice } from './useBackupNotice';
 import { useEditSkip } from './useEditSkip';
 import { useHistory } from './useHistory';
 import { useImportPicker } from './useImportPicker';
@@ -21,6 +23,7 @@ import { useReportExport } from './useReportExport';
 export function HistoryScreen() {
   const history = useHistory();
   const report = useReportExport();
+  const backupNotice = useBackupNotice(report.exportBackup, report.exportingBackup);
   const importer = useImportPicker();
   const editSkip = useEditSkip();
   const { colors } = useTheme();
@@ -30,10 +33,11 @@ export function HistoryScreen() {
       <DataInfoCard
         totalInMonth={history.totalInMonth}
         onExport={report.openMenu}
-        exporting={report.exporting}
+        exporting={report.exporting || report.exportingBackup}
         onImport={importer.openMenu}
         importing={importer.picking}
       />
+      {backupNotice && <BackupNotice {...backupNotice} />}
       <HistoryToolbar
         monthLabel={history.monthLabel}
         onPressMonth={history.openMonthPicker}
@@ -81,6 +85,7 @@ export function HistoryScreen() {
         onChangeVersion={report.setVersion}
         onExportPdf={report.exportPdf}
         onExportXlsx={report.exportXlsx}
+        onExportBackup={report.exportBackup}
       />
       <ImportMenuSheet
         visible={importer.menuOpen}

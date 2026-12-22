@@ -14,6 +14,7 @@ type ExportMenuSheetProps = {
   onClose: () => void;
   onExportPdf: () => void;
   onExportXlsx: () => void;
+  onExportBackup: () => void;
 };
 
 const VERSION_OPTIONS: SegmentOption<ExportVersion>[] = [
@@ -26,7 +27,7 @@ const DESCRIPTIONS: Record<ExportVersion, { pdf: string; xlsx: string }> = {
   summary: { pdf: 'Um dia por linha, um momento por coluna', xlsx: 'Um dia por linha, um momento por coluna' },
 };
 
-/** "Formatos oficiais": laudo PDF e planilha XLSX, nas versões completa ou resumida (DESIGN.md §5.2). */
+/** Laudo PDF e planilha XLSX do mês (completos ou resumidos) e backup de tudo (DESIGN.md §5.2). */
 export function ExportMenuSheet({
   visible,
   monthLabel,
@@ -35,6 +36,7 @@ export function ExportMenuSheet({
   onClose,
   onExportPdf,
   onExportXlsx,
+  onExportBackup,
 }: ExportMenuSheetProps) {
   const descriptions = DESCRIPTIONS[version];
 
@@ -61,6 +63,12 @@ export function ExportMenuSheet({
           title={version === 'complete' ? 'Planilha XLSX (Excel)' : 'Planilha XLSX Resumida'}
           description={descriptions.xlsx}
           onPress={onExportXlsx}
+        />
+        <SheetOption
+          icon="save-alt"
+          title="Backup completo (.json)"
+          description="Todos os meses, padrões, anexos e ajustes"
+          onPress={onExportBackup}
         />
       </View>
     </BottomSheet>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useBackupExport } from '@/shared/hooks/useBackupExport';
 import {
   type ExportVersion,
   monthSpreadsheetPeriod,
@@ -12,6 +13,7 @@ import { useHistoryStore } from '@/stores/history';
 /** Exportação do mês selecionado no histórico (DESIGN.md §5.2 e §13.7). */
 export function useReportExport() {
   const flow = useExportFlow();
+  const backup = useBackupExport();
   const [menuOpen, setMenuOpen] = useState(false);
   const [version, setVersion] = useState<ExportVersion>('complete');
 
@@ -33,6 +35,11 @@ export function useReportExport() {
     });
   };
 
+  const exportBackup = () => {
+    setMenuOpen(false);
+    return backup.run();
+  };
+
   return {
     menuOpen,
     openMenu: () => setMenuOpen(true),
@@ -42,5 +49,7 @@ export function useReportExport() {
     setVersion,
     exportPdf,
     exportXlsx,
+    exportBackup,
+    exportingBackup: backup.exporting,
   };
 }
