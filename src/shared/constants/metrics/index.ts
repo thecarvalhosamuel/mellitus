@@ -12,3 +12,9 @@ export const METRICS_PERIODS: { value: MetricsPeriod; label: string }[] = [
   { value: 'last-90', label: '90 dias' },
   { value: 'current-month', label: 'Este mês' },
 ];
+
+/**
+ * Tempo aceito entre a medição antes e a depois da refeição, em minutos (limites
+ * incluídos). Precisa de validação profissional.
+ */
+export const MEAL_PAIR_MINUTES = { min: 30, max: 180 } as const;

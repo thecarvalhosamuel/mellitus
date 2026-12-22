@@ -151,13 +151,13 @@ Se o TypeScript não reconhecer `findLast`, usar `filter(...).at(-1)`, sem mudar
 
 **Testes:**
 
-- [ ] 29, 30, 180 e 181 minutos
-- [ ] dois pré na janela: vale o mais próximo
-- [ ] um pré com pós de 1h e de 2h
-- [ ] jejum vale para 1h e 2h, mas não para o jantar
-- [ ] pós sem pré e lista vazia
-- [ ] variação negativa
-- [ ] par que atravessa a meia-noite
+- [x] 29, 30, 180 e 181 minutos
+- [x] dois pré na janela: vale o mais próximo
+- [x] um pré com pós de 1h e de 2h
+- [x] jejum vale para 1h e 2h, mas não para o jantar
+- [x] pós sem pré e lista vazia
+- [x] variação negativa
+- [x] par que atravessa a meia-noite
 
 **Commit:** `feat: variação da glicemia entre antes e depois da refeição`
 

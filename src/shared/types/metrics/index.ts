@@ -8,3 +8,8 @@ export type DateRange = { from: Date; to: Date };
  * mesmas datas, mas são comparados com períodos diferentes.
  */
 export type MetricsRange = DateRange & { kind: 'rolling' | 'month' };
+
+export type MealGroup = 'one-hour' | 'two-hours' | 'dinner';
+
+/** Variação (pós − pré, em mg/dL) dos pares de um grupo. */
+export type MealEffect = { group: MealGroup; pairs: number; mean: number; min: number; max: number };
