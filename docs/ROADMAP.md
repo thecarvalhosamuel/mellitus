@@ -47,7 +47,7 @@ Decisões tomadas ao longo da definição do produto:
 ### 3.1 Será implementado ✅
 
 **Registro de glicemia**
-- Registrar leitura: valor (stepper 40–450 mg/dL), momento, nota e insulina (UI, com marcação de correção).
+- Registrar leitura: valor (stepper 20–450 mg/dL), momento, nota e insulina (UI, com marcação de correção).
 - Momentos da leitura (`MealContext`):
 
   | Identificador | Rótulo |
@@ -64,6 +64,7 @@ Decisões tomadas ao longo da definição do produto:
 - Sugestão automática do momento da leitura pelo horário e pela rotina do dia.
 - Classificação automática: Hipo Severa, Hipo Leve, Abaixo da Meta, No Alvo, Acima da Meta, Hiper Severa.
 - Editar e excluir leituras.
+- Hipo sem valor medido: sintomas, ajuda de outra pessoa, aparelho em "Lo" e nota. Fora da média, do % no alvo e do saldo de fitas; aparece no Histórico, nas Métricas, no laudo e na planilha.
 
 **Início (dashboard)**
 - Última leitura em destaque, com status, tendência e barra de faixa glicêmica.
@@ -102,7 +103,7 @@ Decisões tomadas ao longo da definição do produto:
   | `custom` | Personalizado | Quantidade (2, 4, 6 ou livre) e momentos escolhidos |
 - Lembretes nos horários, com adiar 10 min.
 - Timer pós-refeição (1h ou 2h).
-- Nova medição após hipo (15 min) ou hiper severa (1h e 2h): mensagem ao salvar e notificação. Tempos e textos precisam de validação profissional.
+- Nova medição após hipo (15 min) ou hiper severa (1h e 2h): orientação ao salvar e notificação. A orientação mostra quando medir de novo, a conduta anotada no padrão, quando procurar o médico e quando ir ao pronto-socorro ou ligar para o 192. Tempos, limites e textos precisam de validação profissional.
 - Modo Dia de Descanso (Dia B): menos alertas, lembrete único de jejum, mensagem de incentivo e alerta de segurança se nada for registrado até as 10h.
 - Alarme de hipoglicemia com prioridade máxima permitida pelo sistema.
 
@@ -215,14 +216,12 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, orientação na hipo, hipo sem valor medido, métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade alta**
 
 | Função | O que fazer | Observações |
 |---|---|---|
-| Orientação na hipo | Mostrar, na mensagem após salvar uma hipo, a conduta que a pessoa combinou com o médico (instruções do padrão personalizado) | Hoje a mensagem só pede nova medição. Um texto pronto do app **exige validação profissional** |
-| Hipo sem valor medido | Registrar um episódio de hipo com sintomas e sem medição; rever o mínimo de 40 mg/dL da entrada manual | Hoje um 35 no aparelho não pode ser registrado. Definir como o episódio entra nas métricas e no laudo, sem descontar fita |
 | Insulina mais completa | Tipo (basal ou rápida), registro sem glicemia e total diário no laudo e na planilha | Só registro: nunca calcula nem sugere dose |
 
 **Prioridade média**

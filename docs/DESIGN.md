@@ -235,7 +235,7 @@ Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam e
 - **Select**: altura 48, ícone `expand_more` à direita → usar bottom sheet de opções no mobile.
 - **Textarea**: 2 linhas, mesmo estilo, `resize: none`.
 - **Limite crítico compacto**: pill branca com prefixo "<" ou ">" + input 40–48 px centrado em `label-lg` bold.
-- Teclado: `keyboardType="number-pad"` para glicemia; validar 40–450 mg/dL.
+- Teclado: `keyboardType="number-pad"` para glicemia; validar 20–450 mg/dL.
 
 ### 4.4 Controles de seleção
 
@@ -245,7 +245,7 @@ Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam e
 - **Count picker (grid 4 col)**: "2x", "4x", "6x", "Livre" — ativo `primary`, inativo `surface-container-low`.
 - **Toggle de momento (grid 2 col)**: ativo `primary` 10% + texto `primary` + `check`; inativo `surface-container-low`.
 - **Switch**: 48×28 (grande) ou 40×24 (compacto), thumb branco 24/20 px. Ligado `primary`, desligado `surface-container-highest`. Usar `Switch` nativo com `trackColor` customizado ou componente próprio animado.
-- **Stepper**: botões circulares 40 px (recomendado ≥ 48) "−" / "+" em `surface-container`, ±1 por toque, limites 40–450.
+- **Stepper**: botões circulares 40 px (recomendado ≥ 48) "−" / "+" em `surface-container`, ±1 por toque, limites 20–450.
 
 ### 4.5 Cards
 
@@ -327,9 +327,11 @@ Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
 **Modal "Registrar Glicemia"** (bottom sheet):
 - Header: ícone `water_drop` em círculo + título + botão fechar.
 - "DATA E HORA": começa em "agora". O campo de data ("Hoje, 24 de Outubro") abre um calendário mensal em bottom sheet, de 30 dias atrás até hoje; ao lado, o horário. Sem alteração, vale o instante do salvar.
-- "VALOR MEDIDO": stepper − [110 mg/dL] + (limites 40–450); badge dinâmico ("Faixa Normal Esperada" / alto / baixo conforme o padrão ativo).
+- "VALOR MEDIDO": stepper − [110 mg/dL] + (limites 20–450); badge dinâmico ("Faixa Normal Esperada" / alto / baixo conforme o padrão ativo).
 - "Momento da Leitura": grid 2×2 — 2h Pós-Almoço · Pré-Jantar · Ao Deitar · Outro / Lanche (seleção única com `check`). Sugerir pré-seleção com base no horário e no ciclo do dia.
+- "Tive uma hipo e não consegui medir" (só no registro novo): troca o conteúdo pelo formulário de **hipo sem medição**: data e hora, sintomas (multisseleção), "Precisei de ajuda de outra pessoa", "O aparelho mostrou “Lo”" e nota. Pelo menos um sintoma ou uma das opções é obrigatório.
 - CTA "Salvar Medição" (ícone `save`) → fecha e mostra toast "Registro de {valor} mg/dL salvo com sucesso!".
+- Depois de salvar uma hipo ou hiper severa, o **mesmo sheet** mostra a orientação (regras em 6.1), em vez do toast: sinais de alerta, o que fazer agora, conduta combinada e, nos casos de emergência, "Ligar para o 192" (abre o discador). Dois modais em sequência falham no iOS.
 
 ### 5.2 Histórico e Registros
 
@@ -516,7 +518,7 @@ type GlucoseStatus =
 
 interface GlucoseReading {
   id: string;
-  value: number;            // mg/dL, 40–450
+  value: number;            // mg/dL, 20–450
   timestamp: string;        // ISO
   context: MealContext;
   note?: string;            // "Café com leite desnatado"
@@ -611,11 +613,18 @@ interface ExportSettings {
 - **Saldo de fitas** (`shared/utils/strips`): calculado, nunca gravado. A partir da data e hora informadas na primeira caixa, soma as caixas e desconta perdas, erros e medições `manual` (importadas e puladas não descontam). Registros antigos, sem horário (`time` nulo): com a data do dia do cadastro, a caixa vale a partir da hora do cadastro (`created_at`); com data retroativa, desde o começo do dia, e perdas retroativas entram no fim do dia. O cálculo anda em ordem de data e hora sem ficar negativo: medições além do cadastrado não são cobradas da próxima caixa. Aviso com 10 fitas ou menos (`LOW_STRIPS_THRESHOLD`).
 - **Validade das fitas** (`shared/utils/strips` e `stripExpiry`): o cálculo supõe que a caixa que vence antes é usada antes; caixas sem validade ficam por último. O último dia ainda vale; no dia seguinte, o que sobrou **sai do saldo**. A previsão estima quantas devem vencer antes do uso. Lembrete 15 dias antes, às 09:00, um por validade em estoque, seguindo o interruptor geral de lembretes; o toque abre o Início. Prazo após abrir o frasco não é controlado.
 - **Previsão das fitas** (`shared/utils/stripForecast`): média de medições manuais por momento nos últimos 14 dias completos (dias sem medição contam; hoje não). Anda pelos próximos dias, momento a momento, até gastar o saldo: o dia e o momento em que isso ocorre são a previsão. Hoje, ignora momentos já medidos, pulados ou atrasados mais de 2h. Com menos de 3 dias de registro, usa a rotina programada. Perdas futuras não são estimadas; acima de 365 dias, não mostra.
-- **Nova medição após hipo ou hiper** (`shared/utils/retest`): ao salvar uma leitura `hypo`/`severe-hypo`, uma mensagem na tela e uma notificação **15 min** depois; em `severe-hyper`, a mensagem e notificações **1h** e **2h** depois (a segunda só se não houver nova medição). `above-target` não gera aviso.
-  - Conta do horário da leitura e considera só a **mais recente**: medir de novo, editar ou excluir atualiza ou cancela. Horários já passados são ignorados.
-  - Segue o interruptor geral de lembretes. Sem permissão, a mensagem oferece "Ligar notificações".
+- **Nova medição após hipo ou hiper** (`shared/utils/retest`): ao salvar uma leitura `hypo`/`severe-hypo`, a orientação na tela e uma notificação **15 min** depois; em `severe-hyper`, a orientação e notificações **1h** e **2h** depois (a segunda só se não houver nova medição). `above-target` não gera aviso.
+  - Conta do horário do registro e considera só o **mais recente** (leitura ou hipo sem medição): medir de novo, editar ou excluir atualiza ou cancela. Horários já passados são ignorados.
+  - Segue o interruptor geral de lembretes. Sem permissão, a orientação oferece "Ligar notificações".
   - O texto da notificação não cita hipo nem hiper (aparece na tela bloqueada).
   - ⚠️ Os tempos (`RETEST_MINUTES`) e os textos **precisam de validação profissional**.
+- **Orientação após hipo ou hiper** (`shared/utils/guidance`): só para o registro mais recente, feito há até 2 h (`GUIDANCE_WINDOW_MINUTES`).
+  - `hypo`: medir de novo em 15 min. `persistent-hypo` (hipo até 1 h depois de outra): procurar atendimento se não melhorar. `severe-hypo`: não ficar só, não dirigir. `severe-hyper`: medir de novo em 1 a 2 h. As três últimas mostram os sinais de emergência e a ligação para o SAMU.
+  - **Conversar com o médico**: 3 ou mais hipos em 7 dias (`FREQUENT_HYPOS`; medições com até 1 h entre si contam como uma) ou uma hipo severa no período.
+  - A conduta mostrada é a das "Instruções de conduta" do padrão ativo. O app **não** sugere dose, alimento nem a regra dos 15 g.
+  - Se a consulta ao histórico falhar, orienta só pelo registro atual.
+  - ⚠️ Limites, sinais e textos **precisam de validação profissional**.
+- **Hipo sem medição** (`HypoEpisode`, tabela `hypo_episodes`): hipo percebida sem valor. É severa se a pessoa precisou de ajuda, se o aparelho mostrou "Lo" ou se houve confusão, desmaio ou convulsão. Fica **fora** da média, do % no alvo, das contagens de leituras, do saldo de fitas e da rotina do dia. Aparece no Histórico (filtro "Todos"), nas Métricas, no laudo e na planilha (aba própria).
 - **Notificações** (`expo-notifications`): agendar lembretes por momento do ciclo; timer pós-refeição a partir do registro de refeição; alerta passivo às 10h se nenhuma leitura no dia; alarme de hipo com prioridade máxima (iOS: *critical alerts* exige entitlement da Apple; Android: canal de alta importância com bypass DND).
 
 ---
@@ -1468,9 +1477,21 @@ CREATE TABLE strip_entries (                       -- controle de fitas (migrati
   time        TEXT                                 -- v6: "HH:mm" local; nulo em registros antigos
 );
 CREATE INDEX idx_strip_entries_date ON strip_entries(date_key);
+
+CREATE TABLE hypo_episodes (                       -- hipo sem valor medido (migration 7)
+  id           TEXT PRIMARY KEY,
+  occurred_at  TEXT NOT NULL,                      -- ISO em UTC
+  symptoms     TEXT NOT NULL DEFAULT '',           -- identificadores separados por vírgula
+  needed_help  INTEGER NOT NULL DEFAULT 0 CHECK (needed_help IN (0,1)),
+  meter_low    INTEGER NOT NULL DEFAULT 0 CHECK (meter_low IN (0,1)),
+  note         TEXT,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+CREATE INDEX idx_hypo_episodes_occurred_at ON hypo_episodes(occurred_at DESC);
 ```
 
-- O **valor de entrada do usuário** continua limitado a 40–450 no stepper. O banco aceita 20–600 para leituras importadas de planilhas de glicosímetros.
+- O **valor de entrada do usuário** é limitado a 20–450 no stepper. Metas e alertas de um padrão personalizado continuam em 40–450 (`GLUCOSE_LIMITS.patternMin`). O banco aceita 20–600 para leituras importadas de planilhas de glicosímetros.
 - **Status e meta são gravados na leitura** para que o histórico mostre a meta válida *naquele dia* ("Meta: 80–130"), mesmo se o padrão mudar depois.
 - Guardar `file_uri` **relativo** porque o caminho absoluto do `documentDirectory` muda entre instalações no iOS.
 
@@ -1543,7 +1564,7 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
     "schemaVersion": 1,
     "databaseVersion": 5,
     "exportedAt": "2026-12-22T13:00:00.000Z",
-    "patterns": [...], "readings": [...], "skippedMoments": [...], "stripEntries": [...],
+    "patterns": [...], "readings": [...], "skippedMoments": [...], "stripEntries": [...], "hypoEpisodes": [...],
     "settings": {...},
     "attachments": [{ "id": "...", "patternId": "...", "mimeType": "image/jpeg", "createdAt": "...", "base64": "..." }]
   }
