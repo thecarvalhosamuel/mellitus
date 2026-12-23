@@ -41,14 +41,29 @@ const waitForBalance = async (expected: number) => {
   expect(strips().balance).toBe(expected);
 };
 
-it('desconta só medições manuais desde o dia da caixa, no fuso local', async () => {
+it('caixa retroativa desconta só medições manuais desde o começo do dia, no fuso local', async () => {
   await measure('antes', at(9, 23, 59));
   await measure('meia-noite', at(10, 0, 0));
   await measure('noite', at(10, 23, 30));
   await measure('importada', at(11, 8), 'import');
   await strips().add({ kind: 'pack', quantity: 30, dateKey: '2024-10-10' });
   expect(strips().balance).toBe(28);
-  expect(strips().usage).toEqual([{ dateKey: '2024-10-10', total: 2 }]);
+  expect(strips().usage).toEqual([at(10, 0, 0), at(10, 23, 30)]);
+});
+
+it('caixa cadastrada hoje não desconta medições anteriores ao cadastro', async () => {
+  const now = new Date(2024, 9, 10, 14, 30);
+  jest.useFakeTimers({ now, doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
+  try {
+    await measure('manha', at(10, 7));
+    await strips().add({ kind: 'pack', quantity: 30, dateKey: '2024-10-10' });
+    expect(strips().balance).toBe(30);
+    await measure('tarde', at(10, 18));
+    await strips().load();
+    expect(strips().balance).toBe(29);
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 it('perdas descontam; editar e excluir recalculam', async () => {

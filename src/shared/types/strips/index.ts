@@ -39,9 +39,6 @@ export type StripExpiryNotice = {
 
 export type StripExpiryReminder = { id: string; date: Date; title: string; body: string };
 
-/** Fitas gastas em medições registradas à mão num dia local. */
-export type StripUsage = { dateKey: string; total: number };
-
 export type StripLevel = 'ok' | 'low' | 'empty';
 
 /** Ritmo real de medições, tirado dos registros dos últimos dias. */

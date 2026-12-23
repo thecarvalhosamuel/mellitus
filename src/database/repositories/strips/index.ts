@@ -1,4 +1,4 @@
-import type { StripEntry, StripEntryKind, StripUsage } from '@/shared/types/strips';
+import type { StripEntry, StripEntryKind } from '@/shared/types/strips';
 
 import { getDatabase } from '../../client';
 
@@ -60,13 +60,12 @@ export const stripsRepository = {
     return row?.first ?? null;
   },
 
-  /** Medições feitas à mão por dia local, a partir de `fromKey` (importadas não gastam fita). */
-  async listUsage(fromKey: string): Promise<StripUsage[]> {
-    const [y, m, d] = fromKey.split('-').map(Number);
-    return getDatabase().getAllAsync<StripUsage>(
-      `SELECT strftime('%Y-%m-%d', measured_at, 'localtime') AS dateKey, COUNT(*) AS total
-       FROM readings WHERE source = 'manual' AND measured_at >= ? GROUP BY dateKey ORDER BY dateKey`,
-      [new Date(y, m - 1, d).toISOString()],
+  /** Instantes (ISO) das medições feitas à mão a partir de `from` (importadas não gastam fita). */
+  async listUsage(from: string): Promise<string[]> {
+    const rows = await getDatabase().getAllAsync<{ measured_at: string }>(
+      "SELECT measured_at FROM readings WHERE source = 'manual' AND measured_at >= ? ORDER BY measured_at",
+      [from],
     );
+    return rows.map((row) => row.measured_at);
   },
 };
