@@ -5,6 +5,7 @@ import { Linking, Platform } from 'react-native';
 import type { ExportReminderKind, ExportReminderPlanItem } from '@/shared/utils/exportReminders';
 import type { StripExpiryReminder } from '@/shared/types/strips';
 import type { ReminderPlanItem } from '@/shared/utils/reminders';
+import type { RetestReminder } from '@/shared/utils/retest';
 
 // Notificações locais (sem push nem servidor). Este módulo só fala com o sistema;
 // o que agendar vem de buildReminderPlan.
@@ -15,6 +16,7 @@ const EXPORT_IDS: ExportReminderKind[] = ['export-weekly', 'export-monthly', 'ba
 const PLAN_PREFIXES = ['moment-', 'gentle-', 'safety-'];
 const STRIP_EXPIRY_KIND = 'strip-expiry';
 const POST_MEAL_ID = 'post-meal-timer';
+const RETEST_PREFIX = 'retest-';
 
 export const ACTION_SNOOZE = 'snooze';
 export const ACTION_REGISTER = 'register';
@@ -47,8 +49,8 @@ export async function configureNotifications(): Promise<void> {
       name: 'Avisos de segurança',
       importance: AndroidImportance.HIGH,
     });
-    // Reservado para o alarme de hipo: prioridade máxima e passando pelo Não Perturbe
-    // quando o sistema permitir. O conteúdo do alarme depende de validação clínica.
+    // Nova medição após hipo: prioridade máxima e passando pelo Não Perturbe
+    // quando o sistema permitir. O texto depende de validação clínica.
     await Notifications.setNotificationChannelAsync(CHANNELS.hypo, {
       name: 'Alarme de hipoglicemia',
       importance: AndroidImportance.MAX,
@@ -128,10 +130,45 @@ export async function schedulePostMealTimer(hours: 1 | 2): Promise<void> {
   });
 }
 
+const retestChannel = (kind: unknown) => (kind === 'hypo' ? CHANNELS.hypo : CHANNELS.safety);
+const retestSnoozeId = (readingId: string) => `${RETEST_PREFIX}${readingId}-snoozed`;
+
+/**
+ * Substitui os lembretes de nova medição. `pendingReadingId` é a leitura que ainda
+ * pede nova medição: o aviso dela que foi adiado continua valendo.
+ */
+export async function replaceRetestReminders(plan: RetestReminder[], pendingReadingId?: string): Promise<void> {
+  const keep = pendingReadingId && retestSnoozeId(pendingReadingId);
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier.startsWith(RETEST_PREFIX) && n.identifier !== keep)
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+  for (const { id, kind, readingId, title, body, date } of plan) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: id,
+      content: {
+        title,
+        body,
+        sound: true,
+        priority: Notifications.AndroidNotificationPriority.MAX,
+        categoryIdentifier: CATEGORY,
+        data: { kind: 'retest', retestKind: kind, readingId },
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: retestChannel(kind) },
+    });
+  }
+}
+
 /** Reagenda a mesma notificação daqui a `minutes`. */
 export async function snoozeNotification(content: Notifications.NotificationContent, minutes: number): Promise<void> {
+  // Adiado com o id da leitura, para ser cancelado quando houver nova medição.
+  const isRetest = content.data?.kind === 'retest';
   await Notifications.scheduleNotificationAsync({
+    ...(isRetest && { identifier: retestSnoozeId(String(content.data?.readingId)) }),
     content: {
+      ...(isRetest && { sound: true, priority: Notifications.AndroidNotificationPriority.MAX }),
       title: content.title ?? 'Lembrete de medição',
       body: content.body ?? '',
       categoryIdentifier: CATEGORY,
@@ -140,7 +177,7 @@ export async function snoozeNotification(content: Notifications.NotificationCont
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: minutes * 60,
-      channelId: CHANNELS.reminders,
+      channelId: isRetest ? retestChannel(content.data?.retestKind) : CHANNELS.reminders,
     },
   });
 }

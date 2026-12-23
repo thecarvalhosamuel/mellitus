@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { logFailure } from '@/services/errorLog';
 import {
@@ -8,6 +9,7 @@ import {
   onReminderResponse,
   replaceExportReminders,
   replaceReminderPlan,
+  replaceRetestReminders,
   replaceStripExpiryReminders,
   schedulePostMealTimer,
   snoozeNotification,
@@ -19,6 +21,7 @@ import { monthPeriod, runExport, sharePeriodReport, shareSpreadsheet } from '@/s
 import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
 import { buildReminderPlan } from '@/shared/utils/reminders';
+import { buildRetestReminders, getRetestKind } from '@/shared/utils/retest';
 import { buildExpiryReminders } from '@/shared/utils/stripExpiry';
 import { runWhenUnlocked } from '@/stores/appLock';
 import { useReadingsStore } from '@/stores/readings';
@@ -29,6 +32,28 @@ import { useStripsStore } from '@/stores/strips';
 /** Momentos que disparam o timer pós-refeição ao serem registrados. */
 const PRE_MEAL: MealContext[] = ['pre-meal', 'pre-dinner'];
 
+async function applyRetestReminders(): Promise<void> {
+  if (!(await ensurePermission(false))) return;
+  await configureNotifications();
+  const latest = useReadingsStore.getState().recent[0];
+  const enabled = useSettingsStore.getState().settings.reminders?.alarmsEnabled;
+  if (!enabled || !latest || !getRetestKind(latest)) return replaceRetestReminders([]);
+  await replaceRetestReminders(buildRetestReminders(latest, new Date()), latest.id);
+}
+
+let retestQueue: Promise<void> = Promise.resolve();
+
+/**
+ * Lembretes de nova medição após hipo ou hiper, sempre pela leitura mais recente:
+ * medir de novo, editar ou excluir já atualiza ou cancela. Uma execução por vez,
+ * para uma gravação antiga não reagendar o que a nova cancelou.
+ */
+export function syncRetestReminders(): Promise<void> {
+  const run = retestQueue.then(applyRetestReminders);
+  retestQueue = run.catch(() => undefined);
+  return run;
+}
+
 /**
  * Recalcula e reagenda os lembretes dos próximos 7 dias com as configurações e
  * as leituras de hoje, e os lembretes de exportação (repetidos).
@@ -38,6 +63,7 @@ export async function syncReminders(): Promise<void> {
   const { frequency, reminders, exportReminders, backup } = useSettingsStore.getState().settings;
   if (!(await ensurePermission(false))) return;
   await configureNotifications();
+  await syncRetestReminders();
   if (frequency && reminders) {
     // Medições puladas (com nota) contam como resolvidas: não lembrar delas.
     const todayContexts = [
@@ -94,14 +120,16 @@ function handleResponse(response: ReminderResponse): void {
 /**
  * Mantém as notificações em dia (início do app, nova leitura, mudança de rotina)
  * e trata os toques: "Registrar" abre o registro; "Adiar" reagenda em 10 min;
- * lembrete de exportação gera e compartilha o arquivo.
+ * depois de hipo ou hiper, lembra de medir de novo; lembrete de exportação gera e compartilha o arquivo.
  */
 export function useReminderSync(): void {
   useEffect(() => {
     const run = () => void syncReminders().catch(logFailure('reminders.sync'));
+    const runRetest = () => void syncRetestReminders().catch(logFailure('reminders.retest'));
     run();
 
     const offReadings = useReadingsStore.subscribe((state, prev) => {
+      if (state.recent[0] !== prev.recent[0]) runRetest();
       if (state.today === prev.today) return;
       run();
       // Leitura nova antes da refeição → timer pós-refeição, se os alarmes estiverem ligados.
@@ -137,6 +165,11 @@ export function useReminderSync(): void {
         run();
     });
 
+    // A permissão pode ter sido ligada nos ajustes do aparelho.
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') runRetest();
+    });
+
     const offResponses = onReminderResponse(handleResponse);
     // App aberto pelo toque numa notificação (antes de o listener existir).
     void takeLaunchResponse()
@@ -148,6 +181,7 @@ export function useReminderSync(): void {
       offSkips();
       offStrips();
       offSettings();
+      appState.remove();
       offResponses();
     };
   }, []);
