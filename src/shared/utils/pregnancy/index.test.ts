@@ -1,4 +1,14 @@
-import { asksPregnancy, describePregnancy, getDueDate, getInformedWeeks, isDueDatePossible } from '.';
+import type { Profile } from '@/shared/types/settings';
+
+import {
+  asksPregnancy,
+  describePregnancy,
+  getDueDate,
+  getInformedWeeks,
+  getPregnancyStatus,
+  getProfilePregnancy,
+  isDueDatePossible,
+} from '.';
 
 const today = '2026-12-23';
 
@@ -42,4 +52,29 @@ it('descreve só o que falta', () => {
   expect(describePregnancy({ dueDate: '2027-04-13' }, today)).toBe('Pela DPP, a gestação está com 24 semanas e 1 dia.');
   expect(describePregnancy({ dueDate: '2026-01-01' }, today)).toBeNull();
   expect(describePregnancy({}, today)).toBeNull();
+});
+
+it('com DPP estimada, mostra só semanas completas e avança com os dias', () => {
+  const pregnancy = { weeks: { count: 24, informedOn: today } };
+  const status = { age: '24 semanas', dueDate: '14/04/2027', estimated: true };
+  expect(getPregnancyStatus(pregnancy, today)).toEqual(status);
+  expect(getPregnancyStatus(pregnancy, '2026-12-29')).toEqual(status);
+  expect(getPregnancyStatus(pregnancy, '2026-12-30')).toEqual({ ...status, age: '25 semanas' });
+});
+
+it('no Início, só com sexo feminino, diabetes gestacional e gestação em curso', () => {
+  const profile: Profile = {
+    name: 'Ana',
+    sex: 'female',
+    diabetesType: 'gestational',
+    pregnancy: { dueDate: '2027-04-10', weeks: { count: 20, informedOn: today } },
+  };
+  // A DPP prevalece sobre as semanas.
+  expect(getProfilePregnancy(profile, today)).toEqual({ age: '24 semanas e 4 dias', dueDate: '10/04/2027', estimated: false });
+  expect(getProfilePregnancy({ ...profile, diabetesType: 'type-2' }, today)).toBeNull();
+  expect(getProfilePregnancy({ ...profile, sex: undefined }, today)).toBeNull();
+  expect(getProfilePregnancy({ ...profile, pregnancy: undefined }, today)).toBeNull();
+  expect(getProfilePregnancy(undefined, today)).toBeNull();
+  expect(getProfilePregnancy(profile, '2027-04-24')?.age).toBe('42 semanas');
+  expect(getProfilePregnancy(profile, '2027-04-25')).toBeNull();
 });

@@ -1,5 +1,5 @@
 import { PREGNANCY_DAYS, PREGNANCY_MAX_WEEKS } from '@/shared/constants/pregnancy';
-import type { DiabetesType, Pregnancy, Sex } from '@/shared/types/settings';
+import type { DiabetesType, Pregnancy, Profile, Sex } from '@/shared/types/settings';
 import { addDays, daysBetween } from '@/shared/utils/date';
 import { formatDateKey } from '@/shared/utils/format';
 
@@ -29,14 +29,39 @@ export function isDueDatePossible(dueDate: string, todayKey: string): boolean {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-/** O dado que a pessoa não informou, como estimativa. `null` sem dados ou com a gestação encerrada. */
-export function describePregnancy(pregnancy: Pregnancy, todayKey: string): string | null {
+/** Gestação em curso, pronta para mostrar. */
+export type PregnancyStatus = {
+  /** "24 semanas e 4 dias" pela DPP; só semanas completas quando a DPP é estimada. */
+  age: string;
+  /** DD/MM/AAAA */
+  dueDate: string;
+  /** DPP calculada pelas semanas, não informada. */
+  estimated: boolean;
+};
+
+/** `null` sem dados ou com a gestação encerrada. */
+export function getPregnancyStatus(pregnancy: Pregnancy, todayKey: string): PregnancyStatus | null {
   const dueDate = getDueDate(pregnancy);
   if (!dueDate || !isDueDatePossible(dueDate, todayKey)) return null;
-  if (!pregnancy.dueDate) return `DPP estimada pelas semanas: ${formatDateKey(dueDate)}.`;
 
+  const estimated = !pregnancy.dueDate;
   const days = PREGNANCY_DAYS - daysBetween(todayKey, dueDate);
-  const rest = days % 7;
+  const rest = estimated ? 0 : days % 7;
   const age = plural(Math.floor(days / 7), 'semana', 'semanas') + (rest ? ` e ${plural(rest, 'dia', 'dias')}` : '');
-  return `Pela DPP, a gestação está com ${age}.`;
+  return { age, dueDate: formatDateKey(dueDate), estimated };
+}
+
+/** Gestação do perfil para o Início; só com sexo feminino e diabetes gestacional. */
+export function getProfilePregnancy(profile: Profile | undefined, todayKey: string): PregnancyStatus | null {
+  if (!profile?.pregnancy || !asksPregnancy(profile.sex, profile.diabetesType)) return null;
+  return getPregnancyStatus(profile.pregnancy, todayKey);
+}
+
+/** Nos campos: o dado que a pessoa não informou, como estimativa. */
+export function describePregnancy(pregnancy: Pregnancy, todayKey: string): string | null {
+  const status = getPregnancyStatus(pregnancy, todayKey);
+  if (!status) return null;
+  return status.estimated
+    ? `DPP estimada pelas semanas: ${status.dueDate}.`
+    : `Pela DPP, a gestação está com ${status.age}.`;
 }

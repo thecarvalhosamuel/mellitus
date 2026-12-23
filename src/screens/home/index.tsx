@@ -39,6 +39,7 @@ export function HomeScreen() {
         <GreetingHeader
           name={home.profileName}
           todayKey={home.todayKey}
+          pregnancy={home.pregnancy}
           patternName={home.patternName}
         />
         {home.lastReading ? (

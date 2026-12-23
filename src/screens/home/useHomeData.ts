@@ -11,6 +11,7 @@ import { getDayMoments, getDayProgress, getScheduleCycleDay } from '@/shared/uti
 import { addDays, startOfDay, toDateKey } from '@/shared/utils/date';
 import { getTargetForContext } from '@/shared/utils/glucose';
 import { CHART_PERIODS, getPeriodLabel, getPeriodRange, type ChartPeriod } from '@/shared/utils/period';
+import { getProfilePregnancy } from '@/shared/utils/pregnancy';
 import { useDashboardStore } from '@/stores/dashboard';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
@@ -99,6 +100,7 @@ export function useHomeData() {
   return {
     profileName: profile?.name,
     todayKey,
+    pregnancy: getProfilePregnancy(profile, todayKey),
     patternName: active?.name,
     lastReading,
     lastAlerts: lastPattern?.alerts,
