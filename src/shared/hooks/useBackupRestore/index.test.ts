@@ -12,6 +12,7 @@ import { deleteAttachmentFile } from '@/services/attachments';
 import { shareBackupFile } from '@/services/backup';
 import { GESTATIONAL_PATTERN_ID } from '@/shared/constants/defaultPatterns';
 import { buildBackup, exportBackup } from '@/shared/hooks/useBackupExport';
+import type { Profile } from '@/shared/types/settings';
 import { parseBackup } from '@/shared/utils/backup';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
@@ -38,6 +39,13 @@ jest.mock('@/shared/hooks/useReminderSync', () => ({ syncReminders: jest.fn(asyn
 
 let db: ReturnType<typeof createMemoryDatabase>;
 const now = new Date(2026, 11, 22, 10);
+const profile: Profile = {
+  name: 'Ana',
+  diabetesType: 'gestational',
+  birthDate: '1995-03-02',
+  sex: 'female',
+  pregnancy: { dueDate: '2027-04-14', weeks: { count: 24, informedOn: '2026-12-22' } },
+};
 
 async function openNewDevice() {
   db = createMemoryDatabase();
@@ -53,7 +61,7 @@ beforeEach(async () => {
   await openNewDevice();
   await usePatternsStore.getState().activate(GESTATIONAL_PATTERN_ID);
   await useReadingsStore.getState().add({ value: 92, context: 'fasting', timestamp: now.toISOString(), note: 'Café "leve"' });
-  await useSettingsStore.getState().update('profile', { name: 'Ana', diabetesType: 'gestational' });
+  await useSettingsStore.getState().update('profile', profile);
   await skippedMomentsRepository.create({
     id: 's1', dateKey: '2026-12-21', context: 'bedtime', note: 'Dormi cedo', createdAt: now.toISOString(),
   });
@@ -83,7 +91,7 @@ it('leva tudo para outro aparelho: tabelas, configurações e anexos', async () 
   expect(usePatternsStore.getState().active?.id).toBe(GESTATIONAL_PATTERN_ID);
   expect(useReadingsStore.getState().recent[0]).toMatchObject({ value: 92, note: 'Café "leve"' });
   expect(useSettingsStore.getState().settings).toMatchObject({
-    profile: { name: 'Ana', diabetesType: 'gestational' },
+    profile,
     onboarding: { completedAt: now.toISOString() },
     backup: { lastBackupAt: now.toISOString() },
   });

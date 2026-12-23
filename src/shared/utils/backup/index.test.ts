@@ -66,6 +66,27 @@ describe('parseBackup', () => {
     expect(() => parse(7, [{ ...episode, needed_help: 2 }])).toThrow(BackupFormatError);
   });
 
+  it('dados pessoais do perfil: opcionais, conferidos quando existem', () => {
+    const parse = (profile: object) =>
+      parseBackup(JSON.stringify({ ...valid(), settings: { profile } }), 4).settings.profile;
+    const full = {
+      name: 'Ana',
+      birthDate: '1995-03-02',
+      sex: 'female',
+      pregnancy: { dueDate: '2027-04-14', weeks: { count: 24, informedOn: '2026-12-22' } },
+    };
+    expect(parse({ name: 'Ana' })).toEqual({ name: 'Ana' });
+    expect(parse(full)).toEqual(full);
+    const damaged = [
+      { birthDate: '02/03/1995' },
+      { sex: 'constructor' },
+      { pregnancy: { dueDate: 'abril' } },
+      { pregnancy: { weeks: { count: 24 } } },
+      { pregnancy: { weeks: { count: 99, informedOn: '2026-12-22' } } },
+    ];
+    for (const patch of damaged) expect(() => parse({ ...full, ...patch })).toThrow(BackupFormatError);
+  });
+
   it.each([
     ['sem leituras', { readings: undefined }],
     ['momento desconhecido', row('readings', { context: 'lunch' })],

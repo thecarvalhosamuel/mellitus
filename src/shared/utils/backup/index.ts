@@ -2,7 +2,9 @@ import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import { FREQUENCY_LABELS } from '@/shared/constants/frequency';
 import { GLUCOSE_STATUS } from '@/shared/constants/glucose';
 import { HYPO_SYMPTOMS } from '@/shared/constants/hypoSymptoms';
+import { PREGNANCY_MAX_WEEKS } from '@/shared/constants/pregnancy';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import { SEX_LABELS } from '@/shared/constants/sex';
 import type { BackupAttachment, BackupFile, BackupRow } from '@/shared/types/backup';
 import type { BackupSettings, SettingsMap } from '@/shared/types/settings';
 import { daysBetween, toDateKey } from '@/shared/utils/date';
@@ -68,6 +70,20 @@ function parseAttachments(value: unknown, patternIds: Set<unknown>): BackupAttac
   });
 }
 
+/** Dados pessoais são opcionais, mas o que vier precisa servir para as contas da gestação. */
+function isProfile(profile: JsonObject): boolean {
+  const { name, birthDate, sex, pregnancy } = profile;
+  if (typeof name !== 'string') return false;
+  if (birthDate !== undefined && !isDateKey(birthDate)) return false;
+  if (sex !== undefined && !isIn(SEX_LABELS, sex)) return false;
+  if (pregnancy === undefined) return true;
+  if (!isObject(pregnancy) || (pregnancy.dueDate !== undefined && !isDateKey(pregnancy.dueDate))) return false;
+  const { weeks } = pregnancy;
+  if (weeks === undefined) return true;
+  if (!isObject(weeks) || !isDateKey(weeks.informedOn)) return false;
+  return Number.isInteger(weeks.count) && Number(weeks.count) >= 0 && Number(weeks.count) <= PREGNANCY_MAX_WEEKS;
+}
+
 /** Chaves conhecidas; o que faltar (backup de versão antiga) volta ao valor de fábrica. */
 function parseSettings(value: unknown, exportedAt: string): Partial<SettingsMap> {
   check(isObject(value));
@@ -75,7 +91,7 @@ function parseSettings(value: unknown, exportedAt: string): Partial<SettingsMap>
   const optionalObject = (v: unknown) => v === undefined || isObject(v);
   check([profile, frequency, reminders, exportReminders, onboarding, backup].every(optionalObject));
   check(appearance === undefined || isIn(APPEARANCES, appearance));
-  check(!isObject(profile) || typeof profile.name === 'string');
+  check(!isObject(profile) || isProfile(profile));
   check(!isObject(frequency) || (isIn(FREQUENCY_LABELS, frequency.mode) && isDateKey(frequency.cycleStart)));
 
   const saved = value as Partial<SettingsMap>;
