@@ -314,9 +314,12 @@ Os cards ficam em **grupos por assunto** (`sectionGroup`, o mesmo de Ajustes):
 | **Monitoramento** | Frequência programada |
 | **Evolução** (só com alguma leitura) | Curva Glicêmica · Últimos Registros |
 
+**Virada do dia:** à meia-noite ou ao voltar ao app em outro dia, `useDayChange` relê as leituras e puladas de hoje, as fitas e as telas já abertas. Os componentes usam `useTodayKey`, nunca `new Date()` no render: o React Compiler memoiza o valor e "Hoje" ficaria preso no dia anterior.
+
 Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
 
 1. **Saudação**: "Olá, Carlos" (`headline-lg`) + data de hoje por extenso ("Quinta-feira, 24 de Outubro"); à direita pill do padrão ativo ("⚙ Plano Customizado (Ciclo 3x vs 1x)").
+   - **Gestação** (`pregnancyLine`, ícone `pregnant_woman`): logo abaixo da data, só com sexo feminino, diabetes gestacional e semanas ou DPP informadas: "**24 semanas e 4 dias** • DPP 10/04/2027". Sem a DPP: "**24 semanas** • DPP estimada 14/04/2027". É contexto que muda devagar, por isso fica numa linha da saudação, sem card nem cor de status, e a última leitura continua em destaque. Some depois de 42 semanas. Edição em Ajustes → Perfil.
 2. **Metric Card — Última Leitura** (104 mg/dL, Jejum 07:30, Dentro da Meta, barra de faixa, Média Mensal 112, % no Alvo 88%).
    - Logo abaixo, o **resumo das fitas** (`stripsSummary`), só informativo: "26 fitas restantes" e "Última fita em 9 dias: Quinta-feira, 31 de Dezembro • Jejum". Avisos de validade em uma linha cada. Com 10 ou menos, borda âmbar e badge "Acabando"; em zero, "Sem fitas". O botão "Adicionar fitas" só aparece nesses casos ou sem caixa cadastrada. O controle completo fica em Ajustes.
 3. **Card de Frequência Programada** (fundo `surface-container-high`): ícone `event_repeat`, "Ciclo Alternado" + tag "Hoje: Dia A (Intensivo - 3x)", progresso das medições do dia ("Jejum (Feito)" em verde • "Pós-Almoço (Pendente)" • "Ao Deitar (Pendente)"), linha "📅 Amanhã: Dia B (Apenas Jejum 1x Basal)"; à direita anel 1/3.
