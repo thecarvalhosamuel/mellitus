@@ -7,6 +7,7 @@ type StripEntryRow = {
   kind: StripEntryKind;
   quantity: number;
   date_key: string;
+  time: string | null;
   expires_on: string | null;
   created_at: string;
 };
@@ -16,6 +17,7 @@ const fromRow = (row: StripEntryRow): StripEntry => ({
   kind: row.kind,
   quantity: row.quantity,
   dateKey: row.date_key,
+  ...(row.time !== null && { time: row.time }),
   ...(row.expires_on !== null && { expiresOn: row.expires_on }),
   createdAt: row.created_at,
 });
@@ -23,19 +25,16 @@ const fromRow = (row: StripEntryRow): StripEntry => ({
 export const stripsRepository = {
   async create(entry: StripEntry): Promise<void> {
     await getDatabase().runAsync(
-      'INSERT INTO strip_entries (id, kind, quantity, date_key, expires_on, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [entry.id, entry.kind, entry.quantity, entry.dateKey, entry.expiresOn ?? null, entry.createdAt],
+      'INSERT INTO strip_entries (id, kind, quantity, date_key, time, expires_on, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [entry.id, entry.kind, entry.quantity, entry.dateKey, entry.time ?? null, entry.expiresOn ?? null, entry.createdAt],
     );
   },
 
   async update(entry: StripEntry): Promise<void> {
-    await getDatabase().runAsync('UPDATE strip_entries SET kind = ?, quantity = ?, date_key = ?, expires_on = ? WHERE id = ?', [
-      entry.kind,
-      entry.quantity,
-      entry.dateKey,
-      entry.expiresOn ?? null,
-      entry.id,
-    ]);
+    await getDatabase().runAsync(
+      'UPDATE strip_entries SET kind = ?, quantity = ?, date_key = ?, time = ?, expires_on = ? WHERE id = ?',
+      [entry.kind, entry.quantity, entry.dateKey, entry.time ?? null, entry.expiresOn ?? null, entry.id],
+    );
   },
 
   async remove(id: string): Promise<void> {

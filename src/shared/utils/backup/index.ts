@@ -31,6 +31,7 @@ const isObject = (value: unknown): value is JsonObject =>
 const isIn = (map: object, value: unknown) => typeof value === 'string' && Object.hasOwn(map, value);
 const isInstant = (value: unknown) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
 const isDateKey = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isTime = (value: unknown) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{1,100}$/.test(value);
 
 const MIME_TYPES: Record<BackupAttachment['mimeType'], true> = {
@@ -139,7 +140,10 @@ export function parseBackup(text: string, databaseVersion: number): BackupFile {
     stripEntries: parseRows(
       data.stripEntries,
       (row) =>
-        isDateKey(row.date_key) && typeof row.quantity === 'number' && (row.expires_on == null || isDateKey(row.expires_on)),
+        isDateKey(row.date_key) &&
+        typeof row.quantity === 'number' &&
+        (row.time == null || isTime(row.time)) &&
+        (row.expires_on == null || isDateKey(row.expires_on)),
     ),
     settings: parseSettings(data.settings, exportedAt),
     attachments: parseAttachments(data.attachments, new Set(patterns.map((row) => row.id))),

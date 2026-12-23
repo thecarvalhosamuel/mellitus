@@ -9,13 +9,15 @@ export type StripEntry = {
   quantity: number;
   /** Dia local ("YYYY-MM-DD"). */
   dateKey: string;
+  /** Horário local ("HH:mm"); ausente em registros anteriores ao campo. */
+  time?: string;
   /** Último dia de uso ("YYYY-MM-DD"), só em caixas e opcional. */
   expiresOn?: string;
   /** ISO 8601 (UTC). */
   createdAt: string;
 };
 
-export type StripEntryInput = Pick<StripEntry, 'kind' | 'quantity' | 'dateKey' | 'expiresOn'>;
+export type StripEntryInput = Pick<StripEntry, 'kind' | 'quantity' | 'dateKey' | 'time' | 'expiresOn'>;
 
 /** O que resta de uma caixa. */
 export type StripLot = { quantity: number; expiresOn?: string };

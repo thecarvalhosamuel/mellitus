@@ -117,6 +117,11 @@ export const MIGRATIONS: Migration[] = [
     version: 5,
     up: 'ALTER TABLE strip_entries ADD COLUMN expires_on TEXT;',
   },
+  {
+    // Horário das fitas, "HH:mm" local. Nulo em registros antigos, que seguem a hora do cadastro.
+    version: 6,
+    up: 'ALTER TABLE strip_entries ADD COLUMN time TEXT;',
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */
