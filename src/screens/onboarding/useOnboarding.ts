@@ -4,6 +4,7 @@ import { logError, logFailure } from '@/services/errorLog';
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import { DIABETES_TYPES } from '@/shared/constants/diabetesTypes';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
+import { useProfileDetails } from '@/shared/hooks/useProfileDetails';
 import { syncReminders } from '@/shared/hooks/useReminderSync';
 import { useToast } from '@/shared/hooks/useToast';
 import type { MealContext } from '@/shared/types/reading';
@@ -14,19 +15,33 @@ import { applyOnboardingRoutine, withMomentTimes } from '@/shared/utils/frequenc
 import { usePatternsStore } from '@/stores/patterns';
 import { useSettingsStore } from '@/stores/settings';
 
-export const ONBOARDING_STEPS = ['welcome', 'diabetes-type', 'moments', 'times', 'notifications'] as const;
+export type OnboardingStep = 'welcome' | 'about' | 'diabetes-type' | 'pregnancy' | 'moments' | 'times' | 'notifications';
+
+/** A gestação vem depois das respostas que a habilitam: entrar ou sair da lista não muda o passo atual. */
+const getSteps = (pregnancy: boolean): OnboardingStep[] => [
+  'welcome',
+  'about',
+  'diabetes-type',
+  ...(pregnancy ? (['pregnancy'] as const) : []),
+  'moments',
+  'times',
+  'notifications',
+];
+
 const NAME_MAX = 40;
 
 /**
- * Primeiro uso (ROADMAP §3.1): nome, tipo de diabetes, momentos, horários e
- * lembretes. O tipo define o padrão de metas. Ao concluir, grava
+ * Primeiro uso (ROADMAP §3.1): nome, dados pessoais, tipo de diabetes, gestação,
+ * momentos, horários e lembretes. O tipo define o padrão de metas. Ao concluir, grava
  * `onboarding.completedAt` e o layout raiz libera o app.
  */
 export function useOnboarding() {
   const toast = useToast();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState(() => useSettingsStore.getState().settings.profile?.name ?? '');
+  const [savedProfile] = useState(() => useSettingsStore.getState().settings.profile);
+  const [name, setName] = useState(savedProfile?.name ?? '');
   const [diabetesType, setDiabetesType] = useState<DiabetesType>();
+  const details = useProfileDetails(savedProfile, diabetesType);
   const [moments, setMoments] = useState<MealContext[]>([]);
   const [times, setTimes] = useState<MomentTimeMap>({});
   const permission = useNotificationPermission();
@@ -37,9 +52,16 @@ export function useOnboarding() {
   const notifications: 'unknown' | 'granted' | 'denied' =
     permission.status === 'granted' ? 'granted' : asked || permission.status === 'blocked' ? 'denied' : 'unknown';
 
-  const current = ONBOARDING_STEPS[step];
-  const isLast = step === ONBOARDING_STEPS.length - 1;
+  const steps = getSteps(details.showPregnancy);
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
   const scheduledMoments = withMomentTimes(moments, times);
+  const blocked: Partial<Record<OnboardingStep, boolean>> = {
+    about: !details.birthDateValid,
+    'diabetes-type': diabetesType === undefined,
+    pregnancy: !details.pregnancyValid,
+    moments: moments.length === 0,
+  };
 
   // Trocar o tipo refaz as sugestões; tocar de novo no mesmo mantém as escolhas.
   const selectDiabetesType = (type: DiabetesType) => {
@@ -67,7 +89,7 @@ export function useOnboarding() {
         ...DEFAULT_SETTINGS.frequency,
         cycleStart: toDateKey(new Date()),
       };
-      await settings.update('profile', { name: name.trim(), diabetesType });
+      await settings.update('profile', details.applyTo({ name: name.trim(), diabetesType }));
       await settings.update('frequency', applyOnboardingRoutine(frequency, moments, times));
       if (patternId !== usePatternsStore.getState().active?.id) {
         await usePatternsStore.getState().activate(patternId);
@@ -84,6 +106,7 @@ export function useOnboarding() {
 
   return {
     step,
+    totalSteps: steps.length,
     current,
     isLast,
     next: () => (isLast ? void finish() : setStep(step + 1)),
@@ -91,13 +114,14 @@ export function useOnboarding() {
     name,
     setName: (value: string) => setName(value.slice(0, NAME_MAX)),
     nameMax: NAME_MAX,
+    details,
     diabetesType,
     selectDiabetesType,
     moments,
     setMoments,
     scheduledMoments,
     setMomentTime,
-    canContinue: current === 'diabetes-type' ? diabetesType !== undefined : current !== 'moments' || moments.length > 0,
+    canContinue: !blocked[current],
     notifications,
     askNotifications,
     openSettings: () => void permission.openSettings().catch(() => undefined),
