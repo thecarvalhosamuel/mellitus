@@ -5,6 +5,7 @@ import type { DateRange, Metrics } from '@/shared/types/metrics';
 import type { GlucoseReading } from '@/shared/types/reading';
 import { buildComparisonRows, type ComparisonRow } from '@/shared/utils/comparison';
 import { formatTime } from '@/shared/utils/format';
+import { formatEpisodeCount } from '@/shared/utils/hypoEpisode';
 import { formatMomentCounts, MEAL_GROUP_LABELS, METRICS_NOTES } from '@/shared/utils/metrics/format';
 
 import { formatSheetDate, type SpreadsheetCell } from '.';
@@ -84,6 +85,7 @@ export function buildMetricsRows(metrics: Metrics): SpreadsheetCell[][] {
     [GLUCOSE_STATUS['severe-hypo'].label, events.severeHypo],
     [GLUCOSE_STATUS.hypo.label, events.hypo],
     [GLUCOSE_STATUS['severe-hyper'].label, events.severeHyper],
+    ...(events.unmeasuredHypos.length > 0 ? [['Hipos sem medição', formatEpisodeCount(events.unmeasuredHypos)]] : []),
     ...(events.lastHypo ? [['Momentos com hipo', formatMomentCounts(events.hypoMoments)]] : []),
     ...lastEvent('Última hipo (data, mg/dL)', events.lastHypo),
     ...(events.lastHyper ? [['Momentos com hiper', formatMomentCounts(events.hyperMoments)]] : []),

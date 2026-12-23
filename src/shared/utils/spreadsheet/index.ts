@@ -1,8 +1,11 @@
 import { GLUCOSE_STATUS } from '@/shared/constants/glucose';
+import { HYPO_SYMPTOMS } from '@/shared/constants/hypoSymptoms';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatTime } from '@/shared/utils/format';
+import { episodeLabel, formatEpisodeMoment } from '@/shared/utils/hypoEpisode';
 import { buildSummaryGrid } from '@/shared/utils/summaryGrid';
 
 export type SpreadsheetCell = string | number | null;
@@ -79,6 +82,32 @@ export function buildSkippedRows(skips: SkippedMoment[]): SpreadsheetCell[][] {
   return [SKIPPED_COLUMNS.map((c) => c.header), ...rows];
 }
 
+/** Colunas da aba de hipos sem valor medido. */
+export const EPISODE_COLUMNS = [
+  { header: 'Data', width: 12 },
+  { header: 'Hora', width: 7 },
+  { header: 'Tipo', width: 14 },
+  { header: 'Sintomas', width: 40 },
+  { header: 'Precisou de ajuda', width: 18 },
+  { header: 'Aparelho mostrou “Lo”', width: 22 },
+  { header: 'Nota', width: 40 },
+] as const;
+
+/** Hipos sem medição em linhas (cabeçalho incluso), em ordem cronológica. */
+export function buildEpisodeRows(episodes: HypoEpisode[]): SpreadsheetCell[][] {
+  const sorted = [...episodes].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const rows = sorted.map((e): SpreadsheetCell[] => [
+    formatSheetDate(e.timestamp),
+    formatTime(e.timestamp),
+    episodeLabel(e),
+    e.symptoms.map((s) => HYPO_SYMPTOMS[s].label).join(', ') || null,
+    e.neededHelp ? 'Sim' : 'Não',
+    e.meterLow ? 'Sim' : 'Não',
+    e.note ?? null,
+  ]);
+  return [EPISODE_COLUMNS.map((c) => c.header), ...rows];
+}
+
 /**
  * Versão resumida da planilha: título, nome do paciente e um dia por linha
  * ("dom 01/11") com um momento por coluna. Vários valores no mesmo momento ficam "120 / 135".
@@ -87,6 +116,7 @@ export function buildSummaryRows(
   readings: GlucoseReading[],
   skips: SkippedMoment[],
   patientName?: string,
+  episodes: HypoEpisode[] = [],
 ): SpreadsheetCell[][] {
   const grid = buildSummaryGrid(readings, skips);
   const rows = grid.rows.map(({ day, cells }): SpreadsheetCell[] => [
@@ -103,5 +133,6 @@ export function buildSummaryRows(
     [],
     ['Dia', ...grid.columns.map((c) => READING_CONTEXTS[c].label)],
     ...rows,
+    ...(episodes.length > 0 ? [[], ['Hipos sem medição'], ...episodes.map((e) => [formatEpisodeMoment(e)])] : []),
   ];
 }

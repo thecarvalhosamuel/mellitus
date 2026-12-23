@@ -22,6 +22,7 @@ const metrics = buildMetrics({
   ],
   previousReadings: [read(90, 'fasting', 10, 1, 7), read(95, 'fasting', 10, 2, 7), read(150, 'fasting', 10, 3, 7)],
   skips: [{ id: 's', dateKey: '2026-11-20', context: 'bedtime', note: 'Sem fitas', createdAt: new Date(2026, 10, 20, 22).toISOString() }],
+  episodes: [{ id: 'h', timestamp: new Date(2026, 10, 8, 4).toISOString(), symptoms: ['tremor'], neededHelp: true, meterLow: false }],
   firstReadingAt: new Date(2026, 9, 1).toISOString(),
   now,
 });
@@ -47,6 +48,7 @@ describe('buildMetricsRows', () => {
   it('hipos e hipers com data completa', () => {
     expect([row('Hipo Severa'), row('Hipo Leve'), row('Hiper Severa')]).toEqual([[1], [1], [1]]);
     expect(row('Última hipo (data, mg/dL)')).toEqual(['05/11/2026 03:00', 50]);
+    expect(row('Hipos sem medição')).toEqual(['1 (1 severa)']);
     expect(row('Momentos com hiper')).toEqual(['Pós-jantar (1)']);
   });
 
@@ -68,7 +70,7 @@ describe('buildMetricsRows', () => {
 
 describe('sem medições', () => {
   const only = (skips: typeof metrics.regularity.skips) =>
-    buildMetrics({ range, readings: [], previousReadings: [], skips, firstReadingAt: null, now });
+    buildMetrics({ range, readings: [], previousReadings: [], skips, episodes: [], firstReadingAt: null, now });
 
   it('só puladas: o PDF mostra apenas a regularidade', () => {
     const html = buildMetricsSection(only(metrics.regularity.skips), lightColors);

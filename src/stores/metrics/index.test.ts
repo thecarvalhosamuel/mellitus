@@ -113,7 +113,7 @@ describe('useMetricsStore', () => {
     await Promise.all([addReading(1, 100), addReading(8, 120)]);
     const listRange = jest.spyOn(readingsRepository, 'listRange');
     const listSkips = jest.spyOn(skippedMomentsRepository, 'listRange');
-    const loaded = { readings: [], skips: [] };
+    const loaded = { readings: [], skips: [], episodes: [] };
     const input = await store().fetchRange(getMetricsRange('last-7'), loaded);
 
     expect(input.readings).toBe(loaded.readings);

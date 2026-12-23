@@ -13,6 +13,7 @@ import {
   formatTime,
 } from '@/shared/utils/format';
 import { getStatusFamily, getTargetForContext } from '@/shared/utils/glucose';
+import { describeEpisode, episodeLabel } from '@/shared/utils/hypoEpisode';
 import { groupByDay } from '@/shared/utils/history';
 import { describeBedtimeTarget, getPostprandialTargets } from '@/shared/utils/pattern';
 
@@ -104,6 +105,26 @@ export function buildReportHtml(input: ReportInput): string {
   <table><thead><tr><th>Dia</th><th>Pulada às</th><th>Momento</th><th>Nota</th></tr></thead><tbody>${skippedRows}</tbody></table>`
     : '';
 
+  // Da mais antiga para a mais recente, como as outras tabelas.
+  const episodeRows = [...input.metrics.events.unmeasuredHypos]
+    .reverse()
+    .map(
+      (e) => `<tr>
+        <td>${formatDayMonth(e.timestamp)}</td>
+        <td>${formatTime(e.timestamp)}</td>
+        <td style="color:${colors.status.danger.fg}">${episodeLabel(e)}</td>
+        <td>${describeEpisode(e)}</td>
+        <td>${e.note ? escapeHtml(e.note) : ''}</td>
+      </tr>`,
+    )
+    .join('');
+
+  const episodeSection = episodeRows
+    ? `<h2>Hipos sem medição</h2>
+  <p class="muted">Hipos percebidas pelo paciente sem um valor medido. Não entram na média nem no % no alvo.</p>
+  <table><thead><tr><th>Dia</th><th>Hora</th><th>Tipo</th><th>Sinais</th><th>Nota</th></tr></thead><tbody>${episodeRows}</tbody></table>`
+    : '';
+
   const chart = stats.count
     ? buildChartSvg(input.readings, getTargetForContext(pattern, 'fasting'), input.range, colors)
     : '<p class="muted">Sem medições no período.</p>';
@@ -158,6 +179,7 @@ export function buildReportHtml(input: ReportInput): string {
       ? `<table><thead><tr><th>Dia</th><th>Hora</th><th>Momento</th><th>mg/dL</th><th>Meta</th><th>Status</th><th>Insulina</th><th>Nota</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">Sem medições no período.</p>'
   }
+  ${episodeSection}
   ${skippedSection}
 
   <footer>

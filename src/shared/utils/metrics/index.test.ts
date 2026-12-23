@@ -29,7 +29,7 @@ const skip = (dateKey: string, createdAt: string): SkippedMoment => ({
 });
 
 const build = (input: Partial<MetricsInput> = {}) =>
-  buildMetrics({ range, readings: [], previousReadings: [], skips: [], firstReadingAt: iso(1, 1), now, ...input });
+  buildMetrics({ range, readings: [], previousReadings: [], skips: [], episodes: [], firstReadingAt: iso(1, 1), now, ...input });
 
 describe('período', () => {
   it('descarta o que está fora do período e calcula o anterior', () => {
@@ -47,6 +47,18 @@ describe('período', () => {
     const metrics = build({ range: month, readings: [reading('fasting', 'in-range')] });
     expect(metrics.range.to).toEqual(new Date(2026, 11, 23));
     expect(metrics.regularity.totalDays).toBe(22);
+  });
+});
+
+describe('hipos sem medição', () => {
+  const episode = (id: string, timestamp: string) => ({ id, timestamp, symptoms: ['tremor' as const], neededHelp: false, meterLow: false });
+
+  it('entram à parte, só as do período, sem mudar média nem % no alvo', () => {
+    const readings = [reading('fasting', 'in-range')];
+    const metrics = build({ readings, episodes: [episode('fora', iso(11, 1)), episode('a', iso(12, 1)), episode('b', iso(12, 9))] });
+    expect(metrics.events.unmeasuredHypos.map((e) => e.id)).toEqual(['b', 'a']);
+    expect(metrics.events).toMatchObject({ hypo: 0, severeHypo: 0, lastHypo: null });
+    expect(metrics.stats).toEqual(build({ readings }).stats);
   });
 });
 
@@ -104,6 +116,7 @@ describe('hipos e hipers', () => {
   it('sem ocorrências no período', () => {
     expect(build({ readings: many(3, 'fasting', 'in-range') }).events).toEqual({
       severeHypo: 0, hypo: 0, severeHyper: 0, hypoMoments: [], hyperMoments: [], lastHypo: null, lastHyper: null,
+      unmeasuredHypos: [],
     });
   });
 });

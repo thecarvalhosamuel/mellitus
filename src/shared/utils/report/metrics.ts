@@ -15,6 +15,7 @@ import {
   MEAL_GROUP_LABELS,
   METRICS_NOTES,
 } from '@/shared/utils/metrics/format';
+import { formatEpisodeCount } from '@/shared/utils/hypoEpisode';
 import type { Extreme } from '@/shared/utils/stats';
 
 // Só números e rótulos fixos entram aqui: texto do usuário fica nas seções que o escapam.
@@ -102,6 +103,9 @@ export function buildMetricsSection(metrics: Metrics, colors: ThemeColors): stri
     value > 0 ? `<b style="color:${colors.status.danger.fg}">${value}</b>` : '0';
   const line = (title: string, last: Metrics['events']['lastHypo'], where: Metrics['events']['hypoMoments']) =>
     last ? `<p><strong>${title}:</strong> ${formatMomentCounts(where)}. Última: ${formatEventForFile(last)}</p>` : '';
+  const unmeasured = events.unmeasuredHypos.length
+    ? `<p><strong>Hipos sem medição:</strong> ${formatEpisodeCount(events.unmeasuredHypos)}</p>`
+    : '';
   const hasEvents = events.lastHypo !== null || events.lastHyper !== null;
   const eventsSection = hasEvents
     ? `${grid([
@@ -110,7 +114,9 @@ export function buildMetricsSection(metrics: Metrics, colors: ThemeColors): stri
         [GLUCOSE_STATUS['severe-hyper'].label, count(events.severeHyper)],
       ])}${line('Hipos', events.lastHypo, events.hypoMoments)}${line('Hipers', events.lastHyper, events.hyperMoments)}
       <p class="note">${METRICS_NOTES.events}</p>`
-    : '<p class="muted">Nenhuma hipo ou hiper registrada neste período.</p>';
+    : unmeasured
+      ? ''
+      : '<p class="muted">Nenhuma hipo ou hiper registrada neste período.</p>';
 
   const mealsSection = meals.length
     ? `${table(
@@ -130,7 +136,7 @@ export function buildMetricsSection(metrics: Metrics, colors: ThemeColors): stri
   ${table(['Momento', 'Medições', 'Média', 'Mín–máx', 'Abaixo', 'No alvo', 'Acima', 'Fora da meta no período anterior'], momentRows)}
   <p class="note">Valores em mg/dL. ${METRICS_NOTES.sample}</p>
   <h3>Hipos e hipers</h3>
-  ${eventsSection}
+  ${eventsSection}${unmeasured}
   <h3>Efeito das refeições</h3>
   ${mealsSection}
   ${regularitySection}`;

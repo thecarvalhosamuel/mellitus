@@ -2,9 +2,10 @@ import { read, utils } from 'xlsx';
 
 import { readSpreadsheet } from '@/services/import/workbook';
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import { buildMetrics } from '@/shared/utils/metrics';
 import { buildReading } from '@/shared/utils/reading';
-import { buildReadingRows, buildSkippedRows, READING_COLUMNS } from '@/shared/utils/spreadsheet';
+import { buildEpisodeRows, buildReadingRows, buildSkippedRows, READING_COLUMNS } from '@/shared/utils/spreadsheet';
 import { buildMetricsRows } from '@/shared/utils/spreadsheet/metrics';
 
 import { buildReadingsWorkbookBytes, buildSheetsWorkbookBytes } from './workbook';
@@ -37,19 +38,29 @@ describe('buildReadingsWorkbookBytes', () => {
   const timestamp = new Date(2024, 9, 24, 7, 30).toISOString();
   const readings = [buildReading('a', { value: 104, context: 'fasting', timestamp }, DEFAULT_PATTERNS[0])];
   const skips = [{ id: 's', dateKey: '2024-10-23', context: 'bedtime' as const, note: 'Sem fitas', createdAt: timestamp }];
-  const build = (skipped: typeof skips, periodLabel = 'Outubro 2024') =>
+  const build = (skipped: typeof skips, periodLabel = 'Outubro 2024', episodes: HypoEpisode[] = []) =>
     buildReadingsWorkbookBytes({
       periodLabel,
       readings: buildReadingRows(readings),
       metrics: buildMetricsRows(
-        buildMetrics({ range, readings, previousReadings: [], skips: skipped, firstReadingAt: timestamp, now: new Date(2024, 10, 5) }),
+        buildMetrics({ range, readings, previousReadings: [], skips: skipped, episodes: [], firstReadingAt: timestamp, now: new Date(2024, 10, 5) }),
       ),
       skipped: buildSkippedRows(skipped),
+      episodes: buildEpisodeRows(episodes),
     });
 
   it('leituras na primeira aba, depois métricas e puladas', () => {
     expect(read(build(skips), { type: 'array' }).SheetNames).toEqual(['Leituras Outubro 2024', 'Métricas', 'Medições puladas']);
     expect(read(build([]), { type: 'array' }).SheetNames).toEqual(['Leituras Outubro 2024', 'Métricas']);
+  });
+
+  it('hipos sem medição ganham uma aba própria', () => {
+    const episode: HypoEpisode = { id: 'h', timestamp, symptoms: ['tremor', 'hunger'], neededHelp: true, meterLow: false, note: 'No ônibus' };
+    const book = read(build([], undefined, [episode]), { type: 'array' });
+    expect(book.SheetNames).toEqual(['Leituras Outubro 2024', 'Métricas', 'Hipos sem medição']);
+    expect(utils.sheet_to_json(book.Sheets['Hipos sem medição'], { header: 1 })[1]).toEqual([
+      '24/10/2024', '07:30', 'Hipo Severa', 'Tremor, Fome intensa', 'Sim', 'Não', 'No ônibus',
+    ]);
   });
 
   it('período longo não corta a data no nome da aba', () => {

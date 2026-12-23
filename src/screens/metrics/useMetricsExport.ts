@@ -13,8 +13,8 @@ export function useMetricsExport() {
     setMenuOpen(false);
     const { data } = useMetricsStore.getState();
     if (!data) return;
-    const { range, readings, skips } = data;
-    return flow.run(() => share(getRangeExportPeriod(range), { readings, skips }), { empty, failed });
+    const { range, readings, skips, episodes } = data;
+    return flow.run(() => share(getRangeExportPeriod(range), { readings, skips, episodes }), { empty, failed });
   };
 
   return {

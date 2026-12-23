@@ -22,7 +22,7 @@ export function MetricsScreen() {
   const report = useMetricsExport();
   const { colors } = useTheme();
   const metrics = view?.metrics;
-  const canExport = !!metrics && (metrics.stats.count > 0 || metrics.regularity.skips.length > 0);
+  const canExport = !!metrics && (metrics.stats.count > 0 || metrics.regularity.skips.length > 0 || metrics.events.unmeasuredHypos.length > 0);
 
   return (
     <ScreenContainer>
@@ -48,6 +48,7 @@ export function MetricsScreen() {
             title="Nenhuma medição neste período"
             description="Escolha outro período ou registre uma glicemia para ver suas métricas."
           />
+          {metrics.events.unmeasuredHypos.length > 0 && <EventsCard events={metrics.events} />}
           {metrics.regularity.skips.length > 0 && <RegularityCard regularity={metrics.regularity} />}
         </>
       ) : (

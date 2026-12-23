@@ -6,13 +6,14 @@ import { shareReadingsSpreadsheet, shareSummarySpreadsheet } from '@/services/ex
 import { toast } from '@/shared/hooks/useToast';
 import { lightColors } from '@/shared/theme/colors';
 import type { ExportPeriod, MetricsRange } from '@/shared/types/metrics';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatMonthYear } from '@/shared/utils/format';
 import { buildMetrics } from '@/shared/utils/metrics';
 import { buildReportHtml } from '@/shared/utils/report';
 import { buildSummaryReportHtml } from '@/shared/utils/report/summary';
-import { buildReadingRows, buildSkippedRows, buildSummaryRows } from '@/shared/utils/spreadsheet';
+import { buildEpisodeRows, buildReadingRows, buildSkippedRows, buildSummaryRows } from '@/shared/utils/spreadsheet';
 import { buildMetricsRows } from '@/shared/utils/spreadsheet/metrics';
 import { useMetricsStore } from '@/stores/metrics';
 import { usePatternsStore } from '@/stores/patterns';
@@ -28,7 +29,7 @@ export type ExportVersion = 'complete' | 'summary';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Dados já carregados pela tela, para não reconsultar o banco. */
-export type LoadedPeriod = { readings: GlucoseReading[]; skips: SkippedMoment[] };
+export type LoadedPeriod = { readings: GlucoseReading[]; skips: SkippedMoment[]; episodes: HypoEpisode[] };
 
 const loadPeriod = (range: MetricsRange, loaded?: LoadedPeriod) => useMetricsStore.getState().fetchRange(range, loaded);
 
@@ -41,13 +42,13 @@ export async function sharePeriodReport(
   version: ExportVersion = 'complete',
 ): Promise<'shared' | 'empty'> {
   const input = await loadPeriod(range, loaded);
-  const { readings, skips } = input;
+  const { readings, skips, episodes } = input;
   const pattern = usePatternsStore.getState().active;
-  if ((readings.length === 0 && skips.length === 0) || !pattern) return 'empty';
+  if (readings.length + skips.length + episodes.length === 0 || !pattern) return 'empty';
   // Papel é sempre claro, mesmo com o app no tema escuro.
   const colors = lightColors;
   if (version === 'summary') {
-    const html = buildSummaryReportHtml({ patientName: patientName(), readings, skips, colors });
+    const html = buildSummaryReportHtml({ patientName: patientName(), readings, skips, episodes, colors });
     await sharePdfReport(html, `mellitus-resumo-${fileKey}.pdf`);
     return 'shared';
   }
@@ -73,11 +74,11 @@ export async function shareSpreadsheet(
   version: ExportVersion = 'complete',
 ): Promise<'shared' | 'empty'> {
   const input = await loadPeriod(range, loaded);
-  const { readings, skips } = input;
-  if (readings.length === 0 && skips.length === 0) return 'empty';
+  const { readings, skips, episodes } = input;
+  if (readings.length + skips.length + episodes.length === 0) return 'empty';
   if (version === 'summary') {
     await shareSummarySpreadsheet(
-      buildSummaryRows(readings, skips, patientName()),
+      buildSummaryRows(readings, skips, patientName(), episodes),
       `Resumo ${label}`,
       `mellitus-resumo-${fileKey}.xlsx`,
     );
@@ -89,6 +90,7 @@ export async function shareSpreadsheet(
       readings: buildReadingRows(readings),
       metrics: buildMetricsRows(buildMetrics(input)),
       skipped: buildSkippedRows(skips),
+      episodes: buildEpisodeRows(episodes),
     },
     `mellitus-leituras-${fileKey}.xlsx`,
   );

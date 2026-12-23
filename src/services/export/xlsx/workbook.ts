@@ -1,6 +1,6 @@
 import { utils, write } from 'xlsx';
 
-import { READING_COLUMNS, SKIPPED_COLUMNS, type SpreadsheetCell } from '@/shared/utils/spreadsheet';
+import { EPISODE_COLUMNS, READING_COLUMNS, SKIPPED_COLUMNS, type SpreadsheetCell } from '@/shared/utils/spreadsheet';
 import { METRICS_WIDTHS } from '@/shared/utils/spreadsheet/metrics';
 
 export type WorkbookSheet = { name: string; rows: SpreadsheetCell[][]; widths?: number[]; filter?: boolean };
@@ -36,15 +36,20 @@ export type ReadingsWorkbook = {
   metrics: SpreadsheetCell[][];
   /** Com o cabeçalho; só ele = nenhuma pulada, e a aba não é criada. */
   skipped: SpreadsheetCell[][];
+  /** Hipos sem medição, com o cabeçalho; mesma regra. */
+  episodes: SpreadsheetCell[][];
 };
 
 /** Planilha completa. As leituras ficam na primeira aba, a única lida na importação. */
-export function buildReadingsWorkbookBytes({ periodLabel, readings, metrics, skipped }: ReadingsWorkbook): Uint8Array {
+export function buildReadingsWorkbookBytes({ periodLabel, readings, metrics, skipped, episodes }: ReadingsWorkbook): Uint8Array {
   return buildSheetsWorkbookBytes([
     { name: readingsSheetName(periodLabel), rows: readings, widths: READING_COLUMNS.map((c) => c.width), filter: true },
     { name: 'Métricas', rows: metrics, widths: METRICS_WIDTHS },
     ...(skipped.length > 1
       ? [{ name: 'Medições puladas', rows: skipped, widths: SKIPPED_COLUMNS.map((c) => c.width), filter: true }]
+      : []),
+    ...(episodes.length > 1
+      ? [{ name: 'Hipos sem medição', rows: episodes, widths: EPISODE_COLUMNS.map((c) => c.width), filter: true }]
       : []),
   ]);
 }

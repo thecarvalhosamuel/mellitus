@@ -9,6 +9,7 @@ import type {
   MomentMetric,
   Regularity,
 } from '@/shared/types/metrics';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading, GlucoseStatus, MealContext } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { clampRange, getPreviousRange } from '@/shared/utils/comparison';
@@ -19,8 +20,8 @@ import { computeStats, type PeriodStats } from '@/shared/utils/stats';
 const HYPO: GlucoseStatus[] = ['severe-hypo', 'hypo'];
 const HYPER: GlucoseStatus[] = ['severe-hyper'];
 
-const within = (readings: GlucoseReading[], { from, to }: DateRange) =>
-  readings.filter((r) => {
+const within = <T extends { timestamp: string }>(items: T[], { from, to }: DateRange): T[] =>
+  items.filter((r) => {
     const time = Date.parse(r.timestamp);
     return time >= from.getTime() && time < to.getTime();
   });
@@ -66,7 +67,7 @@ const latest = (readings: GlucoseReading[]) =>
     null,
   );
 
-function buildEvents(readings: GlucoseReading[], { byStatus }: PeriodStats): GlucoseEvents {
+function buildEvents(readings: GlucoseReading[], { byStatus }: PeriodStats, episodes: HypoEpisode[]): GlucoseEvents {
   const hypos = readings.filter((r) => HYPO.includes(r.status));
   const hypers = readings.filter((r) => HYPER.includes(r.status));
   return {
@@ -77,6 +78,7 @@ function buildEvents(readings: GlucoseReading[], { byStatus }: PeriodStats): Glu
     hyperMoments: countByMoment(hypers),
     lastHypo: latest(hypos),
     lastHyper: latest(hypers),
+    unmeasuredHypos: [...episodes].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)),
   };
 }
 
@@ -113,7 +115,7 @@ export function buildMetrics(input: MetricsInput): Metrics {
     stats,
     previousStats: computeStats(previous),
     moments: buildMoments(readings, previous),
-    events: buildEvents(readings, stats),
+    events: buildEvents(readings, stats, within(input.episodes, range)),
     meals: computeMealEffects(readings),
     regularity: buildRegularity(readings, input.skips, range, input.firstReadingAt),
   };

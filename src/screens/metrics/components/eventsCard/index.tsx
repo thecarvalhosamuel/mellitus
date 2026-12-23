@@ -4,6 +4,8 @@ import { SubBlock } from '@/components/ui/subBlock';
 import { GLUCOSE_STATUS } from '@/shared/constants/glucose';
 import type { GlucoseEvents } from '@/shared/types/metrics';
 import type { GlucoseStatus } from '@/shared/types/reading';
+import { formatReadingMoment } from '@/shared/utils/format';
+import { describeEpisode, formatEpisodeCount } from '@/shared/utils/hypoEpisode';
 import { cn } from '@/shared/utils/cn';
 import { formatLastEvent, formatMomentCounts, METRICS_NOTES } from '@/shared/utils/metrics/format';
 
@@ -23,7 +25,9 @@ export function EventsCard({ events }: EventsCardProps) {
     events.lastHyper && { title: 'Hipers', moments: events.hyperMoments, last: events.lastHyper },
   ].filter((d) => d !== null);
 
-  if (details.length === 0) {
+  const [lastUnmeasured] = events.unmeasuredHypos;
+
+  if (details.length === 0 && !lastUnmeasured) {
     return (
       <MetricCard title="Hipos e hipers">
         <Text className="font-regular text-body-md text-text-secondary">
@@ -60,6 +64,17 @@ export function EventsCard({ events }: EventsCardProps) {
           <Text className="font-regular text-body-sm tabular-nums text-text-muted">Última: {formatLastEvent(last)}</Text>
         </View>
       ))}
+      {lastUnmeasured && (
+        <View accessible className="gap-xs border-t border-inset-border pt-3">
+          <Text className="font-bold text-label-lg text-text-strong">Hipos sem medição</Text>
+          <Text className="font-regular text-body-md tabular-nums text-text-secondary">
+            {formatEpisodeCount(events.unmeasuredHypos)} · fora da média e do % no alvo
+          </Text>
+          <Text className="font-regular text-body-sm tabular-nums text-text-muted">
+            Última: {formatReadingMoment(lastUnmeasured.timestamp)} · {describeEpisode(lastUnmeasured)}
+          </Text>
+        </View>
+      )}
     </MetricCard>
   );
 }

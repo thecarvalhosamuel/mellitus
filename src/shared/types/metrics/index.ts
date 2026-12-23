@@ -1,3 +1,4 @@
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import type { PeriodStats } from '@/shared/utils/stats';
@@ -42,6 +43,8 @@ export type GlucoseEvents = {
   hyperMoments: MomentCount[];
   lastHypo: GlucoseReading | null;
   lastHyper: GlucoseReading | null;
+  /** Hipos sem valor medido, da mais recente para a mais antiga. Fora das contagens acima. */
+  unmeasuredHypos: HypoEpisode[];
 };
 
 export type Regularity = {
@@ -59,6 +62,7 @@ export type MetricsInput = {
   readings: GlucoseReading[];
   previousReadings: GlucoseReading[];
   skips: SkippedMoment[];
+  episodes: HypoEpisode[];
   /** Leitura mais antiga do app (ISO); null sem leituras. */
   firstReadingAt: string | null;
   now: Date;

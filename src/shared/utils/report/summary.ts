@@ -1,9 +1,11 @@
 import { GLUCOSE_STATUS } from '@/shared/constants/glucose';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { ThemeColors } from '@/shared/theme/colors';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { getStatusFamily } from '@/shared/utils/glucose';
+import { formatEpisodeMoment } from '@/shared/utils/hypoEpisode';
 import { buildSummaryGrid, type SummaryCell } from '@/shared/utils/summaryGrid';
 
 import { escapeHtml } from '.';
@@ -12,6 +14,7 @@ export type SummaryReportInput = {
   patientName?: string;
   readings: GlucoseReading[];
   skips?: SkippedMoment[];
+  episodes?: HypoEpisode[];
   /** Cores do tema claro (papel branco). */
   colors: ThemeColors;
 };
@@ -38,6 +41,10 @@ export function buildSummaryReportHtml(input: SummaryReportInput): string {
     }
     return skipped ? '<span class="muted">Pulada</span>' : '';
   };
+
+  const episodes = input.episodes?.length
+    ? `<p><strong>Hipos sem medição:</strong> ${input.episodes.map(formatEpisodeMoment).join(' · ')}</p>`
+    : '';
 
   const head = `<th>Dia</th>${grid.columns.map((c) => `<th>${READING_CONTEXTS[c].label}</th>`).join('')}`;
   const body = grid.rows
@@ -68,5 +75,6 @@ export function buildSummaryReportHtml(input: SummaryReportInput): string {
   <p class="legend muted">Valores em mg/dL · ↑ acima da meta · ↓ abaixo da meta</p>`
       : '<p class="muted">Sem medições no período.</p>'
   }
+  ${episodes}
 </body></html>`;
 }

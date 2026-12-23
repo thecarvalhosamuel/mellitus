@@ -1,14 +1,16 @@
 import { create } from 'zustand';
 
+import { hypoEpisodesRepository } from '@/database/repositories/hypoEpisodes';
 import { readingsRepository } from '@/database/repositories/readings';
 import { skippedMomentsRepository } from '@/database/repositories/skippedMoments';
 import type { DateRange, MetricsInput, MetricsPeriod, MetricsRange } from '@/shared/types/metrics';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { clampRange, getMetricsRange, getPreviousRange } from '@/shared/utils/comparison';
 import { toDateKey } from '@/shared/utils/date';
 
-type LoadedRange = { readings: GlucoseReading[]; skips: SkippedMoment[] };
+type LoadedRange = { readings: GlucoseReading[]; skips: SkippedMoment[]; episodes: HypoEpisode[] };
 
 type MetricsState = {
   period: MetricsPeriod;
@@ -26,13 +28,14 @@ const listReadings = ({ from, to }: DateRange) => readingsRepository.listRange(f
 
 async function loadInput(range: MetricsRange, now: Date, loaded?: LoadedRange): Promise<MetricsInput> {
   const current = clampRange(range, now);
-  const [readings, previousReadings, skips, firstReadingAt] = await Promise.all([
+  const [readings, previousReadings, skips, episodes, firstReadingAt] = await Promise.all([
     loaded?.readings ?? listReadings(current),
     listReadings(getPreviousRange(range, now)),
     loaded?.skips ?? skippedMomentsRepository.listRange(toDateKey(current.from), toDateKey(current.to)),
+    loaded?.episodes ?? hypoEpisodesRepository.listRange(current.from.toISOString(), current.to.toISOString()),
     readingsRepository.getFirstTimestamp(),
   ]);
-  return { range, readings, previousReadings, skips, firstReadingAt, now };
+  return { range, readings, previousReadings, skips, episodes, firstReadingAt, now };
 }
 
 /** Só a carga mais recente pode gravar no estado: as anteriores chegam atrasadas e são descartadas. */

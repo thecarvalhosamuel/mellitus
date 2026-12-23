@@ -1,5 +1,6 @@
 import { DEFAULT_PATTERNS } from '@/shared/constants/defaultPatterns';
 import { lightColors } from '@/shared/theme/colors';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { buildMetrics } from '@/shared/utils/metrics';
@@ -18,12 +19,13 @@ const readings = [
   buildReading('c', { value: 68, context: 'fasting', timestamp: at(21, 7) }, pattern),
 ];
 
-const metricsOf = (list: GlucoseReading[], month = 10, skips: SkippedMoment[] = []) =>
+const metricsOf = (list: GlucoseReading[], month = 10, skips: SkippedMoment[] = [], episodes: HypoEpisode[] = []) =>
   buildMetrics({
     range: { kind: 'month', from: new Date(2024, month - 1, 1), to: new Date(2024, month, 1) },
     readings: list,
     previousReadings: [],
     skips,
+    episodes,
     firstReadingAt: at(1, 7),
     now: new Date(2024, 10, 5),
   });
@@ -64,6 +66,25 @@ describe('medições puladas no laudo', () => {
 
   it('sem puladas, não mostra a seção', () => {
     expect(html).not.toContain('<h2>Medições puladas</h2>');
+  });
+});
+
+describe('hipos sem medição no laudo', () => {
+  it('lista os sinais com a nota escapada, mesmo sem leituras', () => {
+    const episode: HypoEpisode = { id: 'h', timestamp: at(23, 21), symptoms: ['tremor'], neededHelp: false, meterLow: true, note: '<b>rua</b>' };
+    const report = buildReportHtml({
+      periodLabel: 'Outubro 2024',
+      range: { from: new Date(2024, 9, 1), to: new Date(2024, 10, 1) },
+      generatedAt: new Date(2024, 9, 24, 12, 0),
+      pattern,
+      readings: [],
+      metrics: metricsOf([], 10, [], [episode]),
+      colors: lightColors,
+    });
+    expect(report).toContain('<h2>Hipos sem medição</h2>');
+    expect(report).toContain('Tremor · Aparelho mostrou “Lo”');
+    expect(report).toContain('&lt;b&gt;rua&lt;/b&gt;');
+    expect(html).not.toContain('<h2>Hipos sem medição</h2>');
   });
 });
 
