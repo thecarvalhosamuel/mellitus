@@ -102,6 +102,7 @@ Decisões tomadas ao longo da definição do produto:
   | `custom` | Personalizado | Quantidade (2, 4, 6 ou livre) e momentos escolhidos |
 - Lembretes nos horários, com adiar 10 min.
 - Timer pós-refeição (1h ou 2h).
+- Nova medição após hipo (15 min) ou hiper severa (1h e 2h): mensagem ao salvar e notificação. Tempos e textos precisam de validação profissional.
 - Modo Dia de Descanso (Dia B): menos alertas, lembrete único de jejum, mensagem de incentivo e alerta de segurança se nada for registrado até as 10h.
 - Alarme de hipoglicemia com prioridade máxima permitida pelo sistema.
 
@@ -229,7 +230,6 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 
 | Função | O que fazer | Observações |
 |---|---|---|
-| Nova medição após hipo | Lembrete para medir de novo (ex.: em 15 min) depois de uma leitura de hipo | Orientação clínica: só com validação profissional e texto neutro |
 | Perfil gestacional | Semana de gestação no perfil e no laudo | Complementa o padrão Diabetes Gestacional |
 | Atalhos rápidos e widget | "Registrar glicemia" pelo ícone do app e widget na tela inicial | Ajuda na meta de registrar em menos de 10 s. Exige development build |
 
