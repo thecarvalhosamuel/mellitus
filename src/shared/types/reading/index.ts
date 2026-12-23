@@ -32,7 +32,7 @@ export type ReadingSource = 'manual' | 'import';
 
 export type GlucoseReading = {
   id: string;
-  /** mg/dL. Entrada manual 40–450; importação 20–600. */
+  /** mg/dL. Entrada manual 20–450; importação 20–600. */
   value: number;
   /** ISO 8601 com fuso. */
   timestamp: string;

@@ -10,7 +10,7 @@ export type PatternField = 'name' | 'fasting' | 'postprandial' | 'bedtime' | 'hy
 export type PatternDraftValues = PatternTargets & { name: string };
 
 const inLimits = (value: number | undefined) =>
-  value === undefined || (value >= GLUCOSE_LIMITS.manualMin && value <= GLUCOSE_LIMITS.manualMax);
+  value === undefined || (value >= GLUCOSE_LIMITS.patternMin && value <= GLUCOSE_LIMITS.manualMax);
 
 function rangeError(range: TargetRange, required: 'min' | 'max' | 'both' | 'none'): string | undefined {
   const { min, max } = range;

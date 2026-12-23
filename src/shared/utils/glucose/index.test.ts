@@ -124,15 +124,15 @@ describe('getStatusFamily', () => {
 
 describe('valor manual', () => {
   it('aceita só inteiros de 40 a 450', () => {
-    expect(isValidManualValue(40)).toBe(true);
+    expect(isValidManualValue(20)).toBe(true);
     expect(isValidManualValue(450)).toBe(true);
-    expect(isValidManualValue(39)).toBe(false);
+    expect(isValidManualValue(19)).toBe(false);
     expect(isValidManualValue(451)).toBe(false);
     expect(isValidManualValue(100.5)).toBe(false);
   });
 
   it('limita e arredonda', () => {
-    expect(clampManualValue(10)).toBe(40);
+    expect(clampManualValue(10)).toBe(20);
     expect(clampManualValue(999)).toBe(450);
     expect(clampManualValue(104.6)).toBe(105);
   });

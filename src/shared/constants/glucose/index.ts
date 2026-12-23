@@ -3,8 +3,10 @@ import type { GlucoseStatus, StatusFamily } from '@/shared/types/reading';
 /** Limites de valor (mg/dL). */
 export const GLUCOSE_LIMITS = {
   /** Stepper e digitação manual. */
-  manualMin: 40,
+  manualMin: 20,
   manualMax: 450,
+  /** Metas e alertas de um padrão personalizado. */
+  patternMin: 40,
   /** Aceito pelo banco (importação de glicosímetros). */
   storedMin: 20,
   storedMax: 600,

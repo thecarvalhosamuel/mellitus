@@ -14,7 +14,7 @@ type GlucoseValueInputProps = {
   error?: string;
 };
 
-/** "VALOR MEDIDO": stepper 40–450 + badge dinâmico com a meta do padrão ativo. */
+/** "VALOR MEDIDO": stepper 20–450 + badge dinâmico com a meta do padrão ativo. */
 export function GlucoseValueInput({ value, onChange, preview, error }: GlucoseValueInputProps) {
   const target = preview ? formatTargetRange(preview.target) : '';
 
