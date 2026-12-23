@@ -36,7 +36,11 @@ export function HomeScreen() {
       onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > SCROLL_COLLAPSE_THRESHOLD)}
       floating={<NewReadingButton collapsed={scrolled} onPress={() => router.push('/newReading')} />}>
       <SectionGroup>
-        <GreetingHeader name={home.profileName} patternName={home.patternName} />
+        <GreetingHeader
+          name={home.profileName}
+          todayKey={home.todayKey}
+          patternName={home.patternName}
+        />
         {home.lastReading ? (
           <LastReadingCard reading={home.lastReading} alerts={home.lastAlerts} monthStats={home.monthStats} />
         ) : (

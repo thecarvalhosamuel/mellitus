@@ -6,8 +6,9 @@ import { FREQUENCY_LABELS } from '@/shared/constants/frequency';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import type { MealContext } from '@/shared/types/reading';
 import { useToast } from '@/shared/hooks/useToast';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import { getDayMoments, getDayProgress, getScheduleCycleDay } from '@/shared/utils/cycle';
-import { addDays, toDateKey } from '@/shared/utils/date';
+import { addDays, startOfDay, toDateKey } from '@/shared/utils/date';
 import { getTargetForContext } from '@/shared/utils/glucose';
 import { CHART_PERIODS, getPeriodLabel, getPeriodRange, type ChartPeriod } from '@/shared/utils/period';
 import { useDashboardStore } from '@/stores/dashboard';
@@ -26,7 +27,8 @@ export function useHomeData() {
   const today = useReadingsStore((s) => s.today);
   const skips = useSkipsStore((s) => s.today);
   const stripBalance = useStripsStore((s) => s.balance);
-  const profileName = useSettingsStore((s) => s.settings.profile?.name);
+  const profile = useSettingsStore((s) => s.settings.profile);
+  const todayKey = useTodayKey();
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const patterns = usePatternsStore((s) => s.patterns);
   const active = usePatternsStore((s) => s.active);
@@ -46,7 +48,7 @@ export function useHomeData() {
   );
 
   // Estável entre renders para o gráfico não recalcular as escalas à toa.
-  const range = useMemo(() => getPeriodRange(period), [period]);
+  const range = useMemo(() => getPeriodRange(period, startOfDay(todayKey)), [period, todayKey]);
 
   const lastReading = recent[0] ?? null;
   // Alertas do padrão em que a última leitura foi feita (ou o ativo).
@@ -54,15 +56,16 @@ export function useHomeData() {
 
   const cycle = useMemo(() => {
     if (!frequency) return null;
-    const todayKey = toDateKey(new Date());
     const tomorrowKey = addDays(todayKey, 1);
+    // Na virada do dia, os stores ainda têm os dados de ontem por um instante.
+    const todaySkips = skips.filter((s) => s.dateKey === todayKey);
     const progress = getDayProgress(
       getDayMoments(frequency, todayKey),
-      today.map((r) => r.context),
-      skips.map((s) => s.context),
+      today.filter((r) => toDateKey(r.timestamp) === todayKey).map((r) => r.context),
+      todaySkips.map((s) => s.context),
     );
     // Cada momento pulado mostra a nota do seu registro (na ordem em que foram pulados).
-    const unusedSkips = [...skips];
+    const unusedSkips = [...todaySkips];
     const skipFor = (context: MealContext) => {
       const index = unusedSkips.findIndex((s) => s.context === context);
       return index >= 0 ? unusedSkips.splice(index, 1)[0] : undefined;
@@ -91,10 +94,11 @@ export function useHomeData() {
           ? 'Amanhã: dia de descanso'
           : `Amanhã: ${tomorrowDay ? `Dia ${tomorrowDay} · ` : ''}${tomorrowMoments.map((m) => READING_CONTEXTS[m.context].label).join(', ')}`,
     };
-  }, [frequency, today, skips]);
+  }, [frequency, today, skips, todayKey]);
 
   return {
-    profileName,
+    profileName: profile?.name,
+    todayKey,
     patternName: active?.name,
     lastReading,
     lastAlerts: lastPattern?.alerts,
@@ -104,7 +108,7 @@ export function useHomeData() {
     stripBalance,
     curve: {
       period,
-      periodOptions: CHART_PERIODS.map((p) => ({ value: p, label: getPeriodLabel(p) })),
+      periodOptions: CHART_PERIODS.map((p) => ({ value: p, label: getPeriodLabel(p, startOfDay(todayKey)) })),
       setPeriod: (p: ChartPeriod) =>
         useDashboardStore
           .getState()

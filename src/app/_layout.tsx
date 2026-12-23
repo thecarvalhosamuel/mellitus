@@ -16,6 +16,7 @@ import { installErrorLogging, logError } from '@/services/errorLog';
 import { useAppInit } from '@/shared/hooks/useAppInit';
 import { AppCoverContext } from '@/shared/hooks/useAppCover';
 import { useAppLock } from '@/shared/hooks/useAppLock';
+import { useDayChange } from '@/shared/hooks/useDayChange';
 import { useErrorReport } from '@/shared/hooks/useErrorReport';
 import { useReminderSync } from '@/shared/hooks/useReminderSync';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -55,6 +56,7 @@ function RootStack() {
   const onboarded = useSettingsStore((s) => Boolean(s.settings.onboarding?.completedAt));
   const lock = useAppLock();
   useReminderSync();
+  useDayChange();
   useUpdateCheck(onboarded);
 
   // Fundo da janela nativa na cor do canvas: é o que aparece atrás das barras do sistema (edge-to-edge).

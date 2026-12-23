@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 
 import { logFailure } from '@/services/errorLog';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import { toDateKey } from '@/shared/utils/date';
 import { formatLongDate } from '@/shared/utils/format';
 import { getExpiryNotices } from '@/shared/utils/stripExpiry';
@@ -20,6 +21,7 @@ export function useStripForecast() {
   const frequency = useSettingsStore((s) => s.settings.frequency);
   const today = useReadingsStore((s) => s.today);
   const skips = useSkipsStore((s) => s.today);
+  const todayKey = useTodayKey();
 
   // Ao voltar à tela, a média acompanha a virada do dia.
   useFocusEffect(
@@ -29,14 +31,17 @@ export function useStripForecast() {
   );
 
   return useMemo(() => {
-    const todayContexts = [...today, ...skips].map((item) => item.context);
+    const todayContexts = [
+      ...today.filter((r) => toDateKey(r.timestamp) === todayKey),
+      ...skips.filter((s) => s.dateKey === todayKey),
+    ].map((item) => item.context);
     const now = new Date();
     const projection = projectStrips({ lots, pace, frequency, now, todayContexts });
     const expiryNotices = getExpiryNotices({
       lots,
       expired,
       wasted: projection?.wasted ?? null,
-      todayKey: toDateKey(now),
+      todayKey,
     });
     const forecast = projection?.runOut;
     if (!forecast) return { expiryNotices };
@@ -50,5 +55,5 @@ export function useStripForecast() {
           : 'Pela sua rotina programada. Com alguns dias de registro, passa a usar a sua média.',
     };
     return { forecast: summary, expiryNotices };
-  }, [lots, expired, pace, frequency, today, skips]);
+  }, [lots, expired, pace, frequency, today, skips, todayKey]);
 }
