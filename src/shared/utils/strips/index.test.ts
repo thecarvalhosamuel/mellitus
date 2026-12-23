@@ -1,6 +1,14 @@
 import type { StripEntry, StripEntryKind } from '@/shared/types/strips';
 
-import { formatStripCount, getStripLevel, getStripStock, validateStripQuantity } from '.';
+import {
+  formatStripCount,
+  getShownTime,
+  getStripLevel,
+  getStripStock,
+  isMomentChanged,
+  validateStripMoment,
+  validateStripQuantity,
+} from '.';
 
 const entry = (kind: StripEntryKind, quantity: number, dateKey: string): StripEntry => ({
   id: `${kind}-${dateKey}`,
@@ -71,6 +79,60 @@ describe('getStripStock com data e hora', () => {
     const lost = entry('lost', 2, '2024-10-01');
     expect(getStripBalance([pack, lost], [])).toBe(30);
     expect(getStripBalance([pack, { ...lost, createdAt: at('09:00', '2024-10-02') }], [])).toBe(28);
+  });
+});
+
+describe('getStripStock com horário informado', () => {
+  const at = (time: string) => new Date(`2024-10-01T${time}`).toISOString();
+
+  it('vale o horário informado, não o do cadastro', () => {
+    const pack = { ...entry('pack', 30, '2024-10-01'), time: '08:00' };
+    expect(getStripBalance([pack], [at('07:59'), at('08:00'), at('09:00')])).toBe(28);
+    const backdated = { ...pack, createdAt: new Date('2024-10-05T20:00:00').toISOString() };
+    expect(getStripBalance([backdated], [at('07:59'), at('08:00'), at('09:00')])).toBe(28);
+  });
+
+  it('perda usa o próprio horário', () => {
+    const pack = { ...entry('pack', 30, '2024-10-01'), time: '08:00' };
+    const lost = entry('lost', 2, '2024-10-01');
+    expect(getStripBalance([pack, { ...lost, time: '07:00' }], [])).toBe(30);
+    expect(getStripBalance([pack, { ...lost, time: '08:00' }], [])).toBe(28);
+  });
+});
+
+describe('horário na edição', () => {
+  const old = entry('pack', 30, '2024-10-01');
+
+  it('mostra o horário gravado ou, em registros antigos, a hora em que passam a contar', () => {
+    expect(getShownTime({ ...old, time: '08:15' })).toBe('08:15');
+    expect(getShownTime(old)).toBe('10:00');
+    const backdated = { createdAt: new Date('2024-10-03T10:00:00').toISOString() };
+    expect(getShownTime({ ...old, ...backdated })).toBe('00:00');
+    expect(getShownTime({ ...old, ...backdated, kind: 'lost' })).toBe('23:59');
+  });
+
+  it('só conta como alterado se a pessoa mexer na data ou na hora', () => {
+    expect(isMomentChanged({ dateKey: '2024-10-01', time: '10:00' }, old)).toBe(false);
+    expect(isMomentChanged({ dateKey: '2024-10-01', time: '10:01' }, old)).toBe(true);
+    expect(isMomentChanged({ dateKey: '2024-09-30', time: '10:00' }, old)).toBe(true);
+    expect(isMomentChanged({ dateKey: '2024-10-01', time: '10:00' })).toBe(true);
+  });
+});
+
+describe('validateStripMoment', () => {
+  const now = new Date('2024-10-02T12:00:00');
+  const pack = { ...entry('pack', 30, '2024-10-01'), time: '08:00' };
+
+  it('recusa horário que ainda não chegou', () => {
+    expect(validateStripMoment({ kind: 'pack', dateKey: '2024-10-02', time: '12:00' }, [], now)).toBeUndefined();
+    expect(validateStripMoment({ kind: 'pack', dateKey: '2024-10-02', time: '12:30' }, [], now)).toBeDefined();
+  });
+
+  it('recusa perda antes da primeira caixa, mas aceita outra caixa', () => {
+    const early = { dateKey: '2024-10-01', time: '07:59' };
+    expect(validateStripMoment({ ...early, kind: 'lost' }, [pack], now)).toContain('08:00');
+    expect(validateStripMoment({ ...early, kind: 'pack' }, [pack], now)).toBeUndefined();
+    expect(validateStripMoment({ ...early, kind: 'lost', time: '08:00' }, [pack], now)).toBeUndefined();
   });
 });
 

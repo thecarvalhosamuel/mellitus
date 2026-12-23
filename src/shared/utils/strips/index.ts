@@ -1,7 +1,7 @@
 import { LOW_STRIPS_THRESHOLD, STRIP_QUANTITY_MAX, STRIP_QUANTITY_MIN } from '@/shared/constants/strips';
-import type { StripEntry, StripLevel, StripLot, StripStock } from '@/shared/types/strips';
+import type { StripEntry, StripEntryInput, StripLevel, StripLot, StripStock } from '@/shared/types/strips';
 import { toDateKey } from '@/shared/utils/date';
-import { dayBounds } from '@/shared/utils/readingTime';
+import { combineDateAndTime, dayBounds, toTimeString, validateNotFuture } from '@/shared/utils/readingTime';
 
 /** Dia da primeira caixa cadastrada (perdas não podem ser anteriores a ele). */
 export function getFirstPackDate(entries: StripEntry[]): string | undefined {
@@ -14,11 +14,13 @@ export function getFirstPackDate(entries: StripEntry[]): string | undefined {
 const MINUTE_MS = 60_000;
 
 /**
- * Instante (ms) em que o registro passa a valer. Com a data do próprio dia do
- * cadastro, é a hora do cadastro. Com data retroativa a hora é desconhecida: a caixa
- * vale desde o começo do dia e a perda entra no fim dele (sempre depois da caixa).
+ * Instante (ms) em que o registro passa a valer: a data e o horário informados.
+ * Registros antigos não têm horário. Com a data do próprio dia do cadastro, vale a
+ * hora do cadastro. Com data retroativa, a caixa vale desde o começo do dia e a
+ * perda entra no fim dele (sempre depois da caixa).
  */
-function getEntryTime({ kind, dateKey, createdAt }: StripEntry): number {
+export function getEntryTime({ kind, dateKey, time: chosen, createdAt }: StripEntry): number {
+  if (chosen !== undefined) return combineDateAndTime(dateKey, chosen).getTime();
   const isPack = kind === 'pack';
   if (toDateKey(createdAt) === dateKey) {
     const time = Date.parse(createdAt);
@@ -29,10 +31,34 @@ function getEntryTime({ kind, dateKey, createdAt }: StripEntry): number {
   return isPack ? start.getTime() : end.getTime() - 1;
 }
 
+/** "HH:mm" mostrado na edição; em registros antigos, a hora a partir da qual eles contam. */
+export const getShownTime = (entry: StripEntry): string => toTimeString(new Date(getEntryTime(entry)));
+
+/** Na edição, a data e a hora só são regravadas (e conferidas) se a pessoa mexeu nelas. */
+export function isMomentChanged(draft: { dateKey: string; time: string }, original?: StripEntry): boolean {
+  return !original || draft.dateKey !== original.dateKey || draft.time !== getShownTime(original);
+}
+
 /** Instante (ms) da primeira caixa: o controle começa nele. */
 export function getStripStart(entries: StripEntry[]): number | undefined {
   const times = entries.filter((e) => e.kind === 'pack').map(getEntryTime);
   return times.length > 0 ? Math.min(...times) : undefined;
+}
+
+/**
+ * Mensagem de erro da data e hora escolhidas, ou `undefined` se elas servem.
+ * Uma perda antes da primeira caixa não teria efeito no saldo.
+ */
+export function validateStripMoment(
+  { kind, dateKey, time }: Pick<StripEntryInput, 'kind' | 'dateKey'> & { time: string },
+  entries: StripEntry[],
+  now: Date = new Date(),
+): string | undefined {
+  const futureError = validateNotFuture(dateKey, time, now);
+  if (futureError) return futureError;
+  const start = kind === 'pack' ? undefined : getStripStart(entries);
+  if (start === undefined || combineDateAndTime(dateKey, time).getTime() >= start) return undefined;
+  return `Sua primeira caixa começa a contar às ${toTimeString(new Date(start))} deste dia. Escolha um horário a partir daí.`;
 }
 
 type StockEvent = { at: number; added?: StripLot; spent: number };

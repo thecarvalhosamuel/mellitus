@@ -32,6 +32,13 @@ export function oldestDateKey(now: Date = new Date(), keepKey?: string): string 
   return keepKey && keepKey < limit ? keepKey : limit;
 }
 
+/** Mensagem de erro se o momento ainda não chegou, ou `undefined` se ele serve. */
+export function validateNotFuture(dateKey: string, time: string, now: Date = new Date()): string | undefined {
+  // Tolerância de 1 min: o horário mostrado arredonda para baixo.
+  const isFuture = combineDateAndTime(dateKey, time).getTime() > now.getTime() + 60_000;
+  return isFuture ? 'Esse horário ainda não chegou. Escolha um momento que já passou.' : undefined;
+}
+
 /** Mensagem de erro do momento escolhido, ou `undefined` se ele serve. */
 export function validateReadingMoment(
   dateKey: string,
@@ -39,9 +46,8 @@ export function validateReadingMoment(
   now: Date = new Date(),
   keepKey?: string,
 ): string | undefined {
-  const when = combineDateAndTime(dateKey, time);
-  // Tolerância de 1 min: o horário mostrado arredonda para baixo.
-  if (when.getTime() > now.getTime() + 60_000) return 'Esse horário ainda não chegou. Escolha um momento que já passou.';
+  const futureError = validateNotFuture(dateKey, time, now);
+  if (futureError) return futureError;
   if (dateKey < oldestDateKey(now, keepKey)) {
     return `Registros manuais vão até ${MAX_BACKDATE_DAYS} dias atrás. Para mais antigos, use a importação.`;
   }

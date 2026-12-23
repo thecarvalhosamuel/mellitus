@@ -88,6 +88,18 @@ it('grava, troca e remove a validade; caixa vencida não entra no saldo', async 
   expect(strips().balance).toBe(30);
 });
 
+it('grava e troca o horário; o saldo segue a hora informada', async () => {
+  const input = { kind: 'pack' as const, quantity: 30, dateKey: '2024-10-10' };
+  await measure('manha', at(10, 7));
+  await measure('tarde', at(10, 18));
+  const pack = await strips().add({ ...input, time: '08:00' });
+  expect((await stripsRepository.list())[0].time).toBe('08:00');
+  expect(strips().balance).toBe(29);
+  await strips().update(pack.id, { ...input, time: '06:30' });
+  expect((await stripsRepository.list())[0].time).toBe('06:30');
+  expect(strips().balance).toBe(28);
+});
+
 it('registrar e excluir uma medição atualiza o saldo', async () => {
   await strips().add({ kind: 'pack', quantity: 30, dateKey: '2024-10-10' });
   const reading = await useReadingsStore.getState().add({ value: 100, context: 'fasting', timestamp: at(12, 7) });

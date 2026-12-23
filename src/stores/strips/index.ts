@@ -8,7 +8,7 @@ import type { StripEntry, StripEntryInput, StripLot, StripPace } from '@/shared/
 import { addDays, toDateKey } from '@/shared/utils/date';
 import { dayBounds } from '@/shared/utils/readingTime';
 import { getStripPace } from '@/shared/utils/stripForecast';
-import { getStripStart, getStripStock, validateStripQuantity } from '@/shared/utils/strips';
+import { getEntryTime, getStripStart, getStripStock, validateStripQuantity } from '@/shared/utils/strips';
 
 type StripsState = {
   /** Caixas e perdas, da mais recente à mais antiga. */
@@ -30,7 +30,7 @@ type StripsState = {
 };
 
 const byNewest = (a: StripEntry, b: StripEntry) =>
-  b.dateKey.localeCompare(a.dateKey) || b.createdAt.localeCompare(a.createdAt);
+  getEntryTime(b) - getEntryTime(a) || b.createdAt.localeCompare(a.createdAt);
 
 const stockOf = (entries: StripEntry[], usage: string[]) =>
   getStripStock(entries, usage) ?? { balance: null, lots: [], expired: [] };
@@ -76,7 +76,7 @@ export const useStripsStore = create<StripsState>()((set, get) => {
     pace: null,
 
     async load() {
-      const entries = await stripsRepository.list();
+      const entries = (await stripsRepository.list()).sort(byNewest);
       const start = getStripStart(entries);
       const [usage, pace] =
         start === undefined
