@@ -1,6 +1,7 @@
 import { ensurePermission, replaceRetestReminders } from '@/services/notifications';
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import type { GlucoseReading, GlucoseStatus } from '@/shared/types/reading';
+import { useHypoEpisodesStore } from '@/stores/hypoEpisodes';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -31,6 +32,7 @@ const setAlarms = (alarmsEnabled: boolean) =>
 beforeEach(() => {
   replace.mockReset().mockResolvedValue(undefined);
   setAlarms(true);
+  useHypoEpisodesStore.setState({ latest: null });
 });
 
 describe('syncRetestReminders', () => {
@@ -46,6 +48,20 @@ describe('syncRetestReminders', () => {
 
   it('nova medição fora do perigo cancela os avisos', async () => {
     setLatest('in-range');
+    await syncRetestReminders();
+    expect(replace).toHaveBeenLastCalledWith([]);
+  });
+
+  it('hipo sem medição mais nova que a leitura também agenda; medir depois cancela', async () => {
+    const timestamp = new Date(Date.now() + 1000).toISOString();
+    setLatest('in-range');
+    useHypoEpisodesStore.setState({ latest: { id: 'h1', timestamp, symptoms: ['tremor'], neededHelp: false, meterLow: false } });
+    await syncRetestReminders();
+    expect(replace).toHaveBeenLastCalledWith([expect.objectContaining({ id: 'retest-h1-15' })], 'h1');
+
+    useReadingsStore.setState({
+      recent: [{ id: 'r2', status: 'in-range', timestamp: new Date(Date.now() + 2000).toISOString() } as GlucoseReading],
+    });
     await syncRetestReminders();
     expect(replace).toHaveBeenLastCalledWith([]);
   });

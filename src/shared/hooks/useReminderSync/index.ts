@@ -20,10 +20,12 @@ import { exportBackup } from '@/shared/hooks/useBackupExport';
 import { monthPeriod, runExport, sharePeriodReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
 import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
+import { getLatestEvent } from '@/shared/utils/guidance';
 import { buildReminderPlan } from '@/shared/utils/reminders';
 import { buildRetestReminders, getRetestKind } from '@/shared/utils/retest';
 import { buildExpiryReminders } from '@/shared/utils/stripExpiry';
 import { runWhenUnlocked } from '@/stores/appLock';
+import { useHypoEpisodesStore } from '@/stores/hypoEpisodes';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 import { useSkipsStore } from '@/stores/skips';
@@ -35,7 +37,7 @@ const PRE_MEAL: MealContext[] = ['pre-meal', 'pre-dinner'];
 async function applyRetestReminders(): Promise<void> {
   if (!(await ensurePermission(false))) return;
   await configureNotifications();
-  const latest = useReadingsStore.getState().recent[0];
+  const latest = getLatestEvent(useReadingsStore.getState().recent[0], useHypoEpisodesStore.getState().latest);
   const enabled = useSettingsStore.getState().settings.reminders?.alarmsEnabled;
   if (!enabled || !latest || !getRetestKind(latest)) return replaceRetestReminders([]);
   await replaceRetestReminders(buildRetestReminders(latest, new Date()), latest.id);
@@ -44,7 +46,8 @@ async function applyRetestReminders(): Promise<void> {
 let retestQueue: Promise<void> = Promise.resolve();
 
 /**
- * Lembretes de nova medição após hipo ou hiper, sempre pela leitura mais recente:
+ * Lembretes de nova medição após hipo ou hiper, sempre pelo registro mais recente
+ * (leitura ou hipo sem medição):
  * medir de novo, editar ou excluir já atualiza ou cancela. Uma execução por vez,
  * para uma gravação antiga não reagendar o que a nova cancelou.
  */
@@ -143,6 +146,10 @@ export function useReminderSync(): void {
       }
     });
 
+    const offEpisodes = useHypoEpisodesStore.subscribe((state, prev) => {
+      if (state.latest !== prev.latest) runRetest();
+    });
+
     const offSkips = useSkipsStore.subscribe((state, prev) => {
       if (state.today !== prev.today) run();
     });
@@ -178,6 +185,7 @@ export function useReminderSync(): void {
 
     return () => {
       offReadings();
+      offEpisodes();
       offSkips();
       offStrips();
       offSettings();
