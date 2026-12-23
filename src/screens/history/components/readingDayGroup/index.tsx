@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
 
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import { cn } from '@/shared/utils/cn';
-import { toDateKey } from '@/shared/utils/date';
+import { startOfDay } from '@/shared/utils/date';
 import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatDayHeader, formatReadingCount } from '@/shared/utils/format';
@@ -34,14 +35,16 @@ export function ReadingDayGroup({
   onPressSkip,
   onPressEpisode,
 }: ReadingDayGroupProps) {
-  const isToday = dateKey === toDateKey(new Date());
-  const [y, m, d] = dateKey.split('-').map(Number);
+  const todayKey = useTodayKey();
+  const isToday = dateKey === todayKey;
 
   return (
     <View className="gap-sm">
       <View className="flex-row items-center gap-sm" accessibilityRole="header">
         <View className={cn('h-2 w-2 rounded-full', isToday ? 'bg-primary' : 'bg-status-context-border')} />
-        <Text className="flex-1 font-bold text-label-lg text-text-strong">{formatDayHeader(new Date(y, m - 1, d))}</Text>
+        <Text className="flex-1 font-bold text-label-lg text-text-strong">
+          {formatDayHeader(startOfDay(dateKey), startOfDay(todayKey))}
+        </Text>
         <Text className="font-medium text-body-sm text-text-muted">{formatReadingCount(readingCount, skippedCount, episodeCount)}</Text>
       </View>
       {entries.map((entry) =>

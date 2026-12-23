@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { STRIP_KIND_LABELS } from '@/shared/constants/strips';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { StripEntry } from '@/shared/types/strips';
+import { startOfDay } from '@/shared/utils/date';
 import { formatDateKey, formatDayHeader } from '@/shared/utils/format';
 import { formatStripCount } from '@/shared/utils/strips';
 
@@ -16,6 +18,7 @@ const COLLAPSED_COUNT = 5;
 /** Caixas e perdas registradas, da mais recente à mais antiga. Tocar abre a edição. */
 export function StripEntryList({ entries, onEdit }: StripEntryListProps) {
   const { colors } = useTheme();
+  const today = startOfDay(useTodayKey());
   const [expanded, setExpanded] = useState(false);
   if (entries.length === 0) return null;
 
@@ -24,7 +27,7 @@ export function StripEntryList({ entries, onEdit }: StripEntryListProps) {
       <Text className="font-bold text-label-sm uppercase text-text-muted">Registros</Text>
       {(expanded ? entries : entries.slice(0, COLLAPSED_COUNT)).map((entry) => {
         const day = [
-          formatDayHeader(`${entry.dateKey}T12:00:00`),
+          formatDayHeader(`${entry.dateKey}T12:00:00`, today),
           entry.time,
           entry.expiresOn && `Validade ${formatDateKey(entry.expiresOn)}`,
         ]

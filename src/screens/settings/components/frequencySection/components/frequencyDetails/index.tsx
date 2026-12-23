@@ -3,8 +3,8 @@ import { Text, View } from 'react-native';
 import { MomentPicker } from '@/components/glucose/momentPicker';
 import { MomentTimes } from '@/components/glucose/momentTimes';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { FrequencySchedule } from '@/shared/types/schedule';
-import { toDateKey } from '@/shared/utils/date';
 import { cyclePosition, setMomentTime, setMyRoutineMoments, withMomentTimes } from '@/shared/utils/frequency';
 
 import { CustomFrequencyBuilder } from '../customFrequencyBuilder';
@@ -44,6 +44,7 @@ const START_OPTIONS: Partial<Record<FrequencySchedule['mode'], { title: string; 
 
 /** Detalhe da opção selecionada: horários, início do ciclo ou momentos personalizados. */
 export function FrequencyDetails({ frequency, onChange, onCyclePositionChange }: FrequencyDetailsProps) {
+  const todayKey = useTodayKey();
   const start = START_OPTIONS[frequency.mode];
   const setTime = (day: 'dayA' | 'dayB' | 'myRoutine') => (index: number, time: string) =>
     onChange(setMomentTime(frequency, day, index, time));
@@ -105,7 +106,7 @@ export function FrequencyDetails({ frequency, onChange, onCyclePositionChange }:
           <SegmentedControl
             accessibilityLabel={start.title}
             options={start.options}
-            value={cyclePosition(frequency, toDateKey(new Date()))}
+            value={cyclePosition(frequency, todayKey)}
             onChange={onCyclePositionChange}
           />
         </View>

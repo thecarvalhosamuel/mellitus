@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { DiabetesType, Profile } from '@/shared/types/settings';
-import { toDateKey } from '@/shared/utils/date';
 import { asksPregnancy, describePregnancy } from '@/shared/utils/pregnancy';
 import {
   applyProfileDraft,
@@ -16,7 +16,7 @@ import {
 export function useProfileDetails(profile: Profile | undefined, diabetesType: DiabetesType | undefined) {
   // Só o que foi mexido: o resto segue o perfil gravado, com as semanas de hoje.
   const [edits, setEdits] = useState<Partial<ProfileDraft>>({});
-  const todayKey = toDateKey(new Date());
+  const todayKey = useTodayKey();
   const saved = toProfileDraft(profile, todayKey);
   const draft: ProfileDraft = { ...saved, ...edits };
   const errors = validateProfileDraft(draft, saved, todayKey);

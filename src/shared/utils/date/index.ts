@@ -25,6 +25,17 @@ export function addDays(key: string, days: number): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
+/** Meia-noite local do dia. */
+export function startOfDay(dateKey: string): Date {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Tempo até o próximo dia local (dias de 23 h e 25 h incluídos). */
+export function msUntilNextDay(now: Date): number {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
+}
+
 /** "HH:mm" → minutos desde 00:00. */
 export function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);

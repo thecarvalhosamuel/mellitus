@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { IconButton } from '@/components/ui/iconButton';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import { getMonthLimits, getMonthWeeks, monthOfDateKey, shiftMonth } from '@/shared/utils/calendar';
-import { toDateKey } from '@/shared/utils/date';
 import { formatLongDate, formatMonthYear } from '@/shared/utils/format';
 
 import { CalendarDay } from './components/calendarDay';
@@ -23,7 +23,7 @@ const WEEKDAY_INITIALS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 export function Calendar({ value, onChange, minDate, maxDate }: CalendarProps) {
   const [month, setMonth] = useState(() => monthOfDateKey(value));
   const limits = getMonthLimits(month, minDate, maxDate);
-  const today = toDateKey(new Date());
+  const today = useTodayKey();
 
   return (
     <View className="gap-xs">

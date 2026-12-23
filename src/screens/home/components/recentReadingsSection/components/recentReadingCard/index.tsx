@@ -8,7 +8,9 @@ import { Icon } from '@/components/ui/icon';
 import { SubBlock } from '@/components/ui/subBlock';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { GlucoseReading } from '@/shared/types/reading';
+import { startOfDay } from '@/shared/utils/date';
 import { formatInsulin, formatReadingMoment, formatTargetRange } from '@/shared/utils/format';
 
 type RecentReadingCardProps = { reading: GlucoseReading };
@@ -16,6 +18,7 @@ type RecentReadingCardProps = { reading: GlucoseReading };
 /** Ícone + momento + hora + dia do ciclo; meta; valor e status; nota (DESIGN.md §4.6). */
 export function RecentReadingCard({ reading }: RecentReadingCardProps) {
   const { colors } = useTheme();
+  const today = startOfDay(useTodayKey());
   const context = READING_CONTEXTS[reading.context];
   const target = formatTargetRange(reading.target);
   const hasInsulin = reading.insulinUnits !== undefined;
@@ -28,7 +31,7 @@ export function RecentReadingCard({ reading }: RecentReadingCardProps) {
         </View>
         <View className="flex-1 gap-xs">
           <Text className="font-semibold text-label-lg text-text-strong">{context.label}</Text>
-          <Text className="font-regular text-body-sm text-text-muted">{formatReadingMoment(reading.timestamp)}</Text>
+          <Text className="font-regular text-body-sm text-text-muted">{formatReadingMoment(reading.timestamp, today)}</Text>
           {reading.cycleDay && <CycleDayTag day={reading.cycleDay} slot={reading.cycleSlot} />}
         </View>
         <View className="items-end gap-xs">

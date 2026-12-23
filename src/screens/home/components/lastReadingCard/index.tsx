@@ -8,8 +8,10 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { READING_CONTEXTS } from '@/shared/constants/readingContexts';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { GlucoseAlerts } from '@/shared/types/pattern';
 import type { GlucoseReading } from '@/shared/types/reading';
+import { startOfDay } from '@/shared/utils/date';
 import { formatReadingMoment, formatTargetRange } from '@/shared/utils/format';
 import { getStatusFamily } from '@/shared/utils/glucose';
 import type { PeriodStats } from '@/shared/utils/stats';
@@ -25,6 +27,7 @@ type LastReadingCardProps = {
 /** Hero tile (DESIGN.md §4.6): contexto, meta, valor, status, barra de faixa e métricas do mês. */
 export function LastReadingCard({ reading, alerts, monthStats }: LastReadingCardProps) {
   const { colors } = useTheme();
+  const today = startOfDay(useTodayKey());
   const context = READING_CONTEXTS[reading.context];
   const target = formatTargetRange(reading.target);
 
@@ -36,7 +39,7 @@ export function LastReadingCard({ reading, alerts, monthStats }: LastReadingCard
           <View className="flex-row items-center gap-xs">
             <Icon name={context.icon} size={16} color={colors.textSecondary} />
             <Text className="font-medium text-body-sm text-text-secondary">
-              {context.label} • {formatReadingMoment(reading.timestamp)}
+              {context.label} • {formatReadingMoment(reading.timestamp, today)}
             </Text>
           </View>
         </View>

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { useTheme } from '@/shared/hooks/useTheme';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { GlucoseReading, TargetRange } from '@/shared/types/reading';
 import { toDateKey } from '@/shared/utils/date';
 import { formatShortDate } from '@/shared/utils/format';
@@ -27,7 +28,7 @@ export function GlucoseChart({ readings, target, range, accessibilityLabel }: Gl
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const chart = useChartScale(readings, target, range, width);
-  const todayKey = toDateKey(new Date());
+  const todayKey = useTodayKey();
 
   const pointColor = (reading: GlucoseReading) => {
     const family = getStatusFamily(reading.status);

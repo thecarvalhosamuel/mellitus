@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { logError } from '@/services/errorLog';
 import { DEFAULT_LOSS_QUANTITY, DEFAULT_PACK_QUANTITY } from '@/shared/constants/strips';
 import { useToast } from '@/shared/hooks/useToast';
+import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { StripEntry, StripEntryInput } from '@/shared/types/strips';
 import { addDays, toDateKey } from '@/shared/utils/date';
 import { formatDateKey, formatDayHeader } from '@/shared/utils/format';
@@ -47,7 +48,7 @@ export function useStripEntry() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const today = toDateKey(new Date());
+  const today = useTodayKey();
   const error = draft ? validateStripQuantity(draft.quantity) : undefined;
   const expiryError = draft ? validateExpiry(draft.expiry, draft.dateKey) : undefined;
   const momentError =
