@@ -17,6 +17,7 @@ import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 
+import { showRetestNotice } from './retestNotice';
 import { useReadingMoment } from './useReadingMoment';
 
 const DEFAULT_VALUE = 110;
@@ -68,15 +69,16 @@ export function useReadingForm(existing?: GlucoseReading) {
     const cycle = { cycleDay, cycleSlot: cycleDay ? getCycleSlot(moments, moment.doneContexts, context) : undefined };
     const fields = { value, context, note, insulinUnits, isCorrection: isCorrection && insulinUnits !== undefined };
     try {
+      let saved: GlucoseReading;
       if (existing) {
-        await useReadingsStore.getState().update(existing.id, {
+        saved = await useReadingsStore.getState().update(existing.id, {
           ...fields,
           timestamp: moment.timestamp ?? existing.timestamp,
           ...(moment.dateChanged ? cycle : { cycleDay: existing.cycleDay, cycleSlot: existing.cycleSlot }),
         });
         toast.success('Registro atualizado.');
       } else {
-        await useReadingsStore.getState().add({
+        saved = await useReadingsStore.getState().add({
           ...fields,
           timestamp: moment.timestamp ?? new Date().toISOString(),
           ...cycle,
@@ -84,6 +86,8 @@ export function useReadingForm(existing?: GlucoseReading) {
         toast.success(`Registro de ${value} mg/dL salvo com sucesso!`);
       }
       router.back();
+      // Editar só a nota de uma hipo já avisada não repete a mensagem.
+      if (saved.status !== existing?.status || saved.timestamp !== existing.timestamp) void showRetestNotice(saved);
     } catch (error) {
       logError('readings.save', error);
       toast.error('Não foi possível salvar. Tente de novo em instantes.');
