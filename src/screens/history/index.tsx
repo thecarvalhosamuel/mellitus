@@ -69,8 +69,10 @@ export function HistoryScreen() {
               entries={group.entries}
               readingCount={group.readings.length}
               skippedCount={group.skips.length}
+              episodeCount={group.episodes.length}
               onPressReading={history.editReading}
               onPressSkip={editSkip.open}
+              onPressEpisode={history.editEpisode}
             />
           ))}
           <ClinicalReportFooter total={history.totalInMonth} monthLabel={history.monthLabel} />

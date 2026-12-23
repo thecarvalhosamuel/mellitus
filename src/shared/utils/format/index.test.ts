@@ -70,5 +70,7 @@ describe('datas', () => {
     expect(formatReadingCount(3)).toBe('3 registros');
     expect(formatReadingCount(2, 1)).toBe('2 registros · 1 pulada');
     expect(formatReadingCount(0, 2)).toBe('2 puladas');
+    expect(formatReadingCount(0)).toBe('0 registros');
+    expect(formatReadingCount(1, 1, 1)).toBe('1 registro · 1 pulada · 1 sem medição');
   });
 });

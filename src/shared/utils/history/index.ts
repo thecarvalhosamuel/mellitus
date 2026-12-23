@@ -1,4 +1,5 @@
 import { CONTEXT_FILTERS, type ContextFilter } from '@/shared/constants/readingContexts';
+import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { toDateKey } from '@/shared/utils/date';
@@ -17,17 +18,19 @@ export function countByFilter(readings: Pick<GlucoseReading, 'context'>[]): Reco
   ) as Record<ContextFilter, number>;
 }
 
-/** Linha do histórico: uma leitura ou uma medição pulada (com nota). */
+/** Linha do histórico: uma leitura, uma medição pulada (com nota) ou uma hipo sem medição. */
 export type HistoryEntry =
   | { kind: 'reading'; id: string; time: string; reading: GlucoseReading }
-  | { kind: 'skip'; id: string; time: string; skip: SkippedMoment };
+  | { kind: 'skip'; id: string; time: string; skip: SkippedMoment }
+  | { kind: 'episode'; id: string; time: string; episode: HypoEpisode };
 
 export type DayGroup = {
   /** "YYYY-MM-DD" local. */
   dateKey: string;
   readings: GlucoseReading[];
   skips: SkippedMoment[];
-  /** Leituras e medições puladas do dia, juntas pelo horário (pulada = quando foi pulada). */
+  episodes: HypoEpisode[];
+  /** Tudo o que foi registrado no dia, junto pelo horário (pulada = quando foi pulada). */
   entries: HistoryEntry[];
 };
 
@@ -39,6 +42,7 @@ export function groupByDay(
   readings: GlucoseReading[],
   order: SortOrder = 'desc',
   skips: SkippedMoment[] = [],
+  episodes: HypoEpisode[] = [],
 ): DayGroup[] {
   const sign = order === 'desc' ? -1 : 1;
   const entries: (HistoryEntry & { dateKey: string })[] = [
@@ -50,6 +54,13 @@ export function groupByDay(
       dateKey: toDateKey(reading.timestamp),
     })),
     ...skips.map((skip) => ({ kind: 'skip' as const, id: skip.id, time: skip.createdAt, skip, dateKey: skip.dateKey })),
+    ...episodes.map((episode) => ({
+      kind: 'episode' as const,
+      id: episode.id,
+      time: episode.timestamp,
+      episode,
+      dateKey: toDateKey(episode.timestamp),
+    })),
   ];
   // Pelo dia primeiro (a pulada pertence ao dia do momento), depois pelo horário.
   entries.sort((a, b) => sign * (a.dateKey.localeCompare(b.dateKey) || Date.parse(a.time) - Date.parse(b.time)));
@@ -58,12 +69,13 @@ export function groupByDay(
   for (const { dateKey, ...entry } of entries) {
     let last = groups[groups.length - 1];
     if (last?.dateKey !== dateKey) {
-      last = { dateKey, readings: [], skips: [], entries: [] };
+      last = { dateKey, readings: [], skips: [], episodes: [], entries: [] };
       groups.push(last);
     }
     last.entries.push(entry);
     if (entry.kind === 'reading') last.readings.push(entry.reading);
-    else last.skips.push(entry.skip);
+    else if (entry.kind === 'skip') last.skips.push(entry.skip);
+    else last.episodes.push(entry.episode);
   }
   return groups;
 }

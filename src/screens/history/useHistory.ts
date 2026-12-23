@@ -18,7 +18,7 @@ import { useHistoryStore } from '@/stores/history';
 /** Mês, filtro e ordenação do histórico (DESIGN.md §5.2). */
 export function useHistory() {
   const toast = useToast();
-  const { month, readings, skips, months, loaded } = useHistoryStore();
+  const { month, readings, skips, episodes, months, loaded } = useHistoryStore();
   const [filter, setFilter] = useState<ContextFilter>('all');
   const [order, setOrder] = useState<SortOrder>('desc');
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -40,7 +40,11 @@ export function useHistory() {
   const counts = useMemo(() => countByFilter(readings), [readings]);
   const filtered = useMemo(() => readings.filter((r) => matchesFilter(r, filter)), [readings, filter]);
   const filteredSkips = useMemo(() => skips.filter((s) => matchesFilter(s, filter)), [skips, filter]);
-  const groups = useMemo(() => groupByDay(filtered, order, filteredSkips), [filtered, order, filteredSkips]);
+  // Hipo sem medição não tem momento da rotina: só aparece em "Todos".
+  const groups = useMemo(
+    () => groupByDay(filtered, order, filteredSkips, filter === 'all' ? episodes : []),
+    [filtered, order, filteredSkips, filter, episodes],
+  );
 
   const filterOptions = CONTEXT_FILTERS.map((f) => ({
     value: f.value,
@@ -84,5 +88,6 @@ export function useHistory() {
     filteredCount: filtered.length,
     groups,
     editReading: (id: string) => router.push({ pathname: '/newReading', params: { id } }),
+    editEpisode: ({ id }: { id: string }) => router.push({ pathname: '/newReading', params: { episodeId: id } }),
   };
 }

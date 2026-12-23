@@ -105,10 +105,12 @@ export function formatReadingMoment(date: Date | string, now: Date = new Date())
   return `${day} às ${formatTime(d)}`;
 }
 
-/** "1 registro" / "3 registros". */
-export function formatReadingCount(count: number, skipped = 0): string {
+/** "1 registro" / "3 registros · 1 pulada · 1 sem medição". */
+export function formatReadingCount(count: number, skipped = 0, unmeasured = 0): string {
   const readings = `${count} ${count === 1 ? 'registro' : 'registros'}`;
-  if (skipped === 0) return readings;
-  const skips = `${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}`;
-  return count === 0 ? skips : `${readings} · ${skips}`;
+  const extras = [
+    ...(skipped > 0 ? [`${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}`] : []),
+    ...(unmeasured > 0 ? [`${unmeasured} sem medição`] : []),
+  ];
+  return [...(count > 0 || extras.length === 0 ? [readings] : []), ...extras].join(' · ');
 }
