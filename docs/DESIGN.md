@@ -417,14 +417,14 @@ Os cards ficam em **grupos por assunto** (`sectionGroup`: título, descrição c
 
 | Grupo | Cards |
 |---|---|
-| **Perfil e aparência** | Perfil (nome) · Aparência |
+| **Perfil e aparência** | Perfil (nome, nascimento, sexo e gestação) · Aparência |
 | **Monitoramento** | Frequência de controle · Fitas de glicemia |
 | **Lembretes** | Medições · Relatórios |
 | **Dados e privacidade** | Bloquear o app · Backup dos dados · Apple Health / Health Connect ("Em breve") · Apagar dados (sempre por último) |
 
 O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembretes de mais de um grupo.
 
-**Salvar:** nome, frequência e lembretes (medições e relatórios) são um rascunho. Ao mudar algum deles, aparece o CTA flutuante "Salvar alterações" acima da tab bar, com estados loading → sucesso → toast "Preferências salvas com sucesso!". Aparência, fitas, bloqueio e backup gravam na hora.
+**Salvar:** perfil, frequência e lembretes (medições e relatórios) são um rascunho. Ao mudar algum deles, aparece o CTA flutuante "Salvar alterações" acima da tab bar, com estados loading → sucesso → toast "Preferências salvas com sucesso!". Aparência, fitas, bloqueio e backup gravam na hora.
 
 **Frequência de controle** (radio cards, seleção única, detalhe expande no selecionado):
 
@@ -460,13 +460,23 @@ O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembret
 
 ### 5.6 Cadastro inicial (`/onboarding`)
 
-Só no primeiro uso (ou depois de apagar tudo). Cinco passos, com "Voltar" a partir do segundo:
+Só no primeiro uso (ou depois de apagar tudo). Seis passos (sete com a gestação), com "Voltar" a partir do segundo:
 
 1. **Nome** (opcional). Aqui também fica **"Já tenho um backup"**, que restaura os dados e conclui o cadastro.
-2. **Tipo de diabetes** (obrigatório): define o padrão de metas e os momentos sugeridos.
-3. **Momentos** em multisseleção, com os sugeridos marcados (mínimo de 1).
-4. **Horários** dos momentos escolhidos, com o padrão de cada um preenchido.
-5. **Lembretes**: permissão de notificações.
+2. **Sobre você** (tudo opcional): data de nascimento e sexo (Feminino · Masculino · Outro). Tocar de novo no sexo escolhido desmarca.
+3. **Tipo de diabetes** (obrigatório): define o padrão de metas e os momentos sugeridos.
+4. **Sua gestação** (tudo opcional): só com sexo **Feminino** e tipo **Gestacional**. Semanas de gestação (0 a 42) e/ou data prevista do parto (DPP).
+5. **Momentos** em multisseleção, com os sugeridos marcados (mínimo de 1).
+6. **Horários** dos momentos escolhidos, com o padrão de cada um preenchido.
+7. **Lembretes**: permissão de notificações.
+
+**Dados pessoais e gestação** (também editáveis em Ajustes → Perfil):
+
+- Datas digitadas como DD/MM/AAAA (`typedDateField`), com as barras automáticas. Campo em branco é aceito; data incompleta ou inválida segura o "Continuar" até ser corrigida ou apagada.
+- As semanas são gravadas com o dia em que foram informadas e **avançam sozinhas**. Com só um dos dados, o app mostra a estimativa do outro (DPP = 40 semanas). Com os dois, a **DPP prevalece**, pois pode ter sido ajustada por ultrassom.
+- Depois de 42 semanas, a estimativa some. Uma DPP já gravada que passou não impede salvar outros dados.
+- Se o sexo ou o tipo deixar de cumprir a condição, a gestação não é guardada.
+- São só informativos: **não mudam metas nem classificação** e não entram no laudo em PDF.
 
 | Tipo | Padrão ativado | Momentos sugeridos |
 |---|---|---|
@@ -1499,7 +1509,7 @@ CREATE INDEX idx_hypo_episodes_occurred_at ON hypo_episodes(occurred_at DESC);
 
 | Chave | Conteúdo |
 |---|---|
-| `profile` | `{ name: "Carlos", diabetesType: "type-2" }`: nome para a saudação e tipo informado no cadastro, sem conta |
+| `profile` | `{ name: "Ana", diabetesType?, birthDate?: "1995-03-02", sex?: 'female' \| 'male' \| 'other', pregnancy?: { dueDate?, weeks?: { count, informedOn } } }`: sem conta; só o nome sempre existe (pode ser vazio) |
 | `appearance` | `'system' \| 'light' \| 'dark'` |
 | `frequency` | `FrequencySchedule` (modo, Dia A/B, horários, início do ciclo) |
 | `reminders` | `ReminderSettings` |

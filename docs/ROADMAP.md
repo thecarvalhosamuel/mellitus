@@ -121,7 +121,7 @@ Decisões tomadas ao longo da definição do produto:
 - Apagar todos os dados (com confirmação dupla).
 
 **Geral**
-- Onboarding: nome, tipo de diabetes (define o padrão inicial), momentos, horários e permissão de notificações.
+- Onboarding: nome, data de nascimento e sexo (opcionais), tipo de diabetes (define o padrão inicial), semanas de gestação e DPP (opcionais, no gestacional), momentos, horários e permissão de notificações.
 - Tema claro/escuro/automático.
 - Acessibilidade: alvos de toque ≥ 44 px, contraste AA, leitores de tela e escala de fonte.
 - Bloqueio opcional do app com a biometria ou a senha do aparelho.
