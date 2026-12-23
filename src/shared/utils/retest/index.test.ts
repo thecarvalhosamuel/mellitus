@@ -1,6 +1,6 @@
 import type { GlucoseStatus } from '@/shared/types/reading';
 
-import { buildRetestNotice, buildRetestReminders } from '.';
+import { buildRetestReminders } from '.';
 
 const at = (h: number, m = 0) => new Date(2024, 9, 24, h, m);
 const reading = (status: GlucoseStatus, when = at(14)) => ({ id: 'r1', status, timestamp: when.toISOString() });
@@ -36,18 +36,9 @@ describe('buildRetestReminders', () => {
     const plan = buildRetestReminders(reading('hypo', at(23, 50)), at(23, 50));
     expect(plan[0].date).toEqual(new Date(2024, 9, 25, 0, 5));
   });
-});
 
-describe('buildRetestNotice', () => {
-  const notice = (status: GlucoseStatus, now = at(14)) => buildRetestNotice(buildRetestReminders(reading(status), now));
-
-  it('informa o horário da nova medição', () => {
-    expect(notice('hypo')?.message).toMatch(/às 14:15, 15 minutos/);
-    expect(notice('severe-hyper')?.message).toMatch(/entre 15:00 e 16:00/);
-    expect(notice('severe-hyper', at(15, 30))?.message).toMatch(/até 16:00/);
-  });
-
-  it('sem lembretes, sem mensagem', () => {
-    expect(notice('in-range')).toBeUndefined();
+  it('hipo sem valor não fala em última medição', () => {
+    const [reminder] = buildRetestReminders({ ...reading('hypo'), measured: false }, at(14));
+    expect(reminder.body).toMatch(/do seu último registro/);
   });
 });

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { logError } from '@/services/errorLog';
+import { GLUCOSE_LIMITS } from '@/shared/constants/glucose';
 import { useToast } from '@/shared/hooks/useToast';
 import type { GlucoseReading, MealContext } from '@/shared/types/reading';
 import {
@@ -12,15 +13,17 @@ import {
   getScheduleCycleDay,
   suggestReadingContext,
 } from '@/shared/utils/cycle';
+import { readingToEvent, type GlucoseEvent } from '@/shared/utils/guidance';
 import { classifyReading, isValidManualValue } from '@/shared/utils/glucose';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 
-import { showRetestNotice } from './retestNotice';
 import { useReadingMoment } from './useReadingMoment';
 
 const DEFAULT_VALUE = 110;
+
+type OnSaved = (message: string, event?: GlucoseEvent) => Promise<void>;
 
 /**
  * Estado e regras do modal de glicemia (DESIGN.md §5.1). Sem `existing`, registra
@@ -28,7 +31,7 @@ const DEFAULT_VALUE = 110;
  * com `existing`, edita ou exclui. Na edição, o dia do ciclo só é recalculado se a
  * leitura mudar de dia.
  */
-export function useReadingForm(existing?: GlucoseReading) {
+export function useReadingForm(onSaved: OnSaved, existing?: GlucoseReading) {
   const toast = useToast();
   const isEdit = existing !== undefined;
   const patterns = usePatternsStore((s) => s.patterns);
@@ -76,18 +79,19 @@ export function useReadingForm(existing?: GlucoseReading) {
           timestamp: moment.timestamp ?? existing.timestamp,
           ...(moment.dateChanged ? cycle : { cycleDay: existing.cycleDay, cycleSlot: existing.cycleSlot }),
         });
-        toast.success('Registro atualizado.');
       } else {
         saved = await useReadingsStore.getState().add({
           ...fields,
           timestamp: moment.timestamp ?? new Date().toISOString(),
           ...cycle,
         });
-        toast.success(`Registro de ${value} mg/dL salvo com sucesso!`);
       }
-      router.back();
-      // Editar só a nota de uma hipo já avisada não repete a mensagem.
-      if (saved.status !== existing?.status || saved.timestamp !== existing.timestamp) void showRetestNotice(saved);
+      // Editar só a nota de uma hipo já avisada não repete a orientação.
+      const changed = saved.status !== existing?.status || saved.timestamp !== existing.timestamp;
+      await onSaved(
+        existing ? 'Registro atualizado.' : `Registro de ${value} mg/dL salvo com sucesso!`,
+        changed ? readingToEvent(saved) : undefined,
+      );
     } catch (error) {
       logError('readings.save', error);
       toast.error('Não foi possível salvar. Tente de novo em instantes.');
@@ -120,7 +124,7 @@ export function useReadingForm(existing?: GlucoseReading) {
     isEdit,
     value,
     setValue,
-    valueError: valid ? undefined : 'Use um valor entre 40 e 450 mg/dL.',
+    valueError: valid ? undefined : `Use um valor entre ${GLUCOSE_LIMITS.manualMin} e ${GLUCOSE_LIMITS.manualMax} mg/dL.`,
     preview,
     context,
     setContext,

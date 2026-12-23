@@ -23,7 +23,7 @@ const EMPTY_DAY: DayContexts = { done: [], skipped: [] };
  * gravado na edição. Quando o dia muda, carrega o que já foi medido e pulado no
  * novo dia para recalcular o dia do ciclo e a posição na rotina.
  */
-export function useReadingMoment(existing?: GlucoseReading) {
+export function useReadingMoment(existing?: Pick<GlucoseReading, 'id' | 'timestamp'>) {
   const [original] = useState(() => {
     const at = existing ? new Date(existing.timestamp) : new Date();
     return { dateKey: toDateKey(at), time: toTimeString(at) };

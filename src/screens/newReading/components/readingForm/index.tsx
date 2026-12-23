@@ -4,17 +4,23 @@ import { ReadingContextPicker } from '@/components/glucose/readingContextPicker'
 import { Button } from '@/components/ui/button';
 import { GradientButton } from '@/components/ui/gradientButton';
 import type { GlucoseReading } from '@/shared/types/reading';
+import type { GlucoseEvent } from '@/shared/utils/guidance';
 
 import { useReadingForm } from '../../useReadingForm';
 import { GlucoseValueInput } from '../glucoseValueInput';
 import { ReadingDateTimeField } from '../readingDateTimeField';
 import { ReadingDetails } from '../readingDetails';
 
-type ReadingFormProps = { existing?: GlucoseReading };
+type ReadingFormProps = {
+  existing?: GlucoseReading;
+  onSaved: (message: string, event?: GlucoseEvent) => Promise<void>;
+  /** Só no registro novo: hipo sem valor medido. */
+  onUnmeasured?: () => void;
+};
 
 /** Conteúdo do sheet: valor, momento, detalhes e ações (salvar; na edição, excluir). */
-export function ReadingForm({ existing }: ReadingFormProps) {
-  const form = useReadingForm(existing);
+export function ReadingForm({ existing, onSaved, onUnmeasured }: ReadingFormProps) {
+  const form = useReadingForm(onSaved, existing);
   const { height } = useWindowDimensions();
 
   return (
@@ -26,6 +32,9 @@ export function ReadingForm({ existing }: ReadingFormProps) {
         keyboardShouldPersistTaps="handled">
         <ReadingDateTimeField {...form.moment} />
         <GlucoseValueInput value={form.value} onChange={form.setValue} preview={form.preview} error={form.valueError} />
+        {onUnmeasured && (
+          <Button label="Tive uma hipo e não consegui medir" variant="ghost" icon="edit-note" onPress={onUnmeasured} disabled={form.saving} />
+        )}
         <View className="gap-sm">
           <Text className="font-bold text-label-sm uppercase text-text-muted">Momento da leitura</Text>
           <ReadingContextPicker value={form.context} onChange={form.setContext} />
