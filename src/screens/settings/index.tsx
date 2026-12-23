@@ -66,7 +66,7 @@ function SettingsContent() {
         />
       )}
       <SectionGroup title="Perfil e aparência">
-        <ProfileSection name={settings.name} onNameChange={settings.setName} />
+        <ProfileSection name={settings.name} onNameChange={settings.setName} details={settings.details} />
         <AppearanceSection value={settings.appearance} onChange={settings.setAppearance} />
       </SectionGroup>
       <SectionGroup title="Monitoramento" description="Quando você mede e quantas fitas ainda tem.">
