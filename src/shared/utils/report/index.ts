@@ -5,7 +5,10 @@ import type { Metrics } from '@/shared/types/metrics';
 import type { ClinicalPattern } from '@/shared/types/pattern';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
+import type { Profile } from '@/shared/types/settings';
+import { toDateKey } from '@/shared/utils/date';
 import {
+  formatDateKey,
   formatDayMonth,
   formatInsulin,
   formatLongDate,
@@ -16,12 +19,14 @@ import { getStatusFamily, getTargetForContext } from '@/shared/utils/glucose';
 import { describeEpisode, episodeLabel } from '@/shared/utils/hypoEpisode';
 import { groupByDay } from '@/shared/utils/history';
 import { describeBedtimeTarget, getPostprandialTargets } from '@/shared/utils/pattern';
+import { getProfilePregnancy } from '@/shared/utils/pregnancy';
 
 import { buildChartSvg } from './chartSvg';
 import { buildMetricsSection, buildSummarySection } from './metrics';
 
 export type ReportInput = {
-  patientName?: string;
+  /** Nome e, com diabetes gestacional, a gestação. */
+  profile?: Profile;
   periodLabel: string;
   range: { from: Date; to: Date };
   generatedAt: Date;
@@ -43,6 +48,17 @@ export function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/**
+ * Gestação no último dia do laudo (ou no dia em que foi gerado, se o período ainda não
+ * terminou), para a idade gestacional corresponder às leituras de meses anteriores.
+ */
+function buildPregnancyLine({ profile, range, generatedAt }: ReportInput): string {
+  const dateKey = toDateKey(new Date(Math.min(range.to.getTime() - 1, generatedAt.getTime())));
+  const status = getProfilePregnancy(profile, dateKey);
+  if (!status) return '';
+  return `<p><strong>Gestação:</strong> ${status.age} em ${formatDateKey(dateKey)} · DPP ${status.estimated ? 'estimada ' : ''}${status.dueDate}</p>`;
 }
 
 const dash = (value: string) => (value === '' ? '—' : value);
@@ -158,7 +174,8 @@ export function buildReportHtml(input: ReportInput): string {
 </style></head>
 <body>
   <h1>Mellitus · Relatório de Glicemia</h1>
-  <p>${input.patientName ? `<strong>${escapeHtml(input.patientName)}</strong> · ` : ''}${escapeHtml(input.periodLabel)}</p>
+  <p>${input.profile?.name ? `<strong>${escapeHtml(input.profile.name)}</strong> · ` : ''}${escapeHtml(input.periodLabel)}</p>
+  ${buildPregnancyLine(input)}
 
   <h2>Resumo do período</h2>
   ${buildSummarySection(input.metrics, colors)}

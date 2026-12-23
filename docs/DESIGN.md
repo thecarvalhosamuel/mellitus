@@ -479,7 +479,7 @@ Só no primeiro uso (ou depois de apagar tudo). Seis passos (sete com a gestaç�
 - As semanas são gravadas com o dia em que foram informadas e **avançam sozinhas**. Com só um dos dados, o app mostra a estimativa do outro (DPP = 40 semanas). Com os dois, a **DPP prevalece**, pois pode ter sido ajustada por ultrassom.
 - Depois de 42 semanas, a estimativa some. Uma DPP já gravada que passou não impede salvar outros dados.
 - Se o sexo ou o tipo deixar de cumprir a condição, a gestação não é guardada.
-- São só informativos: **não mudam metas nem classificação** e não entram no laudo em PDF.
+- São só informativos: **não mudam metas nem classificação**. A gestação entra no laudo em PDF completo (seção 13.7); nascimento e sexo, não.
 
 | Tipo | Padrão ativado | Momentos sugeridos |
 |---|---|---|
@@ -1593,7 +1593,7 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
 
 ### 13.7 Exportação e importação
 
-- **PDF (laudo):** montar HTML com resumo do período (comparado com o anterior), padrão, métricas, gráfico em SVG inline e tabela de leituras → `Print.printToFileAsync({ html })` → `Sharing.shareAsync(uri)`. O usuário escolhe enviar ao médico pelo WhatsApp, e-mail etc.
+- **PDF (laudo):** montar HTML com resumo do período (comparado com o anterior), padrão, métricas, gráfico em SVG inline e tabela de leituras. Com gestação no perfil, uma linha abaixo do nome: "Gestação: 24 semanas e 3 dias em 24/10/2024 · DPP 10/02/2025", calculada no último dia do período ou, se ele não terminou, no dia em que o laudo foi gerado → `Print.printToFileAsync({ html })` → `Sharing.shareAsync(uri)`. O usuário escolhe enviar ao médico pelo WhatsApp, e-mail etc.
 - **XLSX:** abas Leituras · Métricas · Medições puladas (se houver) → gravar no `cacheDirectory` → compartilhar. As leituras ficam sempre na primeira aba, a única lida na importação.
 - **De onde sai:** menu Exportar do Histórico (mês), lembretes (semana ou mês) e tab Métricas (período escolhido). As métricas só entram na versão completa. No PDF, a % no alvo se chama "Leituras no alvo": TIR é o termo dos sensores contínuos, que medem tempo.
 - **Importar .xlsx/.csv:**

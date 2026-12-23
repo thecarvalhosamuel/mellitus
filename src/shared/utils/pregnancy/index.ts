@@ -51,7 +51,7 @@ export function getPregnancyStatus(pregnancy: Pregnancy, todayKey: string): Preg
   return { age, dueDate: formatDateKey(dueDate), estimated };
 }
 
-/** Gestação do perfil para o Início; só com sexo feminino e diabetes gestacional. */
+/** Gestação do perfil para o Início e o laudo; só com sexo feminino e diabetes gestacional. */
 export function getProfilePregnancy(profile: Profile | undefined, todayKey: string): PregnancyStatus | null {
   if (!profile?.pregnancy || !asksPregnancy(profile.sex, profile.diabetesType)) return null;
   return getPregnancyStatus(profile.pregnancy, todayKey);

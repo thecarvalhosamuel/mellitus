@@ -3,6 +3,7 @@ import { lightColors } from '@/shared/theme/colors';
 import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
+import type { Profile } from '@/shared/types/settings';
 import { buildMetrics } from '@/shared/utils/metrics';
 import { buildReading } from '@/shared/utils/reading';
 
@@ -31,7 +32,7 @@ const metricsOf = (list: GlucoseReading[], month = 10, skips: SkippedMoment[] = 
   });
 
 const html = buildReportHtml({
-  patientName: 'Carlos',
+  profile: { name: 'Carlos' },
   periodLabel: 'Outubro 2024',
   range: { from: new Date(2024, 9, 1), to: new Date(2024, 10, 1) },
   generatedAt: new Date(2024, 9, 24, 12, 0),
@@ -85,6 +86,45 @@ describe('hipos sem medição no laudo', () => {
     expect(report).toContain('Tremor · Aparelho mostrou “Lo”');
     expect(report).toContain('&lt;b&gt;rua&lt;/b&gt;');
     expect(html).not.toContain('<h2>Hipos sem medição</h2>');
+  });
+});
+
+describe('gestação no laudo', () => {
+  const profile: Profile = {
+    name: 'Ana',
+    sex: 'female',
+    diabetesType: 'gestational',
+    pregnancy: { dueDate: '2025-02-10' },
+  };
+  const report = (of: Profile, generatedAt = new Date(2024, 9, 24, 12, 0)) =>
+    buildReportHtml({
+      profile: of,
+      periodLabel: 'Outubro 2024',
+      range: { from: new Date(2024, 9, 1), to: new Date(2024, 10, 1) },
+      generatedAt,
+      pattern,
+      readings,
+      metrics: metricsOf(readings),
+      colors: lightColors,
+    });
+
+  it('com o período em andamento, usa o dia em que o laudo foi gerado', () => {
+    expect(report(profile)).toContain('<strong>Gestação:</strong> 24 semanas e 3 dias em 24/10/2024 · DPP 10/02/2025</p>');
+  });
+
+  it('com o período encerrado, usa o último dia dele, mesmo depois do parto', () => {
+    expect(report(profile, new Date(2025, 5, 1))).toContain('25 semanas e 3 dias em 31/10/2024');
+  });
+
+  it('avisa quando a DPP é estimada pelas semanas', () => {
+    const estimated = { ...profile, pregnancy: { weeks: { count: 24, informedOn: '2024-10-24' } } };
+    expect(report(estimated)).toContain('24 semanas em 24/10/2024 · DPP estimada 13/02/2025');
+  });
+
+  it('não aparece sem gestação, com outro tipo de diabetes ou antes de ela começar', () => {
+    expect(html).not.toContain('Gestação:');
+    expect(report({ ...profile, diabetesType: 'type-2' })).not.toContain('Gestação:');
+    expect(report({ ...profile, pregnancy: { dueDate: '2026-02-10' } })).not.toContain('Gestação:');
   });
 });
 

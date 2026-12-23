@@ -114,7 +114,7 @@ Decisões tomadas ao longo da definição do produto:
 - Validade opcional por caixa: aviso no card, estimativa das que devem vencer antes do uso, lembrete 15 dias antes e saída automática do saldo ao vencer.
 
 **Relatórios e dados**
-- Exportar **PDF** (laudo com resumo, métricas, curva e tabela) e **planilha XLSX** (leituras e métricas).
+- Exportar **PDF** (laudo com resumo, métricas, curva, tabela e, no gestacional, semanas de gestação e DPP) e **planilha XLSX** (leituras e métricas).
 - Importar planilha **XLSX/CSV** com pré-visualização.
 - Lembretes de exportação (semanal/mensal): geram o arquivo e abrem a folha de compartilhamento.
 - **Backup e restauração** de tudo num arquivo `.json`, com lembrete mensal opcional e restauração já no cadastro inicial.
@@ -216,7 +216,7 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 ### 7.1 Sugestões de novas funções
 
-Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, orientação na hipo, hipo sem valor medido, métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
+Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, orientação na hipo, hipo sem valor medido, perfil gestacional (no perfil, no Início e no laudo), métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
 **Prioridade alta**
 
@@ -238,7 +238,6 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 | Função | O que fazer | Observações |
 |---|---|---|
 | Medicamentos | Lembrete e registro simples dos medicamentos tomados | Amplia o escopo: avaliar depois das funções de prioridade alta |
-| Perfil gestacional | Semana de gestação no perfil e no laudo | Complementa o padrão Diabetes Gestacional |
 | Atalhos rápidos e widget | "Registrar glicemia" pelo ícone do app e widget na tela inicial | Ajuda na meta de registrar em menos de 10 s. Exige development build |
 
 > Ficaram de fora desta lista, de propósito, carboidratos/bolus, nuvem, Bluetooth e Health: já estão fora do MVP na seção 3.2.

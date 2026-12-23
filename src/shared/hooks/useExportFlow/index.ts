@@ -53,7 +53,7 @@ export async function sharePeriodReport(
     return 'shared';
   }
   const html = buildReportHtml({
-    patientName: patientName(),
+    profile: useSettingsStore.getState().settings.profile,
     periodLabel: label,
     range,
     generatedAt: input.now,
