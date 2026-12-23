@@ -55,6 +55,17 @@ describe('parseBackup', () => {
     expect(reasonWith({ databaseVersion: 5 })).toBe('newer-version');
   });
 
+  it('hipos sem medição: opcionais em backup antigo, conferidas no novo', () => {
+    const parse = (databaseVersion: number, hypoEpisodes?: unknown) =>
+      parseBackup(JSON.stringify({ ...valid(), databaseVersion, hypoEpisodes }), 7).hypoEpisodes;
+    const episode = { id: 'h1', occurred_at: exportedAt, symptoms: 'tremor,hunger', needed_help: 0, meter_low: 1, note: null };
+    expect(parse(6)).toEqual([]);
+    expect(parse(7, [episode])).toEqual([episode]);
+    expect(() => parse(7)).toThrow(BackupFormatError);
+    expect(() => parse(7, [{ ...episode, symptoms: 'constructor' }])).toThrow(BackupFormatError);
+    expect(() => parse(7, [{ ...episode, needed_help: 2 }])).toThrow(BackupFormatError);
+  });
+
   it.each([
     ['sem leituras', { readings: undefined }],
     ['momento desconhecido', row('readings', { context: 'lunch' })],

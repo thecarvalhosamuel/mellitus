@@ -12,6 +12,7 @@ const TABLES: [keyof BackupTables, string][] = [
   ['readings', 'readings'],
   ['skippedMoments', 'skipped_moments'],
   ['stripEntries', 'strip_entries'],
+  ['hypoEpisodes', 'hypo_episodes'],
 ];
 
 type AttachmentRow = Pick<Attachment, 'id' | 'patternId' | 'fileUri' | 'mimeType' | 'createdAt'>;
@@ -36,7 +37,7 @@ export const backupRepository = {
   },
 
   async dumpTables(): Promise<BackupTables> {
-    const dump: BackupTables = { patterns: [], readings: [], skippedMoments: [], stripEntries: [] };
+    const dump: BackupTables = { patterns: [], readings: [], skippedMoments: [], stripEntries: [], hypoEpisodes: [] };
     for (const [key, table] of TABLES) {
       dump[key] = await getDatabase().getAllAsync<BackupRow>(`SELECT * FROM ${table} ORDER BY created_at, id`, []);
     }

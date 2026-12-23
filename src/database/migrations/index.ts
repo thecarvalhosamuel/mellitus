@@ -122,6 +122,23 @@ export const MIGRATIONS: Migration[] = [
     version: 6,
     up: 'ALTER TABLE strip_entries ADD COLUMN time TEXT;',
   },
+  {
+    // Hipos percebidas sem um valor medido. Separadas das leituras para não entrar em médias nem no % no alvo.
+    version: 7,
+    up: `
+      CREATE TABLE hypo_episodes (
+        id           TEXT PRIMARY KEY,
+        occurred_at  TEXT NOT NULL,
+        symptoms     TEXT NOT NULL DEFAULT '',
+        needed_help  INTEGER NOT NULL DEFAULT 0 CHECK (needed_help IN (0,1)),
+        meter_low    INTEGER NOT NULL DEFAULT 0 CHECK (meter_low IN (0,1)),
+        note         TEXT,
+        created_at   TEXT NOT NULL,
+        updated_at   TEXT NOT NULL
+      );
+      CREATE INDEX idx_hypo_episodes_occurred_at ON hypo_episodes(occurred_at DESC);
+    `,
+  },
 ];
 
 /** Aplica, em transação, as migrations com versão maior que `PRAGMA user_version`. */

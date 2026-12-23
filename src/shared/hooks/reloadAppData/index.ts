@@ -2,6 +2,7 @@ import { monthKeyOf } from '@/shared/utils/history';
 import { computeStats } from '@/shared/utils/stats';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useHistoryStore } from '@/stores/history';
+import { useHypoEpisodesStore } from '@/stores/hypoEpisodes';
 import { useImportStore } from '@/stores/import';
 import { useMetricsStore } from '@/stores/metrics';
 import { usePatternsStore } from '@/stores/patterns';
@@ -15,12 +16,13 @@ export async function reloadAppData(now: Date = new Date()): Promise<void> {
   useImportStore.getState().clear();
   useMetricsStore.getState().clear();
   // Início e Histórico recarregam ao receber o foco.
-  useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], months: [], loaded: false });
+  useHistoryStore.setState({ month: monthKeyOf(now), readings: [], skips: [], episodes: [], months: [], loaded: false });
   useDashboardStore.setState({ periodReadings: [], periodStats: computeStats([]), monthStats: computeStats([]), loaded: false });
   await Promise.all([useSettingsStore.getState().load(), usePatternsStore.getState().load()]);
   await Promise.all([
     useReadingsStore.getState().load(),
     useSkipsStore.getState().load(),
+    useHypoEpisodesStore.getState().load(),
     useStripsStore.getState().load(),
   ]);
 }

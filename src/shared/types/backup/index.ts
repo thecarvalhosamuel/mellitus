@@ -17,6 +17,7 @@ export type BackupTables = {
   readings: BackupRow[];
   skippedMoments: BackupRow[];
   stripEntries: BackupRow[];
+  hypoEpisodes: BackupRow[];
 };
 
 /** Conteúdo do arquivo `mellitus-backup-AAAA-MM-DD.json` (DESIGN.md §13.6). */

@@ -5,6 +5,7 @@ import { runMigrations } from '@/database/migrations';
 import { runSeed } from '@/database/seed';
 import { logError } from '@/services/errorLog';
 import { useAppLockStore } from '@/stores/appLock';
+import { useHypoEpisodesStore } from '@/stores/hypoEpisodes';
 import { usePatternsStore } from '@/stores/patterns';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
@@ -24,6 +25,7 @@ export async function initializeApp(): Promise<void> {
   await Promise.all([
     useReadingsStore.getState().load(),
     useSkipsStore.getState().load(),
+    useHypoEpisodesStore.getState().load(),
     useStripsStore.getState().load(),
   ]);
 }
