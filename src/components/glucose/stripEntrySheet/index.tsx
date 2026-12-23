@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Keyboard, Text, View } from 'react-native';
+import { Keyboard, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/bottomSheet';
 import { Button } from '@/components/ui/button';
@@ -64,6 +64,7 @@ type StripEntryFormProps = Omit<StripEntrySheetProps, 'draft' | 'onClose'> & { d
 function StripEntryForm({ draft, error, expiryError, momentError, saving, onChange, onSave, onDelete }: StripEntryFormProps) {
   // O calendário toma o lugar do formulário, em vez de abrir um sheet sobre o outro.
   const [pickingDate, setPickingDate] = useState(false);
+  const { height } = useWindowDimensions();
   const isPack = draft.kind === 'pack';
 
   if (pickingDate) {
@@ -85,74 +86,80 @@ function StripEntryForm({ draft, error, expiryError, momentError, saving, onChan
 
   return (
     <>
-      {!isPack && (
-        <SegmentedControl
-          options={LOSS_OPTIONS}
-          value={draft.kind === 'error' ? 'error' : 'lost'}
-          onChange={(kind) => onChange({ kind })}
-          accessibilityLabel="O que aconteceu com a fita"
-        />
-      )}
-      <View className="gap-sm">
-        <Text className="font-bold text-label-sm uppercase text-text-muted">Quantidade</Text>
-        <Stepper
-          value={draft.quantity}
-          onChange={(quantity) => onChange({ quantity })}
-          min={STRIP_QUANTITY_MIN}
-          max={STRIP_QUANTITY_MAX}
-          unit={draft.quantity === 1 ? 'fita' : 'fitas'}
-          accessibilityLabel="Quantidade de fitas"
-        />
-        {error && (
-          <Text accessibilityLiveRegion="polite" className="text-center font-medium text-body-sm text-status-danger-fg">
-            {error}
-          </Text>
+      {/* Encolhe junto com o sheet quando o teclado abre; o campo focado é rolado para a vista. */}
+      <ScrollView
+        style={{ maxHeight: height * 0.6, flexShrink: 1 }}
+        contentContainerClassName="gap-md pb-sm"
+        keyboardShouldPersistTaps="handled">
+        {!isPack && (
+          <SegmentedControl
+            options={LOSS_OPTIONS}
+            value={draft.kind === 'error' ? 'error' : 'lost'}
+            onChange={(kind) => onChange({ kind })}
+            accessibilityLabel="O que aconteceu com a fita"
+          />
         )}
-      </View>
-      <View className="gap-sm">
-        <Text className="font-bold text-label-sm uppercase text-text-muted">Data e hora</Text>
-        <View className="flex-row items-center gap-sm">
-          <View className="flex-1">
-            <DateField
-              label={isPack ? 'Data das fitas' : 'Data da perda'}
-              dayLabel={draft.dayLabel}
-              onPress={() => {
-                Keyboard.dismiss();
-                setPickingDate(true);
-              }}
+        <View className="gap-sm">
+          <Text className="font-bold text-label-sm uppercase text-text-muted">Quantidade</Text>
+          <Stepper
+            value={draft.quantity}
+            onChange={(quantity) => onChange({ quantity })}
+            min={STRIP_QUANTITY_MIN}
+            max={STRIP_QUANTITY_MAX}
+            unit={draft.quantity === 1 ? 'fita' : 'fitas'}
+            accessibilityLabel="Quantidade de fitas"
+          />
+          {error && (
+            <Text accessibilityLiveRegion="polite" className="text-center font-medium text-body-sm text-status-danger-fg">
+              {error}
+            </Text>
+          )}
+        </View>
+        <View className="gap-sm">
+          <Text className="font-bold text-label-sm uppercase text-text-muted">Data e hora</Text>
+          <View className="flex-row items-center gap-sm">
+            <View className="flex-1">
+              <DateField
+                label={isPack ? 'Data das fitas' : 'Data da perda'}
+                dayLabel={draft.dayLabel}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setPickingDate(true);
+                }}
+              />
+            </View>
+            <TimeField
+              label={isPack ? 'Horário das fitas' : 'Horário da perda'}
+              value={draft.time}
+              onChange={(time) => onChange({ time })}
+              compact
+              commitWhileTyping
             />
           </View>
-          <TimeField
-            label={isPack ? 'Horário das fitas' : 'Horário da perda'}
-            value={draft.time}
-            onChange={(time) => onChange({ time })}
-            compact
-            commitWhileTyping
-          />
+          {momentError && (
+            <Text accessibilityLiveRegion="polite" className="font-medium text-body-sm text-status-danger-fg">
+              {momentError}
+            </Text>
+          )}
+          {isPack && (
+            <Text className="font-regular text-body-sm text-text-secondary">
+              Só as medições feitas a partir desta data e hora são descontadas do saldo.
+            </Text>
+          )}
         </View>
-        {momentError && (
-          <Text accessibilityLiveRegion="polite" className="font-medium text-body-sm text-status-danger-fg">
-            {momentError}
-          </Text>
-        )}
         {isPack && (
-          <Text className="font-regular text-body-sm text-text-secondary">
-            Só as medições feitas a partir desta data e hora são descontadas do saldo.
-          </Text>
+          <TextField
+            label="Validade (opcional)"
+            value={draft.expiry}
+            onChangeText={(expiry) => onChange({ expiry })}
+            placeholder="08/2027"
+            keyboardType="number-pad"
+            maxLength={10}
+            error={expiryError}
+            helper="Como está na caixa: mês e ano ou a data completa."
+          />
         )}
-      </View>
-      {isPack && (
-        <TextField
-          label="Validade (opcional)"
-          value={draft.expiry}
-          onChangeText={(expiry) => onChange({ expiry })}
-          placeholder="08/2027"
-          keyboardType="number-pad"
-          maxLength={10}
-          error={expiryError}
-          helper="Como está na caixa: mês e ano ou a data completa."
-        />
-      )}
+      </ScrollView>
       <View className="gap-sm">
         <Button label="Salvar" icon="save" onPress={onSave} loading={saving} disabled={[error, expiryError, momentError].some((e) => e !== undefined)} fullWidth />
         {onDelete && (
