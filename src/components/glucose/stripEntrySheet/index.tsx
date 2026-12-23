@@ -8,6 +8,7 @@ import { DateField } from '@/components/ui/dateField';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
 import { Stepper } from '@/components/ui/stepper';
 import { TextField } from '@/components/ui/textField';
+import { TimeField } from '@/components/ui/timeField';
 import { STRIP_KIND_LABELS, STRIP_QUANTITY_MAX, STRIP_QUANTITY_MIN } from '@/shared/constants/strips';
 import type { StripEntryKind } from '@/shared/types/strips';
 
@@ -18,6 +19,8 @@ export type StripEntryDraft = {
   quantity: number | undefined;
   /** "YYYY-MM-DD" */
   dateKey: string;
+  /** "HH:mm" */
+  time: string;
   /** Validade como digitada: "", "08/2027" ou "15/08/2027". */
   expiry: string;
   dayLabel: string;
@@ -30,8 +33,10 @@ type StripEntrySheetProps = {
   draft: StripEntryDraft | null;
   error?: string;
   expiryError?: string;
+  /** Data e hora que não servem. */
+  momentError?: string;
   saving: boolean;
-  onChange: (changes: Partial<Pick<StripEntryDraft, 'kind' | 'quantity' | 'dateKey' | 'expiry'>>) => void;
+  onChange: (changes: Partial<Pick<StripEntryDraft, 'kind' | 'quantity' | 'dateKey' | 'time' | 'expiry'>>) => void;
   onSave: () => void;
   onClose: () => void;
   /** Só na edição. */
@@ -56,7 +61,7 @@ export function StripEntrySheet({ draft, onClose, ...form }: StripEntrySheetProp
 
 type StripEntryFormProps = Omit<StripEntrySheetProps, 'draft' | 'onClose'> & { draft: StripEntryDraft };
 
-function StripEntryForm({ draft, error, expiryError, saving, onChange, onSave, onDelete }: StripEntryFormProps) {
+function StripEntryForm({ draft, error, expiryError, momentError, saving, onChange, onSave, onDelete }: StripEntryFormProps) {
   // O calendário toma o lugar do formulário, em vez de abrir um sheet sobre o outro.
   const [pickingDate, setPickingDate] = useState(false);
   const isPack = draft.kind === 'pack';
@@ -105,18 +110,34 @@ function StripEntryForm({ draft, error, expiryError, saving, onChange, onSave, o
         )}
       </View>
       <View className="gap-sm">
-        <Text className="font-bold text-label-sm uppercase text-text-muted">Data</Text>
-        <DateField
-          label={isPack ? 'Data das fitas' : 'Data da perda'}
-          dayLabel={draft.dayLabel}
-          onPress={() => {
-            Keyboard.dismiss();
-            setPickingDate(true);
-          }}
-        />
+        <Text className="font-bold text-label-sm uppercase text-text-muted">Data e hora</Text>
+        <View className="flex-row items-center gap-sm">
+          <View className="flex-1">
+            <DateField
+              label={isPack ? 'Data das fitas' : 'Data da perda'}
+              dayLabel={draft.dayLabel}
+              onPress={() => {
+                Keyboard.dismiss();
+                setPickingDate(true);
+              }}
+            />
+          </View>
+          <TimeField
+            label={isPack ? 'Horário das fitas' : 'Horário da perda'}
+            value={draft.time}
+            onChange={(time) => onChange({ time })}
+            compact
+            commitWhileTyping
+          />
+        </View>
+        {momentError && (
+          <Text accessibilityLiveRegion="polite" className="font-medium text-body-sm text-status-danger-fg">
+            {momentError}
+          </Text>
+        )}
         {isPack && (
           <Text className="font-regular text-body-sm text-text-secondary">
-            Só as medições feitas depois do cadastro são descontadas. Com uma data anterior, conta desde o começo do dia.
+            Só as medições feitas a partir desta data e hora são descontadas do saldo.
           </Text>
         )}
       </View>
@@ -133,7 +154,7 @@ function StripEntryForm({ draft, error, expiryError, saving, onChange, onSave, o
         />
       )}
       <View className="gap-sm">
-        <Button label="Salvar" icon="save" onPress={onSave} loading={saving} disabled={error !== undefined || expiryError !== undefined} fullWidth />
+        <Button label="Salvar" icon="save" onPress={onSave} loading={saving} disabled={[error, expiryError, momentError].some((e) => e !== undefined)} fullWidth />
         {onDelete && (
           <Button label="Excluir registro" variant="ghost" icon="delete-outline" onPress={onDelete} disabled={saving} fullWidth />
         )}

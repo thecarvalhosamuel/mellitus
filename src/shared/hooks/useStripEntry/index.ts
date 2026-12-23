@@ -7,18 +7,29 @@ import { useToast } from '@/shared/hooks/useToast';
 import type { StripEntry, StripEntryInput } from '@/shared/types/strips';
 import { addDays, toDateKey } from '@/shared/utils/date';
 import { formatDateKey, formatDayHeader } from '@/shared/utils/format';
+import { toTimeString } from '@/shared/utils/readingTime';
 import { formatExpiryInput, parseExpiry, validateExpiry } from '@/shared/utils/stripExpiry';
-import { formatStripCount, getFirstPackDate, validateStripQuantity } from '@/shared/utils/strips';
+import {
+  formatStripCount,
+  getFirstPackDate,
+  getShownTime,
+  isMomentChanged,
+  validateStripMoment,
+  validateStripQuantity,
+} from '@/shared/utils/strips';
 import { useStripsStore } from '@/stores/strips';
 
 /** Até quantos dias atrás uma caixa pode ser cadastrada. */
 const PACK_MAX_AGE_DAYS = 365;
 
 type Draft = {
-  id?: string;
+  /** Registro em edição. */
+  original?: StripEntry;
   kind: StripEntryInput['kind'];
   quantity: number | undefined;
   dateKey: string;
+  /** "HH:mm" */
+  time: string;
   /** Validade como digitada; vazia em perdas. */
   expiry: string;
 };
@@ -39,23 +50,28 @@ export function useStripEntry() {
   const today = toDateKey(new Date());
   const error = draft ? validateStripQuantity(draft.quantity) : undefined;
   const expiryError = draft ? validateExpiry(draft.expiry, draft.dateKey) : undefined;
+  const momentError =
+    draft && isMomentChanged(draft, draft.original)
+      ? validateStripMoment(draft, useStripsStore.getState().entries.filter((e) => e.id !== draft.original?.id))
+      : undefined;
   const patch = (changes: Partial<Draft>) =>
     setDraft(
       (d) => d && { ...d, ...changes, ...(changes.expiry !== undefined && { expiry: formatExpiryInput(changes.expiry) }) },
     );
 
   const save = async () => {
-    if (!draft || draft.quantity === undefined || error || expiryError || saving) return;
+    if (!draft || draft.quantity === undefined || error || expiryError || momentError || saving) return;
     const input: StripEntryInput = {
       kind: draft.kind,
       quantity: draft.quantity,
       dateKey: draft.dateKey,
+      time: isMomentChanged(draft, draft.original) ? draft.time : draft.original?.time,
       expiresOn: parseExpiry(draft.expiry) ?? undefined,
     };
     setSaving(true);
     try {
-      if (draft.id) {
-        await useStripsStore.getState().update(draft.id, input);
+      if (draft.original) {
+        await useStripsStore.getState().update(draft.original.id, input);
         toast.success('Registro de fitas atualizado.');
       } else {
         await useStripsStore.getState().add(input);
@@ -89,25 +105,36 @@ export function useStripEntry() {
       { text: 'Excluir', style: 'destructive', onPress: () => void remove(id) },
     ]);
 
+  /** Registro novo: começa em "agora". */
+  const openNew = (kind: Draft['kind'], quantity: number) => {
+    const now = new Date();
+    setDraft({ kind, quantity, dateKey: toDateKey(now), time: toTimeString(now), expiry: '' });
+  };
+
   return {
-    openPack: () => setDraft({ kind: 'pack', quantity: DEFAULT_PACK_QUANTITY, dateKey: today, expiry: '' }),
-    openLoss: () => setDraft({ kind: 'lost', quantity: DEFAULT_LOSS_QUANTITY, dateKey: today, expiry: '' }),
-    openEdit: ({ id, kind, quantity, dateKey, expiresOn }: StripEntry) =>
-      setDraft({ id, kind, quantity, dateKey, expiry: expiresOn ? formatDateKey(expiresOn) : '' }),
+    openPack: () => openNew('pack', DEFAULT_PACK_QUANTITY),
+    openLoss: () => openNew('lost', DEFAULT_LOSS_QUANTITY),
+    openEdit: (entry: StripEntry) => {
+      const { kind, quantity, dateKey, expiresOn } = entry;
+      const expiry = expiresOn ? formatDateKey(expiresOn) : '';
+      setDraft({ original: entry, kind, quantity, dateKey, time: getShownTime(entry), expiry });
+    },
     /** Props do StripEntrySheet. */
     sheet: {
       draft: draft && {
         ...draft,
+        id: draft.original?.id,
         dayLabel: formatDayHeader(`${draft.dateKey}T12:00:00`),
         minDate: getMinDate(draft, today),
         maxDate: today,
       },
       error,
       expiryError,
+      momentError,
       saving,
       onChange: patch,
       onSave: () => void save(),
-      onDelete: draft?.id ? () => confirmDelete(draft.id as string) : undefined,
+      onDelete: draft?.original ? () => confirmDelete(draft.original!.id) : undefined,
       onClose: () => {
         if (!saving) setDraft(null);
       },
