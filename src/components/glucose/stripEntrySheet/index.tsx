@@ -116,7 +116,7 @@ function StripEntryForm({ draft, error, expiryError, saving, onChange, onSave, o
         />
         {isPack && (
           <Text className="font-regular text-body-sm text-text-secondary">
-            As medições registradas a partir da primeira caixa são descontadas do saldo.
+            Só as medições feitas depois do cadastro são descontadas. Com uma data anterior, conta desde o começo do dia.
           </Text>
         )}
       </View>

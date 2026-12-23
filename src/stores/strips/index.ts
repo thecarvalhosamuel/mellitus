@@ -4,17 +4,17 @@ import { create } from 'zustand';
 import { readingsRepository } from '@/database/repositories/readings';
 import { stripsRepository } from '@/database/repositories/strips';
 import { PACE_WINDOW_DAYS } from '@/shared/constants/strips';
-import type { StripEntry, StripEntryInput, StripLot, StripPace, StripUsage } from '@/shared/types/strips';
+import type { StripEntry, StripEntryInput, StripLot, StripPace } from '@/shared/types/strips';
 import { addDays, toDateKey } from '@/shared/utils/date';
 import { dayBounds } from '@/shared/utils/readingTime';
 import { getStripPace } from '@/shared/utils/stripForecast';
-import { getFirstPackDate, getStripStock, validateStripQuantity } from '@/shared/utils/strips';
+import { getStripStart, getStripStock, validateStripQuantity } from '@/shared/utils/strips';
 
 type StripsState = {
   /** Caixas e perdas, da mais recente à mais antiga. */
   entries: StripEntry[];
-  /** Medições por dia desde a primeira caixa. */
-  usage: StripUsage[];
+  /** Instantes (ISO) das medições manuais desde a primeira caixa. */
+  usage: string[];
   /** Fitas restantes; `null` sem nenhuma caixa cadastrada. */
   balance: number | null;
   /** O que resta de cada caixa, na ordem de uso. */
@@ -32,7 +32,7 @@ type StripsState = {
 const byNewest = (a: StripEntry, b: StripEntry) =>
   b.dateKey.localeCompare(a.dateKey) || b.createdAt.localeCompare(a.createdAt);
 
-const stockOf = (entries: StripEntry[], usage: StripUsage[]) =>
+const stockOf = (entries: StripEntry[], usage: string[]) =>
   getStripStock(entries, usage) ?? { balance: null, lots: [], expired: [] };
 
 async function loadPace(): Promise<StripPace | null> {
@@ -77,8 +77,11 @@ export const useStripsStore = create<StripsState>()((set, get) => {
 
     async load() {
       const entries = await stripsRepository.list();
-      const start = getFirstPackDate(entries);
-      const [usage, pace] = start ? await Promise.all([stripsRepository.listUsage(start), loadPace()]) : [[], null];
+      const start = getStripStart(entries);
+      const [usage, pace] =
+        start === undefined
+          ? [[], null]
+          : await Promise.all([stripsRepository.listUsage(new Date(start).toISOString()), loadPace()]);
       set({ entries, usage, pace, ...stockOf(entries, usage) });
     },
 

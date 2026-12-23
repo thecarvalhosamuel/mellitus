@@ -1,14 +1,41 @@
 import { LOW_STRIPS_THRESHOLD, STRIP_QUANTITY_MAX, STRIP_QUANTITY_MIN } from '@/shared/constants/strips';
-import type { StripEntry, StripLevel, StripLot, StripStock, StripUsage } from '@/shared/types/strips';
+import type { StripEntry, StripLevel, StripLot, StripStock } from '@/shared/types/strips';
 import { toDateKey } from '@/shared/utils/date';
+import { dayBounds } from '@/shared/utils/readingTime';
 
-/** Dia da primeira caixa cadastrada: o controle começa nele. */
+/** Dia da primeira caixa cadastrada (perdas não podem ser anteriores a ele). */
 export function getFirstPackDate(entries: StripEntry[]): string | undefined {
   return entries
     .filter((e) => e.kind === 'pack')
     .map((e) => e.dateKey)
     .sort()[0];
 }
+
+const MINUTE_MS = 60_000;
+
+/**
+ * Instante (ms) em que o registro passa a valer. Com a data do próprio dia do
+ * cadastro, é a hora do cadastro. Com data retroativa a hora é desconhecida: a caixa
+ * vale desde o começo do dia e a perda entra no fim dele (sempre depois da caixa).
+ */
+function getEntryTime({ kind, dateKey, createdAt }: StripEntry): number {
+  const isPack = kind === 'pack';
+  if (toDateKey(createdAt) === dateKey) {
+    const time = Date.parse(createdAt);
+    // Medições com horário escolhido não têm segundos: a caixa vale desde o começo do minuto.
+    return isPack ? Math.floor(time / MINUTE_MS) * MINUTE_MS : time;
+  }
+  const [start, end] = dayBounds(dateKey);
+  return isPack ? start.getTime() : end.getTime() - 1;
+}
+
+/** Instante (ms) da primeira caixa: o controle começa nele. */
+export function getStripStart(entries: StripEntry[]): number | undefined {
+  const times = entries.filter((e) => e.kind === 'pack').map(getEntryTime);
+  return times.length > 0 ? Math.min(...times) : undefined;
+}
+
+type StockEvent = { at: number; added?: StripLot; spent: number };
 
 /** Ordem de uso: o que vence antes; caixas sem validade por último. */
 const byExpiry = (a: StripLot, b: StripLot) => (a.expiresOn ?? '9999').localeCompare(b.expiresOn ?? '9999');
@@ -32,29 +59,30 @@ export function consumeStrips(lots: StripLot[], amount: number): StripLot[] {
 /**
  * Estoque em `todayKey`, ou `null` se nenhuma caixa foi cadastrada.
  *
- * Anda dia a dia (vencimentos, entradas, depois gastos) e nunca fica negativo: se a
+ * `measuredAt` são os instantes (ISO) das medições manuais. Anda em ordem de data e
+ * hora: cada caixa só paga o que veio depois dela. Nunca fica negativo: se a
  * pessoa mediu mais do que tinha cadastrado, a diferença não é cobrada da próxima
  * caixa. Supõe que a caixa que vence antes é usada antes; o que vence sai do saldo.
  */
 export function getStripStock(
   entries: StripEntry[],
-  usage: StripUsage[],
+  measuredAt: string[],
   todayKey: string = toDateKey(new Date()),
 ): StripStock | null {
-  const start = getFirstPackDate(entries);
+  const start = getStripStart(entries);
   if (start === undefined) return null;
 
-  const days = new Map<string, { added: StripLot[]; spent: number }>();
-  const dayOf = (dateKey: string) => {
-    const day = days.get(dateKey) ?? { added: [], spent: 0 };
-    days.set(dateKey, day);
-    return day;
-  };
-  for (const { kind, dateKey, quantity, expiresOn } of entries) {
-    if (kind === 'pack') dayOf(dateKey).added.push({ quantity, expiresOn });
-    else dayOf(dateKey).spent += quantity;
-  }
-  for (const { dateKey, total } of usage) dayOf(dateKey).spent += total;
+  const events: StockEvent[] = [
+    ...entries.map((entry): StockEvent => {
+      const at = getEntryTime(entry);
+      const { kind, quantity, expiresOn } = entry;
+      return kind === 'pack' ? { at, added: { quantity, expiresOn }, spent: 0 } : { at, spent: quantity };
+    }),
+    ...measuredAt.map((instant): StockEvent => ({ at: Date.parse(instant), spent: 1 })),
+  ]
+    .filter(({ at }) => at >= start)
+    // No mesmo instante, a caixa entra antes dos gastos.
+    .sort((a, b) => a.at - b.at || Number(b.added !== undefined) - Number(a.added !== undefined));
 
   let lots: StripLot[] = [];
   const expired: StripLot[] = [];
@@ -63,10 +91,10 @@ export function getStripStock(
     expired.push(...split.expired);
     lots = split.valid;
   };
-  for (const dateKey of [...days.keys()].filter((key) => key >= start).sort()) {
-    expireUntil(dateKey);
-    const { added, spent } = dayOf(dateKey);
-    lots = consumeStrips([...lots, ...added].sort(byExpiry), spent);
+  for (const { at, added, spent } of events) {
+    expireUntil(toDateKey(new Date(at)));
+    if (added) lots = [...lots, added].sort(byExpiry);
+    lots = consumeStrips(lots, spent);
   }
   expireUntil(todayKey);
   return { balance: lots.reduce((sum, lot) => sum + lot.quantity, 0), lots, expired };
