@@ -8,7 +8,8 @@ export type SegmentOption<T extends string | number> = { value: T; label: string
 
 type SegmentedControlProps<T extends string | number> = {
   options: SegmentOption<T>[];
-  value: T;
+  /** `undefined`: nada escolhido ainda (campo opcional). */
+  value: T | undefined;
   onChange: (value: T) => void;
   accessibilityLabel: string;
 };

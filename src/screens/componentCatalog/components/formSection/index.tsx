@@ -6,11 +6,14 @@ import { NumericField } from '@/components/ui/numericField';
 import { SegmentedControl } from '@/components/ui/segmentedControl';
 import { TextField } from '@/components/ui/textField';
 import { ToggleRow } from '@/components/ui/toggleRow';
+import { TypedDateField } from '@/components/ui/typedDateField';
+import { formatDateInput } from '@/shared/utils/dateInput';
 
 import { CatalogSection } from '../catalogSection';
 
 export function FormSection() {
   const [name, setName] = useState('');
+  const [date, setDate] = useState('');
   const [note, setNote] = useState('');
   const [min, setMin] = useState<number | undefined>(80);
   const [max, setMax] = useState<number | undefined>(130);
@@ -22,6 +25,7 @@ export function FormSection() {
       <Card>
         <TextField label="Nome do Padrão" value={name} onChangeText={setName} placeholder="Ex: Treino Noturno" />
         <TextField label="Nota" value={note} onChangeText={setNote} placeholder="Café com leite desnatado" multiline />
+        <TypedDateField label="Data digitada" value={date} onChange={(text) => setDate(formatDateInput(text))} />
         <View className="flex-row gap-sm">
           <View className="flex-1">
             <NumericField label="Mínimo" prefix="Mín:" value={min} onChange={setMin} />
