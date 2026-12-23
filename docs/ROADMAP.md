@@ -217,11 +217,19 @@ Lacunas identificadas na revisão do roadmap, sem etapa definida por enquanto:
 
 Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prioridade. Nenhuma tem etapa definida ainda. Já implementadas e fora da lista: backup e restauração, controle e validade das fitas, bloqueio por biometria, métricas do período com comparação, no app, no laudo e na planilha. Lancetas ficaram de fora: como muita gente reutiliza, descontar uma por medição daria um saldo errado.
 
+**Prioridade alta**
+
+| Função | O que fazer | Observações |
+|---|---|---|
+| Orientação na hipo | Mostrar, na mensagem após salvar uma hipo, a conduta que a pessoa combinou com o médico (instruções do padrão personalizado) | Hoje a mensagem só pede nova medição. Um texto pronto do app **exige validação profissional** |
+| Hipo sem valor medido | Registrar um episódio de hipo com sintomas e sem medição; rever o mínimo de 40 mg/dL da entrada manual | Hoje um 35 no aparelho não pode ser registrado. Definir como o episódio entra nas métricas e no laudo, sem descontar fita |
+| Insulina mais completa | Tipo (basal ou rápida), registro sem glicemia e total diário no laudo e na planilha | Só registro: nunca calcula nem sugere dose |
+
 **Prioridade média**
 
 | Função | O que fazer | Observações |
 |---|---|---|
-| Marcadores de contexto | Tags opcionais na leitura: exercício, doença, estresse, álcool, ciclo menstrual, refeição fora do comum | Explicam leituras fora da meta e enriquecem o laudo |
+| Marcadores de contexto | Tags opcionais na leitura: exercício, doença, estresse, álcool, ciclo menstrual e tamanho da refeição (leve, normal, grande) | Explicam leituras fora da meta e enriquecem o laudo. Sem contar carboidratos |
 | Padrões descritivos | Mapa de calor momento × dia da semana e frases como "pós-almoço ficou acima da meta em 6 de 10 leituras neste mês" | Só descreve o que aconteceu, nunca sugere conduta |
 | Preparar a consulta | Data da próxima consulta, lembrete para gerar o laudo alguns dias antes e lista de dúvidas para o médico (opcional no PDF) | — |
 | HbA1c de laboratório | Registro manual dos exames, com linha do tempo no laudo | Uma "HbA1c estimada" pela média **exige validação profissional** e aviso claro |
@@ -230,10 +238,13 @@ Ideias levantadas em dez/2026 que funcionam **100% offline**, ordenadas por prio
 
 | Função | O que fazer | Observações |
 |---|---|---|
+| Medicamentos | Lembrete e registro simples dos medicamentos tomados | Amplia o escopo: avaliar depois das funções de prioridade alta |
 | Perfil gestacional | Semana de gestação no perfil e no laudo | Complementa o padrão Diabetes Gestacional |
 | Atalhos rápidos e widget | "Registrar glicemia" pelo ícone do app e widget na tela inicial | Ajuda na meta de registrar em menos de 10 s. Exige development build |
 
 > Ficaram de fora desta lista, de propósito, carboidratos/bolus, nuvem, Bluetooth e Health: já estão fora do MVP na seção 3.2.
+>
+> Da comparação com o app Glic (dez/2026) também ficaram de fora: sugestão de dose (risco clínico), score único de saúde (a % no alvo já resume a glicemia), banco de alimentos, chat, comunidade e farmácia (fora do foco ou exigem servidor) e sequências de dias (puniriam quem segue ciclo alternado ou dia de descanso).
 
 ---
 
