@@ -4,10 +4,25 @@ export type Appearance = 'system' | 'light' | 'dark';
 
 export type DiabetesType = 'type-1' | 'type-2' | 'lada' | 'gestational' | 'other';
 
+export type Sex = 'female' | 'male' | 'other';
+
+/** Gestação: a DPP prevalece; sem ela, as semanas avançam a partir do dia em que foram informadas. */
+export type Pregnancy = {
+  /** Data prevista do parto, "YYYY-MM-DD". */
+  dueDate?: string;
+  weeks?: { count: number; informedOn: string };
+};
+
+/** Só o nome sempre existe (pode ser vazio); o resto é opcional. */
 export type Profile = {
   name: string;
   /** Informado no cadastro inicial. */
   diabetesType?: DiabetesType;
+  /** "YYYY-MM-DD" */
+  birthDate?: string;
+  sex?: Sex;
+  /** Só com sexo feminino e diabetes gestacional. */
+  pregnancy?: Pregnancy;
 };
 
 export type ReminderSettings = {
