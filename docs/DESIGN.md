@@ -176,7 +176,7 @@ React Native: usar `shadowColor/shadowOpacity/shadowRadius/shadowOffset` (iOS) +
 | Métricas | `insights` | Métricas | `/metrics` |
 | Ajustes | `tune` | Ajustes | `/settings` |
 
-- **Metas não é aba:** é uma configuração pouco alterada e abre por Ajustes → Monitoramento → "Metas e padrão". Com Metas aberta, tocar em Ajustes ou no avatar volta ao início dos Ajustes; vindo de outra aba, os dois abrem Ajustes como ficou.
+- **Metas não é aba:** é uma configuração pouco alterada e abre por Ajustes → Monitoramento → "Metas e padrão". Com Metas ou outra página de Ajustes aberta, tocar em Ajustes ou no avatar volta ao início dos Ajustes; vindo de outra aba, os dois abrem Ajustes como ficou.
 - Ícone 24 px, label `label-sm`. Inativa: `on-surface-variant`. Ativa: `primary` + bold.
 - Conteúdo com `paddingTop: 64` e `paddingBottom: 112` para não ficar sob as barras.
 
@@ -192,6 +192,11 @@ Para a organização completa do código (pastas em inglês, `nomeComponente/ind
 | Padrões de Acompanhamento | `/settings/goals` | `src/app/(tabs)/settings/goals/index.tsx` |
 | Novo Padrão Personalizado | `/settings/goals/new` | `src/app/(tabs)/settings/goals/new/index.tsx` |
 | Configurações e Frequência | `/settings` | `src/app/(tabs)/settings/index.tsx` |
+| Perfil | `/settings/profile` | `src/app/(tabs)/settings/profile/index.tsx` |
+| Frequência de controle | `/settings/frequency` | `src/app/(tabs)/settings/frequency/index.tsx` |
+| Fitas de glicemia | `/settings/strips` | `src/app/(tabs)/settings/strips/index.tsx` |
+| Lembretes | `/settings/reminders` | `src/app/(tabs)/settings/reminders/index.tsx` |
+| Backup e dados | `/settings/backup` | `src/app/(tabs)/settings/backup/index.tsx` |
 | Registrar Glicemia (modal) | `/newReading` | `src/app/(modals)/newReading/index.tsx` |
 
 Os nomes de rota e de pasta ficam em inglês. Os textos da interface continuam em pt-BR.
@@ -419,20 +424,26 @@ Formulário em cards numerados:
 
 ### 5.5 Ajustes — Configurações e Frequência
 
-Os cards ficam em **grupos por assunto** (`sectionGroup`: título, descrição curta e cards), sem passos numerados, porque a ordem não é uma sequência:
+A tela é um **índice curto**: cada linha (`settingsRow`) mostra o valor atual e abre a página de edição. Só o que se resolve com um toque fica na própria tela.
 
-| Grupo | Cards |
-|---|---|
-| **Perfil e aparência** | Perfil (nome, nascimento, sexo e gestação) · Aparência |
-| **Monitoramento** | Metas e padrão · Frequência de controle · Fitas de glicemia |
-| **Lembretes** | Medições · Relatórios |
-| **Dados e privacidade** | Bloquear o app · Backup dos dados · Apple Health / Health Connect ("Em breve") · Apagar dados (sempre por último) |
+| Grupo | Linha | Valor mostrado | Ao tocar |
+|---|---|---|---|
+| (sem título) | Nome da pessoa ("Perfil" sem nome) | Gestação em curso ou "Nome e dados pessoais" | `/settings/profile` |
+| **Monitoramento** | Metas e padrão | Padrão ativo e meta de jejum | `/settings/goals` (5.3) |
+| | Frequência de controle | "Ciclo Alternado • Hoje é Dia A" | `/settings/frequency` |
+| | Fitas de glicemia | "26 fitas restantes"; badge âmbar "Acabando", "Sem fitas" ou "Ver validade" | `/settings/strips` |
+| | Lembretes | "Medições e laudo mensal" ou "Desligados" | `/settings/reminders` |
+| **Aplicativo** | Aparência | Automático · Claro · Escuro | muda na hora |
+| | Bloquear o app | switch | muda na hora |
+| **Dados e ajuda** | Backup e dados | Data do último backup | `/settings/backup` |
+| | Relatório de erros | – | abre o e-mail (13.8) |
+| | Apple Health / Health Connect | "Em breve" | sem ação |
 
-O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembretes de mais de um grupo.
+Os textos dos valores ficam em `shared/utils/settingsSummary`. O aviso "Notificações desligadas" aparece no topo de Ajustes e de Lembretes.
 
-**Metas e padrão** (`goalsCard`): nome do padrão ativo e metas de jejum e pós-refeição, com seta. Abre a tela 5.3, que tem o próprio botão de salvar.
+**Páginas:** todas começam com "← Voltar para Ajustes". Backup e dados traz o backup e, por último, "Apagar todos os dados".
 
-**Salvar:** perfil, frequência e lembretes (medições e relatórios) são um rascunho. Ao mudar algum deles, aparece o CTA flutuante "Salvar alterações" acima da tab bar, com estados loading → sucesso → toast "Preferências salvas com sucesso!". Aparência, fitas, bloqueio e backup gravam na hora.
+**Salvar:** Perfil e Frequência são rascunhos, cada um com o CTA flutuante "Salvar alterações", que aparece ao mudar algo. Sair com mudanças pendentes (botão, gesto ou aba) pergunta "Descartar as mudanças?". Lembretes, aparência, fitas, bloqueio e backup gravam na hora; ligar um lembrete pede a permissão de notificações, se faltar.
 
 **Frequência de controle** (radio cards, seleção única, detalhe expande no selecionado):
 
@@ -464,7 +475,7 @@ O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembret
 
 **Backup dos dados** (também grava na hora): data do último backup gerado, lembrete mensal, "Fazer backup" e "Restaurar backup" (seção 13.6).
 
-**Ajuda**: "Relatório de erros", com o botão "Enviar para o suporte" (seção 13.8).
+**Relatório de erros**: a linha abre o app de e-mail com o relatório anexado (seção 13.8).
 
 ### 5.6 Cadastro inicial (`/onboarding`)
 
@@ -1048,8 +1059,13 @@ src/
 │   │   ├── history/index.tsx              # → screens/history
 │   │   ├── metrics/index.tsx              # → screens/metrics
 │   │   └── settings/
-│   │       ├── _layout.tsx                # Stack: Ajustes → Metas → Novo Padrão
+│   │       ├── _layout.tsx                # Stack: Ajustes → páginas de edição
 │   │       ├── index.tsx                  # → screens/settings
+│   │       ├── profile/index.tsx          # → screens/profile
+│   │       ├── frequency/index.tsx        # → screens/frequency
+│   │       ├── strips/index.tsx           # → screens/strips
+│   │       ├── reminders/index.tsx        # → screens/reminders
+│   │       ├── backup/index.tsx           # → screens/backup
 │   │       └── goals/
 │   │           ├── index.tsx              # → screens/goals
 │   │           └── new/index.tsx          # → screens/newPattern
@@ -1185,35 +1201,45 @@ src/
 │   │       │       └── attachmentButton/index.tsx
 │   │       └── formActions/index.tsx              # Salvar e Ativar / Rascunho / Cancelar
 │   │
-│   └── settings/
+│   ├── settings/                          # índice de Ajustes
+│   │   ├── index.tsx
+│   │   ├── useSettingsSummary.ts          # valor atual de cada linha
+│   │   ├── useAppearanceSetting.ts
+│   │   ├── useAppLockSetting.ts
+│   │   └── components/
+│   │       ├── rowGroup/index.tsx                 # card com divisórias
+│   │       ├── settingsRow/index.tsx              # ícone, título, valor e seta
+│   │       └── appearanceRow/index.tsx            # Automático / Claro / Escuro
+│   ├── profile/
+│   │   ├── index.tsx
+│   │   ├── useProfileForm.ts              # rascunho + salvar
+│   │   └── components/profileSection/index.tsx
+│   ├── frequency/
+│   │   ├── index.tsx
+│   │   ├── useFrequencyForm.ts            # rascunho + salvar
+│   │   └── components/frequencySection/
+│   │       ├── index.tsx
+│   │       └── components/
+│   │           ├── frequencyDetails/index.tsx
+│   │           └── customFrequencyBuilder/index.tsx
+│   ├── strips/
+│   │   ├── index.tsx
+│   │   └── components/
+│   │       ├── stripsCard/index.tsx
+│   │       └── stripEntryList/index.tsx
+│   ├── reminders/
+│   │   ├── index.tsx
+│   │   ├── useReminders.ts                # grava na hora
+│   │   └── components/
+│   │       ├── remindersSection/index.tsx         # Medições e Dia B
+│   │       └── exportSection/index.tsx            # Relatórios
+│   └── backup/
 │       ├── index.tsx
-│       ├── useSettings.ts
+│       ├── useBackup.ts
+│       ├── useEraseData.ts
 │       └── components/
-│           ├── goalsCard/index.tsx                # Monitoramento → Metas e padrão
-│           ├── frequencySection/
-│           │   ├── index.tsx                      # Monitoramento → Frequência
-│           │   └── components/
-│           │       ├── frequencyOptionCard/index.tsx
-│           │       ├── scheduleChips/index.tsx
-│           │       ├── alternatingCycleDetails/index.tsx
-│           │       └── customFrequencyBuilder/
-│           │           ├── index.tsx
-│           │           └── components/
-│           │               ├── dailyCountPicker/index.tsx
-│           │               └── momentsGrid/index.tsx
-│           ├── remindersSection/
-│           │   ├── index.tsx                      # Lembretes → Medições
-│           │   └── components/
-│           │       ├── postMealTimerSelector/index.tsx
-│           │       └── restDaySettings/index.tsx
-│           ├── exportSection/
-│           │   ├── index.tsx                      # Lembretes → Relatórios
-│           │   └── components/
-│           │       ├── autoReportItem/index.tsx
-│           │       └── healthIntegrationTile/index.tsx
-│           ├── appearanceSection/index.tsx        # Automático / Claro / Escuro
-│           ├── syncInfoCard/index.tsx
-│           └── saveSettingsButton/index.tsx
+│           ├── backupSection/index.tsx
+│           └── eraseDataSection/index.tsx
 │
 ├── components/                                    # componentes reutilizáveis (2+ telas) e primitivos de UI
 │   ├── layout/
@@ -1577,7 +1603,7 @@ Depois de salvar `frequency` ou `reminders`, chamar `notificationsService.resche
 
 Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é um arquivo que a pessoa guarda onde quiser.
 
-- **Fazer backup** (Ajustes, menu Exportar e aviso do Histórico): gera `mellitus-backup-AAAA-MM-DD.json` e abre a folha de compartilhamento. O sistema não informa se o arquivo foi mesmo salvo, então `lastBackupAt` é a data em que ele foi **gerado**.
+- **Fazer backup** (Ajustes → Backup e dados, menu Exportar e aviso do Histórico): gera `mellitus-backup-AAAA-MM-DD.json` e abre a folha de compartilhamento. O sistema não informa se o arquivo foi mesmo salvo, então `lastBackupAt` é a data em que ele foi **gerado**.
 
   ```json
   {
@@ -1593,7 +1619,7 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
 
   - As tabelas vão como estão no banco (colunas em snake_case). `schemaVersion` é o formato do arquivo; `databaseVersion`, o `PRAGMA user_version`.
   - **Tabela nova no banco** precisa entrar em `backupRepository`, em `BackupTables` e em `parseBackup`. Coluna nova entra sozinha; num backup antigo, fica com o padrão da tabela. Migration que **transforma** dados precisa do mesmo ajuste ao restaurar um backup de versão anterior.
-- **Restaurar backup** (Ajustes e primeiro passo do cadastro inicial): escolher o arquivo → conferir tudo (`parseBackup`) → confirmar ("Isso substituirá os dados atuais") → gravar os anexos com nomes novos → limpar e inserir em **uma transação** → apagar os anexos antigos → recarregar os stores e reagendar notificações. Se algo falhar, os dados atuais ficam como estavam.
+- **Restaurar backup** (Ajustes → Backup e dados e primeiro passo do cadastro inicial): escolher o arquivo → conferir tudo (`parseBackup`) → confirmar ("Isso substituirá os dados atuais") → gravar os anexos com nomes novos → limpar e inserir em **uma transação** → apagar os anexos antigos → recarregar os stores e reagendar notificações. Se algo falhar, os dados atuais ficam como estavam.
 - Arquivo de outra origem, de versão mais nova ou danificado é recusado, cada um com a sua mensagem.
 - **Lembrete mensal** (desligado por padrão): todo dia 1º às 09:00; o toque gera o arquivo.
 - O arquivo **não é criptografado** e contém dados de saúde; a tela avisa.
@@ -1622,11 +1648,11 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
   - Se o aparelho ficar sem nenhuma senha, o app abre normalmente. O backup não liga nem desliga o bloqueio.
   - Protege a tela, não criptografa o banco nem o backup.
 - **Log de erros** (`services/errorLog`): as falhas ficam em `error-log.json`, na pasta do app, e não no SQLite, para valer também quando o banco não abre. Guarda as 100 mais recentes, com data, local da falha, mensagem e pilha técnica, sem endereços de arquivos nem e-mails. Nunca registrar leituras, nome ou anotações.
-  - Envio em Ajustes → "Ajuda" e nas telas de falha: abre o app de e-mail com o relatório em `.txt` anexado, e a pessoa confere e envia.
+  - Envio em Ajustes → "Relatório de erros" e nas telas de falha: abre o app de e-mail com o relatório em `.txt` anexado, e a pessoa confere e envia.
   - O destino vem de `EXPO_PUBLIC_SUPPORT_EMAIL` (`.env.local`; ver `.env.example`) e **não aparece nas telas do app**. Sem valor, o envio fica escondido.
   - O `.txt` fica no cache depois do envio, porque o app de e-mail pode lê-lo mais tarde. "Apagar todos os dados" remove o log e o `.txt`.
 - Excluir os arquivos temporários de exportação do `cacheDirectory` depois de compartilhar.
-- Ajustes → **"Apagar todos os dados"**, com confirmação dupla: exclui o banco e a pasta de anexos e volta ao onboarding.
+- Ajustes → Backup e dados → **"Apagar todos os dados"**, com confirmação dupla: exclui o banco e a pasta de anexos e volta ao onboarding.
 
 ### 13.9 O que fica fora do MVP
 
