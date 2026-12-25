@@ -1,111 +1,112 @@
 import { router } from 'expo-router';
 
-import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { SectionGroup } from '@/components/layout/sectionGroup';
-import { GradientButton } from '@/components/ui/gradientButton';
+import { Badge } from '@/components/ui/badge';
+import { NotificationPermissionBanner } from '@/components/ui/notificationPermissionBanner';
+import { ToggleRow } from '@/components/ui/toggleRow';
 import { useErrorReport } from '@/shared/hooks/useErrorReport';
-import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
-import { useStripEntry } from '@/shared/hooks/useStripEntry';
-import { useStripForecast } from '@/shared/hooks/useStripForecast';
-import { usePatternsStore } from '@/stores/patterns';
-import { useSettingsStore } from '@/stores/settings';
-import { useStripsStore } from '@/stores/strips';
+import { useNotificationNotice } from '@/shared/hooks/useNotificationNotice';
 
-import { AppLockSection } from './components/appLockSection';
-import { AppearanceSection } from './components/appearanceSection';
-import { BackupSection } from './components/backupSection';
-import { EraseDataSection } from './components/eraseDataSection';
-import { ExportSection } from './components/exportSection';
-import { FrequencySection } from './components/frequencySection';
-import { GoalsCard } from './components/goalsCard';
-import { HealthIntegrationTile } from './components/healthIntegrationTile';
-import { NotificationPermissionBanner } from './components/notificationPermissionBanner';
-import { ProfileSection } from './components/profileSection';
-import { RemindersSection } from './components/remindersSection';
-import { StripEntryList } from './components/stripEntryList';
-import { StripsCard } from './components/stripsCard';
-import { SupportSection } from './components/supportSection';
+import { AppearanceRow } from './components/appearanceRow';
+import { RowGroup } from './components/rowGroup';
+import { SettingsRow } from './components/settingsRow';
+import { useAppearanceSetting } from './useAppearanceSetting';
 import { useAppLockSetting } from './useAppLockSetting';
-import { useBackup } from './useBackup';
-import { useEraseData } from './useEraseData';
-import { useSettings } from './useSettings';
+import { useSettingsSummary } from './useSettingsSummary';
 
-/** Espaço no fim da lista para o botão de salvar flutuante não cobrir o último card. */
-const SAVE_BUTTON_INSET = 64;
-
-/** Recomeça o rascunho quando as configurações são recarregadas do banco (ex.: depois de apagar tudo). */
+/** Índice de Ajustes: cada linha mostra o valor atual e abre a página de edição (DESIGN.md §5.5). */
 export function SettingsScreen() {
-  const generation = useSettingsStore((s) => s.generation);
-  return <SettingsContent key={generation} />;
-}
-
-function SettingsContent() {
-  const settings = useSettings();
+  const summary = useSettingsSummary();
+  const appearance = useAppearanceSetting();
   const appLock = useAppLockSetting();
-  const backup = useBackup();
-  const eraser = useEraseData();
   const errorReport = useErrorReport();
-  const strips = useStripEntry();
-  const stripForecast = useStripForecast();
-  const stripEntries = useStripsStore((s) => s.entries);
-  const stripBalance = useStripsStore((s) => s.balance);
-  const activePattern = usePatternsStore((s) => s.active);
-  const permission = useNotificationPermission();
-  const showPermission =
-    (settings.wantsNotifications || backup.monthlyReminder) && permission.status !== null && permission.status !== 'granted';
+  const notice = useNotificationNotice();
 
   return (
-    <ScreenContainer
-      bottomInset={settings.dirty ? SAVE_BUTTON_INSET : 0}
-      floating={
-        settings.dirty && (
-          <GradientButton label="Salvar alterações" icon="save" onPress={settings.save} loading={settings.saving} />
-        )
-      }>
+    <ScreenContainer>
       {/* No topo: vale para os lembretes de medição, de relatórios e de backup. */}
-      {showPermission && (
-        <NotificationPermissionBanner
-          blocked={permission.status === 'blocked'}
-          onRequest={() => void permission.request()}
-        />
-      )}
-      <SectionGroup title="Perfil e aparência">
-        <ProfileSection name={settings.name} onNameChange={settings.setName} details={settings.details} />
-        <AppearanceSection value={settings.appearance} onChange={settings.setAppearance} />
+      {notice && <NotificationPermissionBanner {...notice} />}
+      <SectionGroup>
+        <RowGroup>
+          <SettingsRow
+            icon="person-outline"
+            title={summary.name}
+            description={summary.profile}
+            onPress={() => router.push('/settings/profile')}
+            accessibilityHint="Abre a edição do perfil"
+          />
+        </RowGroup>
       </SectionGroup>
-      <SectionGroup title="Monitoramento" description="Suas metas, quando você mede e quantas fitas ainda tem.">
-        <GoalsCard pattern={activePattern} onPress={() => router.push('/settings/goals')} />
-        <FrequencySection
-          frequency={settings.frequency}
-          onModeChange={settings.setMode}
-          onChange={settings.setFrequency}
-          onCyclePositionChange={settings.setCyclePosition}
-        />
-        <StripsCard balance={stripBalance} {...stripForecast} onAddPack={strips.openPack} onAddLoss={strips.openLoss}>
-          <StripEntryList entries={stripEntries} onEdit={strips.openEdit} />
-        </StripsCard>
+      <SectionGroup title="Monitoramento">
+        <RowGroup>
+          <SettingsRow
+            icon="track-changes"
+            title="Metas e padrão"
+            description={summary.pattern}
+            onPress={() => router.push('/settings/goals')}
+          />
+          <SettingsRow
+            icon="autorenew"
+            title="Frequência de controle"
+            description={summary.frequency}
+            onPress={() => router.push('/settings/frequency')}
+          />
+          <SettingsRow
+            icon="inventory-2"
+            title="Fitas de glicemia"
+            description={summary.strips}
+            badge={summary.stripsAlert && <Badge label={summary.stripsAlert} tone="offTarget" icon="warning-amber" />}
+            badgeLabel={summary.stripsAlert}
+            onPress={() => router.push('/settings/strips')}
+          />
+          <SettingsRow
+            icon="notifications-none"
+            title="Lembretes"
+            description={summary.reminders}
+            onPress={() => router.push('/settings/reminders')}
+          />
+        </RowGroup>
       </SectionGroup>
-      <SectionGroup title="Lembretes" description="Avisos gentis para medir e para compartilhar seus relatórios.">
-        <RemindersSection
-          reminders={settings.reminders}
-          onChange={settings.setReminders}
-          showRestDay={settings.frequency.mode === 'alternating'}
-        />
-        <ExportSection value={settings.exportReminders} onChange={settings.setExportReminders} />
+      <SectionGroup title="Aplicativo">
+        <RowGroup>
+          <AppearanceRow {...appearance} />
+          <ToggleRow
+            icon="lock-outline"
+            title="Bloquear o app"
+            description="Pede digital, rosto ou senha ao abrir e depois de 1 minuto fora do app."
+            value={appLock.enabled}
+            onValueChange={appLock.onChange}
+            disabled={appLock.changing}
+          />
+        </RowGroup>
       </SectionGroup>
-      <SectionGroup title="Dados e privacidade" description="Tudo o que você registra fica só neste aparelho.">
-        <AppLockSection {...appLock} />
-        <BackupSection {...backup} />
-        <HealthIntegrationTile />
-        <EraseDataSection erasing={eraser.erasing} onErase={eraser.confirm} />
+      <SectionGroup title="Dados e ajuda" description="Tudo o que você registra fica só neste aparelho.">
+        <RowGroup>
+          <SettingsRow
+            icon="save-alt"
+            title="Backup e dados"
+            description={summary.backup}
+            onPress={() => router.push('/settings/backup')}
+          />
+          {errorReport.available && (
+            <SettingsRow
+              icon="outgoing-mail"
+              title="Relatório de erros"
+              description="Envia ao suporte só detalhes técnicos, sem as suas leituras."
+              onPress={errorReport.onSend}
+              disabled={errorReport.sending}
+              accessibilityHint="Abre o app de e-mail com o relatório anexado"
+            />
+          )}
+          <SettingsRow
+            icon="favorite-border"
+            title="Apple Health / Health Connect"
+            badge={<Badge label="Em breve" />}
+            badgeLabel="Em breve"
+          />
+        </RowGroup>
       </SectionGroup>
-      {errorReport.available && (
-        <SectionGroup title="Ajuda">
-          <SupportSection sending={errorReport.sending} onSend={errorReport.onSend} />
-        </SectionGroup>
-      )}
-      <StripEntrySheet {...strips.sheet} />
     </ScreenContainer>
   );
 }

@@ -28,7 +28,7 @@ export default function TabsLayout() {
             <AppHeader
               subtitle={typeof options.headerTitle === 'string' ? options.headerTitle : (options.title ?? '')}
               profileName={profileName}
-              // Igual à aba: de fora, abre Ajustes como ficou; já em Ajustes, fecha Metas e volta ao topo.
+              // Igual à aba: de fora, abre Ajustes como ficou; já em Ajustes, fecha a página aberta e volta ao início.
               onPressProfile={() =>
                 route.name === 'settings' ? router.dismissTo('/settings') : navigation.navigate('settings')
               }
