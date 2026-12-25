@@ -3,34 +3,33 @@ import { useState } from 'react';
 import { useBackupExport } from '@/shared/hooks/useBackupExport';
 import {
   type ExportVersion,
-  monthPeriod,
   sharePeriodReport,
   shareSpreadsheet,
   useExportFlow,
 } from '@/shared/hooks/useExportFlow';
-import { useHistoryStore } from '@/stores/history';
 
-/** Exportação do mês selecionado no histórico (DESIGN.md §5.2 e §13.7). */
+import { useExportPeriod } from './useExportPeriod';
+
+/** Exportação do mês do histórico ou de outro período escolhido no menu (DESIGN.md §5.2 e §13.7). */
 export function useReportExport() {
   const flow = useExportFlow();
   const backup = useBackupExport();
+  const { period, field, reset } = useExportPeriod();
   const [menuOpen, setMenuOpen] = useState(false);
   const [version, setVersion] = useState<ExportVersion>('complete');
 
   const exportPdf = () => {
     setMenuOpen(false);
-    const { month, readings, skips, episodes } = useHistoryStore.getState();
-    return flow.run(() => sharePeriodReport(monthPeriod(month), { readings, skips, episodes }, version), {
-      empty: 'Não há medições neste mês para o laudo.',
+    return flow.run(() => sharePeriodReport(period, undefined, version), {
+      empty: 'Não há medições neste período para o laudo.',
       failed: 'Não foi possível gerar o laudo. Tente de novo.',
     });
   };
 
   const exportXlsx = () => {
     setMenuOpen(false);
-    const { month, readings, skips, episodes } = useHistoryStore.getState();
-    return flow.run(() => shareSpreadsheet(monthPeriod(month), { readings, skips, episodes }, version), {
-      empty: 'Não há medições neste mês para a planilha.',
+    return flow.run(() => shareSpreadsheet(period, undefined, version), {
+      empty: 'Não há medições neste período para a planilha.',
       failed: 'Não foi possível gerar a planilha. Tente de novo.',
     });
   };
@@ -42,9 +41,15 @@ export function useReportExport() {
 
   return {
     menuOpen,
-    openMenu: () => setMenuOpen(true),
+    /** Abre sempre com o mês do histórico marcado. */
+    openMenu: () => {
+      reset();
+      setMenuOpen(true);
+    },
     closeMenu: () => setMenuOpen(false),
     exporting: flow.exporting,
+    periodLabel: period.label,
+    periodField: field,
     version,
     setVersion,
     exportPdf,

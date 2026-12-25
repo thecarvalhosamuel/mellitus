@@ -17,9 +17,10 @@ import {
   type ReminderResponse,
 } from '@/services/notifications';
 import { exportBackup } from '@/shared/hooks/useBackupExport';
-import { monthPeriod, runExport, sharePeriodReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
+import { runExport, sharePeriodReport, shareSpreadsheet } from '@/shared/hooks/useExportFlow';
 import type { MealContext } from '@/shared/types/reading';
 import { buildExportReminderPlan, type ExportReminderKind, previousMonth, previousWeekPeriod } from '@/shared/utils/exportReminders';
+import { monthPeriod } from '@/shared/utils/exportPeriod';
 import { getLatestEvent } from '@/shared/utils/guidance';
 import { buildReminderPlan } from '@/shared/utils/reminders';
 import { buildRetestReminders, getRetestKind } from '@/shared/utils/retest';

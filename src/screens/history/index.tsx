@@ -81,7 +81,8 @@ export function HistoryScreen() {
 
       <ExportMenuSheet
         visible={report.menuOpen}
-        monthLabel={history.monthLabel}
+        periodLabel={report.periodLabel}
+        periodField={report.periodField}
         onClose={report.closeMenu}
         version={report.version}
         onChangeVersion={report.setVersion}

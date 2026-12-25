@@ -9,7 +9,6 @@ import type { ExportPeriod, MetricsRange } from '@/shared/types/metrics';
 import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
-import { formatMonthYear } from '@/shared/utils/format';
 import { buildMetrics } from '@/shared/utils/metrics';
 import { buildReportHtml } from '@/shared/utils/report';
 import { buildSummaryReportHtml } from '@/shared/utils/report/summary';
@@ -22,11 +21,8 @@ import { useSettingsStore } from '@/stores/settings';
 // Geração e compartilhamento de laudo/planilha de qualquer período: usada pelo
 // menu Exportar do Histórico, pela tab Métricas e pelos lembretes de exportação.
 
-export type MonthRef = { year: number; month: number };
 /** Completa: laudo/planilha detalhados. Resumida: um dia por linha e um momento por coluna, sem datas. */
 export type ExportVersion = 'complete' | 'summary';
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Dados já carregados pela tela, para não reconsultar o banco. */
 export type LoadedPeriod = { readings: GlucoseReading[]; skips: SkippedMoment[]; episodes: HypoEpisode[] };
@@ -96,12 +92,6 @@ export async function shareSpreadsheet(
   );
   return 'shared';
 }
-
-export const monthPeriod = ({ year, month }: MonthRef): ExportPeriod => ({
-  range: { kind: 'month', from: new Date(year, month - 1, 1), to: new Date(year, month, 1) },
-  label: formatMonthYear(year, month),
-  fileKey: `${year}-${pad(month)}`,
-});
 
 type ExportMessages = { empty: string; failed: string };
 
