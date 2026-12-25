@@ -42,6 +42,25 @@ const html = buildReportHtml({
   colors: lightColors,
 });
 
+it('mostra o ano nos dias quando o período passa de um ano para o outro', () => {
+  const list = [
+    ...readings,
+    buildReading('z', { value: 99, context: 'fasting', timestamp: new Date(2023, 9, 24, 7, 30).toISOString() }, pattern),
+  ];
+  const twoYears = buildReportHtml({
+    periodLabel: '1 Out 2023 a 31 Out 2024',
+    range: { from: new Date(2023, 9, 1), to: new Date(2024, 10, 1) },
+    generatedAt: new Date(2024, 10, 5),
+    pattern,
+    readings: list,
+    metrics: metricsOf(list),
+    colors: lightColors,
+  });
+  expect(twoYears).toContain('<td>24/10/2023</td>');
+  expect(twoYears).toContain('<td>24/10/2024</td>');
+  expect(html).toContain('<td>24 de Outubro</td>');
+});
+
 describe('medições puladas no laudo', () => {
   const skips: SkippedMoment[] = [
     { id: 's1', dateKey: '2024-10-23', context: 'bedtime', note: 'Sem fitas <em casa>', createdAt: new Date(2024, 9, 23, 21, 40).toISOString() },

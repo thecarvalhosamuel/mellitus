@@ -39,6 +39,6 @@ export function formatEpisodeCount(episodes: Signs[]): string {
   return severe === 0 ? String(episodes.length) : `${episodes.length} (${severe} ${severe === 1 ? 'severa' : 'severas'})`;
 }
 
-/** "24 de Outubro às 14:30": nos arquivos, sem "hoje" e "ontem". */
-export const formatEpisodeMoment = ({ timestamp }: Pick<HypoEpisode, 'timestamp'>) =>
-  `${formatDayMonth(timestamp)} às ${formatTime(timestamp)}`;
+/** "24 de Outubro às 14:30" (ou "24 de Outubro de 2024 às 14:30"): nos arquivos, sem "hoje" e "ontem". */
+export const formatEpisodeMoment = ({ timestamp }: Pick<HypoEpisode, 'timestamp'>, withYear = false) =>
+  `${formatDayMonth(timestamp)}${withYear ? ` de ${new Date(timestamp).getFullYear()}` : ''} às ${formatTime(timestamp)}`;

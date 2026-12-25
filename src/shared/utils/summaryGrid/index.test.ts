@@ -54,6 +54,24 @@ describe('versão resumida exportada', () => {
   });
 });
 
+describe('período que passa de um ano para o outro', () => {
+  const twoYears = [
+    ...readings,
+    buildReading('e', { value: 99, context: 'fasting', timestamp: new Date(2025, 9, 21, 7).toISOString() }, pattern),
+  ];
+  const episodes = [{ id: 'h', timestamp: at(22, 14), symptoms: [], neededHelp: false, meterLow: false }];
+
+  it('mostra o ano em cada dia', () => {
+    const rows = buildSummaryRows(twoYears, skips, undefined, episodes);
+    expect(rows.map((r) => r[0])).toEqual(
+      expect.arrayContaining(['seg 21/10/2024', 'ter 21/10/2025', '22 de Outubro de 2024 às 14:30']),
+    );
+    const html = buildSummaryReportHtml({ readings: twoYears, skips, episodes, colors: lightColors });
+    expect(html).toContain('<td class="day">seg 21/10/2024</td>');
+    expect(html).toContain('22 de Outubro de 2024 às 14:30');
+  });
+});
+
 describe('formatSummaryDay', () => {
   it('dia da semana abreviado com dia/mês', () => {
     expect(formatSummaryDay('2026-11-01')).toBe('dom 01/11');

@@ -80,6 +80,16 @@ export function groupByDay(
   return groups;
 }
 
+/** Registros em mais de um ano: nos arquivos, o dia precisa mostrar o ano para não ficar ambíguo. */
+export function spansYears(
+  readings: Pick<GlucoseReading, 'timestamp'>[],
+  skips: Pick<SkippedMoment, 'dateKey'>[] = [],
+  episodes: Pick<HypoEpisode, 'timestamp'>[] = [],
+): boolean {
+  const days = [...[...readings, ...episodes].map((r) => toDateKey(r.timestamp)), ...skips.map((s) => s.dateKey)];
+  return new Set(days.map((day) => day.slice(0, 4))).size > 1;
+}
+
 export type MonthKey = { year: number; month: number };
 
 export const monthKeyOf = (date: Date): MonthKey => ({ year: date.getFullYear(), month: date.getMonth() + 1 });

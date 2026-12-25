@@ -18,24 +18,24 @@ export type SummaryRow = { day: string; cells: SummaryCell[] };
 
 const WEEKDAYS_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
-/** "2026-11-01" → "dom 01/11" (dia da semana pelo calendário local). */
-export function formatSummaryDay(dateKey: string): string {
+/** "2026-11-01" → "dom 01/11" ou "dom 01/11/2026" (dia da semana pelo calendário local). */
+export function formatSummaryDay(dateKey: string, withYear = false): string {
   const [year, month, day] = dateKey.split('-').map(Number);
   const weekday = WEEKDAYS_SHORT[new Date(year, month - 1, day).getDay()];
-  return `${weekday} ${dateKey.slice(8, 10)}/${dateKey.slice(5, 7)}`;
+  return `${weekday} ${dateKey.slice(8, 10)}/${dateKey.slice(5, 7)}${withYear ? `/${year}` : ''}`;
 }
 
 /**
  * Versão resumida do relatório: cada dia vira uma linha e cada momento uma
  * coluna. Só entram os momentos usados no período, para a tabela caber na folha.
  */
-export function buildSummaryGrid(readings: GlucoseReading[], skips: SkippedMoment[] = []): SummaryGrid {
+export function buildSummaryGrid(readings: GlucoseReading[], skips: SkippedMoment[] = [], withYear = false): SummaryGrid {
   const used = new Set<MealContext>([...readings.map((r) => r.context), ...skips.map((s) => s.context)]);
   const columns = MEAL_CONTEXTS.filter((c) => used.has(c));
 
   const rows = groupByDay(readings, 'asc', skips).map(
     (day): SummaryRow => ({
-      day: formatSummaryDay(day.dateKey),
+      day: formatSummaryDay(day.dateKey, withYear),
       cells: columns.map(
         (context): SummaryCell => ({
           readings: day.readings.filter((r) => r.context === context),

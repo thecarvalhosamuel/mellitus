@@ -5,6 +5,7 @@ import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { getStatusFamily } from '@/shared/utils/glucose';
+import { spansYears } from '@/shared/utils/history';
 import { formatEpisodeMoment } from '@/shared/utils/hypoEpisode';
 import { buildSummaryGrid, type SummaryCell } from '@/shared/utils/summaryGrid';
 
@@ -30,7 +31,8 @@ export const formatSummaryValue = (r: GlucoseReading) => `${r.value}${ARROW[GLUC
  */
 export function buildSummaryReportHtml(input: SummaryReportInput): string {
   const { colors } = input;
-  const grid = buildSummaryGrid(input.readings, input.skips);
+  const withYear = spansYears(input.readings, input.skips, input.episodes);
+  const grid = buildSummaryGrid(input.readings, input.skips, withYear);
   const color = (r: GlucoseReading) => {
     const family = getStatusFamily(r.status);
     return family === 'inRange' ? colors.text : colors.status[family].fg;
@@ -43,7 +45,7 @@ export function buildSummaryReportHtml(input: SummaryReportInput): string {
   };
 
   const episodes = input.episodes?.length
-    ? `<p><strong>Hipos sem medição:</strong> ${input.episodes.map(formatEpisodeMoment).join(' · ')}</p>`
+    ? `<p><strong>Hipos sem medição:</strong> ${input.episodes.map((e) => formatEpisodeMoment(e, withYear)).join(' · ')}</p>`
     : '';
 
   const head = `<th>Dia</th>${grid.columns.map((c) => `<th>${READING_CONTEXTS[c].label}</th>`).join('')}`;

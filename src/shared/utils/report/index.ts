@@ -17,7 +17,7 @@ import {
 } from '@/shared/utils/format';
 import { getStatusFamily, getTargetForContext } from '@/shared/utils/glucose';
 import { describeEpisode, episodeLabel } from '@/shared/utils/hypoEpisode';
-import { groupByDay } from '@/shared/utils/history';
+import { groupByDay, spansYears } from '@/shared/utils/history';
 import { describeBedtimeTarget, getPostprandialTargets } from '@/shared/utils/pattern';
 import { getProfilePregnancy } from '@/shared/utils/pregnancy';
 
@@ -71,6 +71,8 @@ export function buildReportHtml(input: ReportInput): string {
   const { colors, pattern } = input;
   const { stats } = input.metrics;
   const skips = input.skips ?? [];
+  const withYear = spansYears(input.readings, skips, input.metrics.events.unmeasuredHypos);
+  const formatDay = (iso: string) => (withYear ? formatDateKey(toDateKey(iso)) : formatDayMonth(iso));
   const days = groupByDay(input.readings, 'asc');
   const statusColor = (r: GlucoseReading) => {
     const family = getStatusFamily(r.status);
@@ -86,7 +88,7 @@ export function buildReportHtml(input: ReportInput): string {
       day.readings
         .map(
           (r, i) => `<tr>
-            <td>${i === 0 ? formatDayMonth(r.timestamp) : ''}</td>
+            <td>${i === 0 ? formatDay(r.timestamp) : ''}</td>
             <td>${formatTime(r.timestamp)}</td>
             <td>${READING_CONTEXTS[r.context].label}</td>
             <td class="num" style="color:${statusColor(r)}"><strong>${r.value}</strong></td>
@@ -105,7 +107,7 @@ export function buildReportHtml(input: ReportInput): string {
       day.skips
         .map(
           (s, i) => `<tr>
-            <td>${i === 0 ? formatDayMonth(s.createdAt) : ''}</td>
+            <td>${i === 0 ? formatDay(s.createdAt) : ''}</td>
             <td>${formatTime(s.createdAt)}</td>
             <td>${READING_CONTEXTS[s.context].label}</td>
             <td>${escapeHtml(s.note)}</td>
@@ -126,7 +128,7 @@ export function buildReportHtml(input: ReportInput): string {
     .reverse()
     .map(
       (e) => `<tr>
-        <td>${formatDayMonth(e.timestamp)}</td>
+        <td>${formatDay(e.timestamp)}</td>
         <td>${formatTime(e.timestamp)}</td>
         <td style="color:${colors.status.danger.fg}">${episodeLabel(e)}</td>
         <td>${describeEpisode(e)}</td>

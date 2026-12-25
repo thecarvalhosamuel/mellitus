@@ -5,6 +5,7 @@ import type { HypoEpisode } from '@/shared/types/hypoEpisode';
 import type { GlucoseReading } from '@/shared/types/reading';
 import type { SkippedMoment } from '@/shared/types/schedule';
 import { formatTime } from '@/shared/utils/format';
+import { spansYears } from '@/shared/utils/history';
 import { episodeLabel, formatEpisodeMoment } from '@/shared/utils/hypoEpisode';
 import { buildSummaryGrid } from '@/shared/utils/summaryGrid';
 
@@ -118,7 +119,8 @@ export function buildSummaryRows(
   patientName?: string,
   episodes: HypoEpisode[] = [],
 ): SpreadsheetCell[][] {
-  const grid = buildSummaryGrid(readings, skips);
+  const withYear = spansYears(readings, skips, episodes);
+  const grid = buildSummaryGrid(readings, skips, withYear);
   const rows = grid.rows.map(({ day, cells }): SpreadsheetCell[] => [
     day,
     ...cells.map(({ readings: list, skipped }): SpreadsheetCell => {
@@ -133,6 +135,6 @@ export function buildSummaryRows(
     [],
     ['Dia', ...grid.columns.map((c) => READING_CONTEXTS[c].label)],
     ...rows,
-    ...(episodes.length > 0 ? [[], ['Hipos sem medição'], ...episodes.map((e) => [formatEpisodeMoment(e)])] : []),
+    ...(episodes.length > 0 ? [[], ['Hipos sem medição'], ...episodes.map((e) => [formatEpisodeMoment(e, withYear)])] : []),
   ];
 }
