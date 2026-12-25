@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { DoctorCard } from '@/components/glucose/doctorCard';
 import { PatternCard } from '@/components/glucose/patternCard';
+import { BackButton } from '@/components/ui/backButton';
 import { Button } from '@/components/ui/button';
 import { GradientButton } from '@/components/ui/gradientButton';
 import { InfoBanner } from '@/components/ui/infoBanner';
@@ -15,6 +16,7 @@ export function GoalsScreen() {
 
   return (
     <ScreenContainer>
+      <BackButton label="Voltar para Ajustes" onPress={goals.back} />
       <GoalsHeader />
       <InfoBanner
         icon="lightbulb"

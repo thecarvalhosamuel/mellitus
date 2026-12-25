@@ -37,7 +37,8 @@ export function useGoals() {
     canApply: !!selected && selected.id !== active?.id && !applying,
     applying,
     apply,
-    create: () => router.push('/goals/new'),
-    edit: (id: string) => router.push({ pathname: '/goals/new', params: { id } }),
+    back: () => router.back(),
+    create: () => router.push('/settings/goals/new'),
+    edit: (id: string) => router.push({ pathname: '/settings/goals/new', params: { id } }),
   };
 }

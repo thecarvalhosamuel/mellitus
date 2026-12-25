@@ -12,8 +12,7 @@ const TABS: { name: string; title: string; subtitle: string; icon: IconName }[] 
   { name: 'index', title: 'Início', subtitle: 'Início', icon: 'ssid-chart' },
   { name: 'history', title: 'Histórico', subtitle: 'Histórico E Registros', icon: 'calendar-month' },
   { name: 'metrics/index', title: 'Métricas', subtitle: 'Métricas E Tendências', icon: 'insights' },
-  { name: 'goals', title: 'Metas', subtitle: 'Metas E Padrões', icon: 'track-changes' },
-  { name: 'settings/index', title: 'Ajustes', subtitle: 'Configurações E Frequência', icon: 'tune' },
+  { name: 'settings', title: 'Ajustes', subtitle: 'Configurações E Frequência', icon: 'tune' },
 ];
 
 export default function TabsLayout() {
@@ -25,11 +24,14 @@ export default function TabsLayout() {
         tabBar={(props) => <TabBar {...props} />}
         screenOptions={{
           headerTransparent: true,
-          header: ({ options }) => (
+          header: ({ options, route, navigation }) => (
             <AppHeader
               subtitle={typeof options.headerTitle === 'string' ? options.headerTitle : (options.title ?? '')}
               profileName={profileName}
-              onPressProfile={() => router.navigate('/settings')}
+              // Igual à aba: de fora, abre Ajustes como ficou; já em Ajustes, fecha Metas e volta ao topo.
+              onPressProfile={() =>
+                route.name === 'settings' ? router.dismissTo('/settings') : navigation.navigate('settings')
+              }
             />
           ),
         }}>

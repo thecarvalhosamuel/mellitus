@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+
 import { StripEntrySheet } from '@/components/glucose/stripEntrySheet';
 import { ScreenContainer } from '@/components/layout/screenContainer';
 import { SectionGroup } from '@/components/layout/sectionGroup';
@@ -6,6 +8,7 @@ import { useErrorReport } from '@/shared/hooks/useErrorReport';
 import { useNotificationPermission } from '@/shared/hooks/useNotificationPermission';
 import { useStripEntry } from '@/shared/hooks/useStripEntry';
 import { useStripForecast } from '@/shared/hooks/useStripForecast';
+import { usePatternsStore } from '@/stores/patterns';
 import { useSettingsStore } from '@/stores/settings';
 import { useStripsStore } from '@/stores/strips';
 
@@ -15,6 +18,7 @@ import { BackupSection } from './components/backupSection';
 import { EraseDataSection } from './components/eraseDataSection';
 import { ExportSection } from './components/exportSection';
 import { FrequencySection } from './components/frequencySection';
+import { GoalsCard } from './components/goalsCard';
 import { HealthIntegrationTile } from './components/healthIntegrationTile';
 import { NotificationPermissionBanner } from './components/notificationPermissionBanner';
 import { ProfileSection } from './components/profileSection';
@@ -46,6 +50,7 @@ function SettingsContent() {
   const stripForecast = useStripForecast();
   const stripEntries = useStripsStore((s) => s.entries);
   const stripBalance = useStripsStore((s) => s.balance);
+  const activePattern = usePatternsStore((s) => s.active);
   const permission = useNotificationPermission();
   const showPermission =
     (settings.wantsNotifications || backup.monthlyReminder) && permission.status !== null && permission.status !== 'granted';
@@ -69,7 +74,8 @@ function SettingsContent() {
         <ProfileSection name={settings.name} onNameChange={settings.setName} details={settings.details} />
         <AppearanceSection value={settings.appearance} onChange={settings.setAppearance} />
       </SectionGroup>
-      <SectionGroup title="Monitoramento" description="Quando você mede e quantas fitas ainda tem.">
+      <SectionGroup title="Monitoramento" description="Suas metas, quando você mede e quantas fitas ainda tem.">
+        <GoalsCard pattern={activePattern} onPress={() => router.push('/settings/goals')} />
         <FrequencySection
           frequency={settings.frequency}
           onModeChange={settings.setMode}
