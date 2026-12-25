@@ -1,11 +1,11 @@
-import { ensurePermission, replaceRetestReminders } from '@/services/notifications';
+import { ensurePermission, replaceReminderPlan, replaceRetestReminders } from '@/services/notifications';
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaultSettings';
 import type { GlucoseReading, GlucoseStatus } from '@/shared/types/reading';
 import { useHypoEpisodesStore } from '@/stores/hypoEpisodes';
 import { useReadingsStore } from '@/stores/readings';
 import { useSettingsStore } from '@/stores/settings';
 
-import { syncRetestReminders } from '.';
+import { syncReminders, syncRetestReminders } from '.';
 
 jest.mock('expo-router', () => ({ router: {} }));
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
@@ -16,7 +16,10 @@ jest.mock('@/shared/hooks/useExportFlow', () => ({}));
 jest.mock('@/services/notifications', () => ({
   configureNotifications: jest.fn(async () => undefined),
   ensurePermission: jest.fn(async () => true),
+  replaceExportReminders: jest.fn(async () => undefined),
+  replaceReminderPlan: jest.fn(async () => undefined),
   replaceRetestReminders: jest.fn(async () => undefined),
+  replaceStripExpiryReminders: jest.fn(async () => undefined),
 }));
 
 const replace = replaceRetestReminders as jest.Mock;
@@ -94,5 +97,26 @@ describe('syncRetestReminders', () => {
     setLatest('in-range');
     await Promise.all([first, syncRetestReminders()]);
     expect(events).toEqual(['start 1', 'end 1', 'start 0', 'end 0']);
+  });
+});
+
+describe('syncReminders', () => {
+  it('desligar logo depois de ligar: a última configuração é a que fica agendada', async () => {
+    const events: string[] = [];
+    (replaceReminderPlan as jest.Mock).mockImplementation(async (plan: unknown[]) => {
+      const label = plan.length ? 'ligado' : 'desligado';
+      events.push(`início ${label}`);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      events.push(`fim ${label}`);
+    });
+    useReadingsStore.setState({ recent: [], today: [] });
+    useSettingsStore.setState((s) => ({
+      settings: { ...s.settings, frequency: { ...DEFAULT_SETTINGS.frequency, cycleStart: '2026-01-01' } },
+    }));
+    const first = syncReminders();
+    while (events.length === 0) await new Promise((resolve) => setTimeout(resolve, 1));
+    setAlarms(false);
+    await Promise.all([first, syncReminders()]);
+    expect(events).toEqual(['início ligado', 'fim ligado', 'início desligado', 'fim desligado']);
   });
 });

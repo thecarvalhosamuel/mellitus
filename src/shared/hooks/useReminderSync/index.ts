@@ -58,12 +58,7 @@ export function syncRetestReminders(): Promise<void> {
   return run;
 }
 
-/**
- * Recalcula e reagenda os lembretes dos próximos 7 dias com as configurações e
- * as leituras de hoje, e os lembretes de exportação (repetidos).
- * Não pede permissão: sem permissão, não faz nada.
- */
-export async function syncReminders(): Promise<void> {
+async function applyReminders(): Promise<void> {
   const { frequency, reminders, exportReminders, backup } = useSettingsStore.getState().settings;
   if (!(await ensurePermission(false))) return;
   await configureNotifications();
@@ -81,6 +76,20 @@ export async function syncReminders(): Promise<void> {
     reminders?.alarmsEnabled ? buildExpiryReminders(useStripsStore.getState().lots, new Date()) : [],
   );
   if (exportReminders) await replaceExportReminders(buildExportReminderPlan(exportReminders, backup));
+}
+
+let reminderQueue: Promise<void> = Promise.resolve();
+
+/**
+ * Recalcula e reagenda os lembretes dos próximos 7 dias com as configurações e
+ * as leituras de hoje, e os lembretes de exportação (repetidos).
+ * Não pede permissão: sem permissão, não faz nada. Uma execução por vez: ligar e
+ * desligar rápido um lembrete não deixa avisos antigos agendados.
+ */
+export function syncReminders(): Promise<void> {
+  const run = reminderQueue.then(applyReminders);
+  reminderQueue = run.catch(() => undefined);
+  return run;
 }
 
 /** Lembrete de exportação tocado: gera o arquivo do período que fechou e abre o compartilhamento. */
