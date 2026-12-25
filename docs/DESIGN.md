@@ -341,8 +341,9 @@ Ordem vertical (gap 16 dentro do grupo, 32 entre grupos):
 1. **Gestão de Dados Clínicos** (fundo `surface-container-low`): ícone `smartphone`, "Dados salvos neste aparelho", badge "● 42 leituras". *(MVP: sem nuvem nem Bluetooth — ver seção 13.)*
    - Grid 2 col: **Exportar** (primary, `file_download` + `arrow_drop_down`) e **Importar** (branco, `file_upload`).
    - Dropdown "FORMATOS OFICIAIS": "PDF Médico (Laudo de Consulta) — Com métricas, curva e leituras" (`picture_as_pdf`); "Planilha XLSX (Excel) — Leituras e métricas em abas separadas" (`table_view`).
+   - **Período do arquivo**, no topo do menu: "Qual período?" com o mês do histórico já marcado ou "Escolher datas" (De / Até no calendário, do primeiro mês com registros até hoje). Reabrir o menu volta ao mês. Se os registros passam de um ano para o outro, os dias saem com o ano.
    - Importar aceita `.xlsx`, `.csv` (`expo-document-picker`).
-   - Terceira opção no menu: **"Backup completo (.json)"** (seção 13.6), que leva tudo, não só o mês.
+   - Terceira opção no menu: **"Backup completo (.json)"** (seção 13.6), que leva tudo, não só o período escolhido.
    - Aviso âmbar "Hora de um backup" abaixo do card, quando o último tem mais de 30 dias ou quando nunca houve um e já existem 30 leituras.
 2. **Controles**: seletor de mês ("📅 Outubro 2024 ▾" → bottom sheet com Outubro 2024 (Mês Atual) ✓ / Setembro 2024 · 88 registros / Agosto 2024 · 92 registros) e ordenação ("↓ Mais Recente" ⇄ "↑ Mais Antigo").
 3. **Filtros por contexto**: Todos (42) · Jejum · Pré-prandial · Pós-prandial · Noturno.
@@ -1595,7 +1596,7 @@ Sem servidor, desinstalar o app ou trocar de celular apaga os dados. O backup é
 
 - **PDF (laudo):** montar HTML com resumo do período (comparado com o anterior), padrão, métricas, gráfico em SVG inline e tabela de leituras. Com gestação no perfil, uma linha abaixo do nome: "Gestação: 24 semanas e 3 dias em 24/10/2024 · DPP 10/02/2025", calculada no último dia do período ou, se ele não terminou, no dia em que o laudo foi gerado → `Print.printToFileAsync({ html })` → `Sharing.shareAsync(uri)`. O usuário escolhe enviar ao médico pelo WhatsApp, e-mail etc.
 - **XLSX:** abas Leituras · Métricas · Medições puladas (se houver) → gravar no `cacheDirectory` → compartilhar. As leituras ficam sempre na primeira aba, a única lida na importação.
-- **De onde sai:** menu Exportar do Histórico (mês), lembretes (semana ou mês) e tab Métricas (período escolhido). As métricas só entram na versão completa. No PDF, a % no alvo se chama "Leituras no alvo": TIR é o termo dos sensores contínuos, que medem tempo.
+- **De onde sai:** menu Exportar do Histórico (mês selecionado ou datas escolhidas), lembretes (semana ou mês) e tab Métricas (período escolhido). As métricas só entram na versão completa. No PDF, a % no alvo se chama "Leituras no alvo": TIR é o termo dos sensores contínuos, que medem tempo.
 - **Importar .xlsx/.csv:**
   1. Ler o arquivo e mapear as colunas (data/hora, valor, contexto, nota, insulina).
   2. Mostrar uma pré-visualização com o total de linhas válidas e inválidas.

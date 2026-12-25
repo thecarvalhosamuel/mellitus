@@ -115,6 +115,7 @@ Decisões tomadas ao longo da definição do produto:
 
 **Relatórios e dados**
 - Exportar **PDF** (laudo com resumo, métricas, curva, tabela e, no gestacional, semanas de gestação e DPP) e **planilha XLSX** (leituras e métricas).
+- Escolha do período ao exportar no Histórico: mês selecionado ou datas mais antigas.
 - Importar planilha **XLSX/CSV** com pré-visualização.
 - Lembretes de exportação (semanal/mensal): geram o arquivo e abrem a folha de compartilhamento.
 - **Backup e restauração** de tudo num arquivo `.json`, com lembrete mensal opcional e restauração já no cadastro inicial.
