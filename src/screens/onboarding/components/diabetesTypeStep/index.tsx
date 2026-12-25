@@ -37,7 +37,7 @@ export function DiabetesTypeStep({ selected, onSelect }: DiabetesTypeStepProps) 
       <InfoBanner
         icon="medical-services"
         title="Combine com seu médico"
-        description="As metas são exemplos e não substituem a orientação da sua equipe de saúde. Você pode trocar em Metas."
+        description="As metas são exemplos e não substituem a orientação da sua equipe de saúde. Você pode trocar em Ajustes > Metas e padrão."
       />
     </View>
   );

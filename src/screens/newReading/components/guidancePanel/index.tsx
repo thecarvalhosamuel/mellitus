@@ -63,7 +63,7 @@ export function GuidancePanel(props: GuidancePanelProps) {
           </Text>
           <Text className="font-regular text-body-md text-text-secondary">
             {doctor?.notes ??
-              'Siga o que você combinou com sua equipe de saúde. Se ainda não combinou, pergunte na próxima consulta e anote em Metas, num padrão personalizado.'}
+              'Siga o que você combinou com sua equipe de saúde. Se ainda não combinou, pergunte na próxima consulta e anote em Ajustes > Metas e padrão, num padrão personalizado.'}
           </Text>
         </SubBlock>
         {guidance.doctorAdvice && (
