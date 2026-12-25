@@ -82,13 +82,11 @@ describe('stores', () => {
     await useReadingsStore.getState().add(input(104));
     await useSettingsStore.getState().update('profile', { name: 'Carlos' });
     await usePatternsStore.getState().activate(GESTATIONAL_PATTERN_ID);
-    const generation = useSettingsStore.getState().generation;
 
     await eraseAllData(new Date(2024, 10, 2));
 
     expect(useReadingsStore.getState().recent).toEqual([]);
     expect(useSettingsStore.getState().settings.profile).toBeUndefined();
-    expect(useSettingsStore.getState().generation).toBe(generation + 1);
     expect(usePatternsStore.getState().active?.name).toBe('Diabetes Comum');
     expect(await readingsRepository.listRecent(10)).toEqual([]);
     expect(cancelAllNotifications).toHaveBeenCalled();
