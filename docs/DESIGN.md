@@ -164,19 +164,19 @@ React Native: usar `shadowColor/shadowOpacity/shadowRadius/shadowOffset` (iOS) +
 ### 3.1 App Shell
 
 **Header fixo (64 px + safe area top)**
-- Esquerda: logo (32 px de altura) + coluna com "Mellitus" (`headline-sm`, `primary`) e subtítulo da seção (`label-sm`, `on-surface-variant`): "Início", "Histórico E Registros", "Metas E Padrões", "Configurações E Frequência".
+- Esquerda: logo (32 px de altura) + coluna com "Mellitus" (`headline-sm`, `primary`) e subtítulo da seção (`label-sm`, `on-surface-variant`): "Início", "Histórico E Registros", "Métricas E Tendências", "Configurações E Frequência".
 - Direita: avatar 32 px **com a inicial do nome** do usuário (`settings.profile`; fundo `primary-fixed`, texto `on-primary-fixed`) em botão 44×44, que abre os Ajustes. Sem foto e sem dot "online" no MVP, pois não há conta.
 
-**Bottom Tab Bar fixa (64 px + safe area bottom)** — 5 abas:
+**Bottom Tab Bar fixa (64 px + safe area bottom)** — 4 abas:
 
 | Aba | Ícone Material | Label | Rota |
 |---|---|---|---|
 | Início | `ssid_chart` | Início | `/` (home) |
 | Histórico | `calendar_month` | Histórico | `/history` |
 | Métricas | `insights` | Métricas | `/metrics` |
-| Metas | `track_changes` | Metas | `/goals` |
 | Ajustes | `tune` | Ajustes | `/settings` |
 
+- **Metas não é aba:** é uma configuração pouco alterada e abre por Ajustes → Monitoramento → "Metas e padrão". Com Metas aberta, tocar em Ajustes ou no avatar volta ao início dos Ajustes; vindo de outra aba, os dois abrem Ajustes como ficou.
 - Ícone 24 px, label `label-sm`. Inativa: `on-surface-variant`. Ativa: `primary` + bold.
 - Conteúdo com `paddingTop: 64` e `paddingBottom: 112` para não ficar sob as barras.
 
@@ -189,8 +189,8 @@ Para a organização completa do código (pastas em inglês, `nomeComponente/ind
 | Início | `/` | `src/app/(tabs)/index.tsx` |
 | Histórico e Registros | `/history` | `src/app/(tabs)/history/index.tsx` |
 | Métricas | `/metrics` | `src/app/(tabs)/metrics/index.tsx` |
-| Padrões de Acompanhamento | `/goals` | `src/app/(tabs)/goals/index.tsx` |
-| Novo Padrão Personalizado | `/goals/new` | `src/app/(tabs)/goals/new/index.tsx` |
+| Padrões de Acompanhamento | `/settings/goals` | `src/app/(tabs)/settings/goals/index.tsx` |
+| Novo Padrão Personalizado | `/settings/goals/new` | `src/app/(tabs)/settings/goals/new/index.tsx` |
 | Configurações e Frequência | `/settings` | `src/app/(tabs)/settings/index.tsx` |
 | Registrar Glicemia (modal) | `/newReading` | `src/app/(modals)/newReading/index.tsx` |
 
@@ -364,7 +364,9 @@ Dados de exemplo:
 | 22/10 | 07:15 | Jejum | 92 | 80–130 | No Alvo | Glicemia matinal padrão | 0 UI |
 | 21/10 | 07:30 | Jejum | 68 | mín 70 | Hipo Leve | Hipo corrigida com 150ml suco de laranja | 0 UI |
 
-### 5.3 Metas — Padrões de Acompanhamento
+### 5.3 Metas — Padrões de Acompanhamento (stack sobre Ajustes)
+
+Topo: botão "← Voltar para Ajustes".
 
 1. **Header card**: badge pulsante "● PARÂMETROS CLÍNICOS", título "Padrões de Acompanhamento", descrição; ícone `tune` em quadrado 48 px.
 2. **Banner educativo** "Por que o padrão importa?" — gráficos, avisos de hipo/hiper e relatórios PDF/Excel se adaptam aos limites escolhidos.
@@ -422,11 +424,13 @@ Os cards ficam em **grupos por assunto** (`sectionGroup`: título, descrição c
 | Grupo | Cards |
 |---|---|
 | **Perfil e aparência** | Perfil (nome, nascimento, sexo e gestação) · Aparência |
-| **Monitoramento** | Frequência de controle · Fitas de glicemia |
+| **Monitoramento** | Metas e padrão · Frequência de controle · Fitas de glicemia |
 | **Lembretes** | Medições · Relatórios |
 | **Dados e privacidade** | Bloquear o app · Backup dos dados · Apple Health / Health Connect ("Em breve") · Apagar dados (sempre por último) |
 
 O aviso "Notificações desligadas" fica no topo da tela, pois vale para lembretes de mais de um grupo.
+
+**Metas e padrão** (`goalsCard`): nome do padrão ativo e metas de jejum e pós-refeição, com seta. Abre a tela 5.3, que tem o próprio botão de salvar.
 
 **Salvar:** perfil, frequência e lembretes (medições e relatórios) são um rascunho. Ao mudar algum deles, aparece o CTA flutuante "Salvar alterações" acima da tab bar, com estados loading → sucesso → toast "Preferências salvas com sucesso!". Aparência, fitas, bloqueio e backup gravam na hora.
 
@@ -1043,10 +1047,12 @@ src/
 │   │   ├── index.tsx                      # → screens/home
 │   │   ├── history/index.tsx              # → screens/history
 │   │   ├── metrics/index.tsx              # → screens/metrics
-│   │   ├── goals/
-│   │   │   ├── index.tsx                  # → screens/goals
-│   │   │   └── new/index.tsx              # → screens/newPattern
-│   │   └── settings/index.tsx             # → screens/settings
+│   │   └── settings/
+│   │       ├── _layout.tsx                # Stack: Ajustes → Metas → Novo Padrão
+│   │       ├── index.tsx                  # → screens/settings
+│   │       └── goals/
+│   │           ├── index.tsx              # → screens/goals
+│   │           └── new/index.tsx          # → screens/newPattern
 │   └── (modals)/
 │       └── newReading/index.tsx           # → screens/newReading (bottom sheet)
 │
@@ -1183,6 +1189,7 @@ src/
 │       ├── index.tsx
 │       ├── useSettings.ts
 │       └── components/
+│           ├── goalsCard/index.tsx                # Monitoramento → Metas e padrão
 │           ├── frequencySection/
 │           │   ├── index.tsx                      # Monitoramento → Frequência
 │           │   └── components/
